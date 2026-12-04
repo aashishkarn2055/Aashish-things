@@ -1,0 +1,240 @@
+{
+  "slug": "infox",
+  "company": "INFO-X",
+  "website": "www.infox.com",
+  "identify": {
+    "domains": [
+      "infox.com",
+      "www.infox.com"
+    ],
+    "name_aliases": [
+      "INFO-X",
+      "Info-X",
+      "InfoX",
+      "Info X",
+      "INFO-X Software Technology"
+    ],
+    "social_handles": []
+  },
+  "font": {
+    "family": "Outfit",
+    "files_dir": "fonts/Outfit",
+    "headline": {
+      "file": "static/Outfit-Bold.ttf",
+      "weight": 700
+    },
+    "subhead": {
+      "file": "static/Outfit-SemiBold.ttf",
+      "weight": 600
+    },
+    "body": {
+      "file": "static/Outfit-Regular.ttf",
+      "weight": 400
+    },
+    "notes": "User-assigned font; matches the 2026 guideline (Outfit is the only typeface). Guideline also uses 300 Light (static/Outfit-Light.ttf) for taglines and the 'weight jump' Bold headline vs Light supporting line; 800 ExtraBold only for the X watermark."
+  },
+  "logos": {
+    "on_light": "logos/infox/infox-on-light.png",
+    "on_dark": "logos/infox/infox-on-dark.png",
+    "icon": "logos/infox/infox-icon.png",
+    "min_width_px": 180,
+    "clearspace": "width of the X in the wordmark on all four sides; logo top-left by default"
+  },
+  "colors": {
+    "primary": {
+      "hex": "#EC2430",
+      "name": "Info-X Red (red-500)",
+      "use": "one emphasised headline word, eyebrow, single CTA pill, icon strokes; 5-8% of surface max"
+    },
+    "secondary": {
+      "hex": "#070808",
+      "name": "Info-X Black (neutral-900)",
+      "use": "page canvas, 70-75% of every surface"
+    },
+    "accent": [
+      {
+        "hex": "#0E0F10",
+        "name": "Deep band (neutral-800)",
+        "use": "alternating band / second panel"
+      },
+      {
+        "hex": "#CE1621",
+        "name": "Red 600",
+        "use": "primary button hover/pressed fill"
+      },
+      {
+        "hex": "#F04652",
+        "name": "Red 400",
+        "use": "red text/link hover on dark"
+      },
+      {
+        "hex": "#DC1414",
+        "name": "Legacy red (2021 / logo artwork / live site CSS)",
+        "use": "logo arrow only; legacy print spot match"
+      }
+    ],
+    "neutrals": [
+      {
+        "hex": "#FFFFFF",
+        "name": "White",
+        "use": "headlines on dark"
+      },
+      {
+        "hex": "#DFE2E4",
+        "name": "Neutral 200",
+        "use": "body copy on dark"
+      },
+      {
+        "hex": "#9AA0A6",
+        "name": "Neutral 400",
+        "use": "meta, captions, lead on dark"
+      },
+      {
+        "hex": "#6B7074",
+        "name": "Neutral 500",
+        "use": "faint legal/folios only, never body"
+      },
+      {
+        "hex": "#17181A",
+        "name": "Neutral 700",
+        "use": "inset wells, dividers"
+      },
+      {
+        "hex": "#030304",
+        "name": "Neutral 950",
+        "use": "deepest field"
+      }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#0A0A0B"
+  },
+  "gradients": [
+    {
+      "name": "Red radial glow (hero)",
+      "css": "radial-gradient(ellipse at 75% 10%, rgba(220,20,20,.28), transparent 55%)",
+      "use": "behind hero headline / closing CTA, over #070808; off-centre; max one per post",
+      "essential": true
+    },
+    {
+      "name": "Red corner wash",
+      "css": "radial-gradient(ellipse at 20% 30%, rgba(220,20,20,.28), transparent 50%)",
+      "use": "top-left corner wash following the red edge stripe; never with the X watermark or glow",
+      "essential": false
+    },
+    {
+      "name": "Soft red glow (subtle)",
+      "css": "radial-gradient(ellipse at 70% 15%, rgba(220,20,20,.12), transparent 55%)",
+      "use": "quiet variant for dense/text-heavy posts",
+      "essential": false
+    },
+    {
+      "name": "Card wash / deep band",
+      "css": "linear-gradient(180deg, #0a0a0a, #000)",
+      "use": "single featured card or panel lift",
+      "essential": false
+    },
+    {
+      "name": "Favicon red-amber (site favicon only)",
+      "css": "linear-gradient(135deg, #e11d2b, #f5a623)",
+      "use": "found on site favicon only; guideline forbids multi-hue gradients, do NOT use in posts",
+      "essential": false
+    }
+  ],
+  "voice": {
+    "tone": "brief, crisp, benefit-first, operator-to-operator; freight terms never softened (FCL, ISF, ICS2, House B/L)",
+    "audience": [
+      "NVOCCs",
+      "freight forwarders",
+      "shippers / BCOs",
+      "carriers",
+      "3PLs and customs brokers"
+    ],
+    "services": [
+      "AI-powered TMS",
+      "rate management & spot rates",
+      "quoting and follow-up",
+      "booking",
+      "cargo tracking",
+      "documents & accounting",
+      "customs compliance (ISF, AMS, AES, ICS2 filing)",
+      "FMC tariff publishing",
+      "AI agent workforce",
+      "managed back office"
+    ],
+    "key_messages": [
+      "One connected operating system for logistics: the whole shipment on one record",
+      "A rate becomes a quote, a quote becomes a booking, on a single record",
+      "Grow volume, not headcount",
+      "Quotes out 60-80% faster",
+      "25+ years of logistics expertise, 2000+ carrier contracts managed, 99.9% document accuracy, ISO 27001"
+    ],
+    "taglines": [
+      "Logistics technology, end to end.",
+      "Providing technology to companies that move the world",
+      "A global leader in logistics since 2001",
+      "Turn Rates Into Revenue",
+      "#1 TMS for global freight"
+    ]
+  },
+  "visual_style": {
+    "imagery": "Thin-line illustration (1.5-2px white/grey linework, red only for cargo/pins/traces) over a halftone dot map; flat side elevation, no people. If photography is unavoidable: ports, terminals, container yards only, desaturated cool grey with 65% near-black scrim. Product screenshots in a plain rounded hairline frame, never a device mockup.",
+    "motifs": [
+      "red arrow mark (forward motion)",
+      "halftone 1px dot field on 8px grid",
+      "trade-lane / chevron traces",
+      "short red rule into a hairline under eyebrows"
+    ],
+    "do": [
+      "near-black canvas",
+      "exactly one red word per headline",
+      "sentence case headlines with a full stop",
+      "red uppercase eyebrow with +0.16em tracking",
+      "trailing arrow on CTAs",
+      "hairline 1px borders, 14px card radius",
+      "left-aligned layouts"
+    ],
+    "dont": [
+      "red as a large background or behind body copy",
+      "any hue outside red/neutral ramps (no blue, purple, teal)",
+      "gradient text, buttons or borders; multi-hue gradients",
+      "drop shadows, glass, emoji",
+      "all-caps headlines, italics",
+      "recolouring, outlining or inverting the logo",
+      "stock photos of people at desks or handshakes",
+      "red left-edge stripe (user rule)",
+      "big X watermark (user rule)"
+    ]
+  },
+  "post_layout": {
+    "canvas": {
+      "width": 1080,
+      "height": 1350
+    },
+    "safe_margin_px": 72,
+    "default_theme": "dark",
+    "logo_position": "top-left",
+    "headline": {
+      "size_px": 84,
+      "case": "sentence",
+      "max_lines": 3,
+      "highlight": "one key word in #EC2430 (solid, no gradient); Bold 700, tracking -0.03em, leading 1.02"
+    },
+    "body": {
+      "size_px": 32,
+      "max_lines": 4
+    },
+    "cta": "pill button, #EC2430 fill, white SemiBold 600 label, trailing arrow (e.g. 'Book a Demo ->')",
+    "footer": "www.infox.com bottom-left in #9AA0A6, always shown; 8px red edge stripe on left edge",
+    "image_treatment": "none by default (flat #070808 + red radial glow OR X watermark); line illustration or product screenshot in hairline rounded frame; photos only ports/yards with 65% near-black scrim"
+  },
+  "sources": [
+    "_src/guidelines/Info-X Brand Guidelines.pdf (Edition 2026 v1.0, pages 3-29)",
+    "_src/logos/logo-hd-infox.png (10000x3057, dark wordmark #231F20 + arrow #DC1414)",
+    "https://www.infox.com/ (homepage HTML, meta)",
+    "https://www.infox.com/assets/index-CIPgGO44.css (hex counts, gradients)",
+    "https://www.infox.com/info-x-logo.png",
+    "https://www.infox.com/logo-x-theme.png (icon)",
+    "https://www.infox.com/favicon.svg"
+  ],
+  "notes": "Red conflict: 2026 guideline brand red is #EC2430; the logo artwork and live site CSS still use the 2021 red #DC1414 (most frequent colour in site CSS, alongside #E11D2B). Per rules the guideline wins for primary; #DC1414 kept as legacy accent and stays in the logo. Gradient CSS values are from the site (rgba(220,20,20)); guideline describes the same three red washes (corner wash, radial glow, card wash, max opacity .55) without CSS. on_dark logo: guideline primary lockup is white wordmark + red arrow (logo-infox-light.png) but that file was not supplied; infox-on-dark.png was produced from the supplied HD PNG by recolouring the wordmark pixels to white and keeping the red arrow unchanged (not inverted). Replace with official light artwork when available. Site itself shows the logo all-white via CSS filter. Guideline: no vector master exists yet (PNG only). Logos downscaled to 2400px wide. Font: guideline font is also Outfit, no conflict. Site favicon uses a red-to-amber gradient that the guideline forbids; recorded but not for use."
+}

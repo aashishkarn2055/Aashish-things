@@ -1,0 +1,92 @@
+{
+  "slug": "cargorate",
+  "company": "CARGORATES.ai",
+  "website": "www.cargorates.ai",
+  "identify": {
+    "domains": ["cargorates.ai", "www.cargorates.ai", "cargorate.ai", "www.cargorate.ai"],
+    "name_aliases": ["CARGORATES.ai", "Cargorates.ai", "Cargorates AI", "CargoRates", "CargoRate", "cargorate.ai"],
+    "social_handles": []
+  },
+  "font": {
+    "family": "Work Sans",
+    "files_dir": "fonts/Work_Sans",
+    "headline": { "file": "static/WorkSans-Bold.ttf", "weight": 700 },
+    "subhead":  { "file": "static/WorkSans-SemiBold.ttf", "weight": 600 },
+    "body":     { "file": "static/WorkSans-Regular.ttf", "weight": 400 },
+    "notes": "User-assigned font; matches the live site (body and headings computed as 'Work Sans'; wordmark is Work Sans 600 uppercase). Site also loads Open Sans and Roboto from Google Fonts."
+  },
+  "logos": {
+    "on_light": null,
+    "on_dark": null,
+    "icon": "logos/cargorate/cargorate-icon.png",
+    "min_width_px": 180,
+    "clearspace": "cap height of the wordmark on every side"
+  },
+  "colors": {
+    "primary":   { "hex": "#DA0D20", "name": "Cargorates Red (--red)", "use": "CTAs, highlights, accent words, logo gradient start" },
+    "secondary": { "hex": "#000000", "name": "Black", "use": "page background (body bg), dark sections" },
+    "accent": [
+      { "hex": "#D80328", "name": "Button red", "use": "button fills / hover" },
+      { "hex": "#C70F0F", "name": "Deep red", "use": "logo gradient end" },
+      { "hex": "#111111", "name": "Ink (--primary/--dark)", "use": "panels, text on light" },
+      { "hex": "#080808", "name": "Near black", "use": "alternate dark band" }
+    ],
+    "neutrals": [
+      { "hex": "#FFFFFF", "name": "White", "use": "headlines on dark, light sections" },
+      { "hex": "#999999", "name": "Grey (--secondary)", "use": "body text on dark" },
+      { "hex": "#333333", "name": "Charcoal", "use": "borders, text on light" },
+      { "hex": "#787878", "name": "Mid grey", "use": "muted labels" },
+      { "hex": "#F2F8FE", "name": "Light (--light)", "use": "light backgrounds" }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#111111"
+  },
+  "gradients": [
+    { "name": "Wordmark gradient (on dark)", "css": "linear-gradient(-225deg, #DA0D20 0%, #FFFFFF 29%, #FFFFFF 67%, #C70F0F 100%)", "use": "header wordmark text fill (animated shimmer on site); headline key words on dark", "essential": true },
+    { "name": "Wordmark gradient (footer/grey)", "css": "linear-gradient(-225deg, #DA0D20 0%, #D5D5D5 29%, #E3E3E3 67%, #B9B9B9 100%)", "use": "footer wordmark text fill", "essential": true },
+    { "name": "Wordmark gradient (on light)", "css": "linear-gradient(-225deg, #DA0D20 0%, #000000 29%, #303030 67%, #161616 100%)", "use": "wordmark/headline text on light backgrounds", "essential": false },
+    { "name": "Grey-to-red text sweep", "css": "linear-gradient(to right, #282828 10%, #787878 50%, #DA0D20 60%)", "use": "animated heading text on site", "essential": false },
+    { "name": "Black-to-red band", "css": "linear-gradient(90deg, #000000 0%, #870707 100%)", "use": "banner / CTA band background", "essential": false },
+    { "name": "Red-black-red", "css": "linear-gradient(270deg, #c50808, #000000, #c51212)", "use": "animated border/background accent", "essential": false },
+    { "name": "Legacy blue-green sweep", "css": "linear-gradient(to right, #095fab 10%, #25abe8 50%, #57d75b 60%)", "use": "older blue text effect still in CSS; not current brand, do not use", "essential": false }
+  ],
+  "voice": {
+    "tone": "confident, product-led, AI/tech-forward, efficiency and speed focused",
+    "audience": ["NVOCCs", "freight forwarders", "consolidators", "exporters and importers", "BCOs / shippers", "LTL, FTL and drayage pricing teams"],
+    "services": ["spot rates (air, ocean, trucking)", "contract rate management (FCL & LCL, version control, expiry alerts)", "air rate structuring by weight, lane, carrier (IATA/non-IATA)", "domestic trucking rates (LTL, FTL, drayage)", "instant quoting with markup and margin control", "vessel schedules", "digital customer login / branded portal", "EDI/API integration with TMS, ERP, carriers", "smart reports", "predictive analytics", "track & trace"],
+    "key_messages": [
+      "All your freight rates, tech and visibility in one platform",
+      "AI-powered multimodal freight rate management: ocean, air and land",
+      "Quote in seconds with accurate, lane-specific pricing",
+      "Powered by Info-X; built for forwarders, NVOCCs and BCOs",
+      "1,000 daily rate searches, 1,000 daily TEUs, 30 countries, 100 carrier connections",
+      "Awarded Best AI-Powered Freight Rate Management Platform, India (Corporate Vision 2025)"
+    ],
+    "taglines": ["Smarter Freight Rate Management", "All Your Freight Rates, Tech, and Visibility In One Platform", "Ready to Transform Your Freight Rate Management?"]
+  },
+  "visual_style": {
+    "imagery": "Product UI: rate-comparison dashboards and laptop screenshots, container/ship imagery; dark black canvas with red accents and grey dot pattern",
+    "motifs": ["shimmering red-white gradient wordmark", "grey dot pattern", "dashboard screenshots", "line icons per feature", "stat counters"],
+    "do": ["black background with white headlines", "red #DA0D20 for CTA and one accent", "show product screenshots", "uppercase wordmark 'CARGORATES .ai'", "'by INFO-X' endorsement line"],
+    "dont": ["blue/green legacy gradient", "re-draw or typeset a new logo", "light, pastel palettes", "multiple competing reds"]
+  },
+  "post_layout": {
+    "canvas": { "width": 1080, "height": 1350 },
+    "safe_margin_px": 72,
+    "default_theme": "dark",
+    "logo_position": "top-left",
+    "headline": { "size_px": 84, "case": "sentence", "max_lines": 3, "highlight": "wordmark gradient linear-gradient(-225deg,#DA0D20,#FFFFFF 29%,#FFFFFF 67%,#C70F0F) or solid #DA0D20 on key words" },
+    "body": { "size_px": 32, "max_lines": 4 },
+    "cta": "pill button, #DA0D20 fill, white SemiBold label",
+    "footer": "www.cargorates.ai bottom-left, always shown, with 'Powered by Info-X'",
+    "image_treatment": "framed card: product dashboard screenshot in rounded frame on black; or full-bleed freight photo with black overlay 60%"
+  },
+  "sources": [
+    "https://www.cargorate.ai/ and https://cargorate.ai/lander (GoDaddy parked page, no brand content)",
+    "WebSearch: Capterra listing 'CARGORATES.ai' (led to correct domain)",
+    "https://www.cargorates.ai/ (rendered text and getComputedStyle via built-in browser)",
+    "https://www.cargorates.ai/css/style.css and /css/styling.css (:root vars, gradients, .logo-text, .animate-charcter)",
+    "https://www.cargorates.ai/img/favicon.ico (32x32 'CR' icon)"
+  ],
+  "notes": "DOMAIN CONFLICT: the given www.cargorate.ai is a GoDaddy parked domain. The real brand is CARGORATES.ai at www.cargorates.ai (by Info-X; contact@cargorates.ai). Kit built from cargorates.ai; both domains listed in identify.domains so routing works for either, confirm with user. LOGO GAP: the site has no logo image; the wordmark is live HTML text 'CARGORATES .ai' (Work Sans 600 uppercase, animated gradient text fill). on_light/on_dark are null rather than fabricating artwork; request vector logo from the company or render the wordmark as text using the documented gradient if approved. Only icon available is the 32x32 favicon.ico 'CR' (low-res, needs vector). Font: site uses Work Sans already (plus Open Sans/Roboto loaded); user-assigned Work Sans, no conflict. Bootstrap --bs-primary #16D5FF and --hover-color #0a4ad5 exist in CSS but are template leftovers, not visible brand colours."
+}

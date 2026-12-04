@@ -1,0 +1,96 @@
+{
+  "slug": "idealx",
+  "company": "Ideal-X",
+  "website": "www.idealx.us",
+  "identify": {
+    "domains": ["idealx.us", "www.idealx.us"],
+    "name_aliases": ["Ideal-X", "IdealX", "Ideal X", "Ideal-X LLC"],
+    "social_handles": ["@IdealX"]
+  },
+  "font": {
+    "family": "Outfit",
+    "files_dir": "fonts/Outfit",
+    "headline": { "file": "static/Outfit-Bold.ttf", "weight": 700 },
+    "subhead":  { "file": "static/Outfit-SemiBold.ttf", "weight": 600 },
+    "body":     { "file": "static/Outfit-Regular.ttf", "weight": 400 },
+    "notes": "User-assigned font. Site uses Outfit for headings (h1 computed) and Inter for body (index.html also loads Plus Jakarta Sans). Outfit used for everything here."
+  },
+  "logos": {
+    "on_light": "logos/idealx/idealx-on-light.svg",
+    "on_dark": "logos/idealx/idealx-on-dark.svg",
+    "icon": null,
+    "min_width_px": 180,
+    "clearspace": "height of the gradient X mark on every side"
+  },
+  "colors": {
+    "primary":   { "hex": "#015AE9", "name": "Ideal-X Blue (--idealx-blue / --primary, hsl 217 99% 46%)", "use": "headline accents, buttons, links, icons" },
+    "secondary": { "hex": "#0B0425", "name": "Deep Night (--deep-night / dark bg, hsl 252 80% 8%)", "use": "dark backgrounds and dark bands" },
+    "accent": [
+      { "hex": "#00BBFA", "name": "Neon Cyan (--neon-cyan / --accent, hsl 195 100% 49%)", "use": "gradient end, highlights, glow" },
+      { "hex": "#3D64AF", "name": "Logo blue (logo gradient start)", "use": "logo X mark and i-dot only" },
+      { "hex": "#33BDEF", "name": "Logo cyan (logo gradient end)", "use": "logo X mark and i-dot only" },
+      { "hex": "#180F3D", "name": "Night secondary (hsl 252 60% 15%)", "use": "cards / panels on dark" },
+      { "hex": "#231C40", "name": "Night border (hsl 252 40% 18%)", "use": "borders on dark" }
+    ],
+    "neutrals": [
+      { "hex": "#FCFCFC", "name": "Background (hsl 0 0% 99%)", "use": "light page background" },
+      { "hex": "#FFFFFF", "name": "White", "use": "cards, text on dark" },
+      { "hex": "#F3F4F6", "name": "Secondary/muted (hsl 220 14% 96%)", "use": "light panels" },
+      { "hex": "#E5E7EB", "name": "Border (hsl 220 13% 91%)", "use": "hairlines on light" },
+      { "hex": "#6B7280", "name": "Muted foreground", "use": "secondary text on light" },
+      { "hex": "#A3B2C2", "name": "Dark muted (hsl 210 20% 70%)", "use": "secondary text on dark" },
+      { "hex": "#0F1729", "name": "Foreground (hsl 222 47% 11%)", "use": "body text on light" },
+      { "hex": "#131125", "name": "Logo text", "use": "wordmark colour in dark logo" }
+    ],
+    "text_on_dark": "#F8FAFC",
+    "text_on_light": "#0F1729"
+  },
+  "gradients": [
+    { "name": "Logo mark gradient", "css": "linear-gradient(to top, #3D64AF 0%, #33BDEF 100%)", "use": "X mark and i-dot of the logo (bottom blue to top cyan); key-word highlight in headlines", "essential": true },
+    { "name": "Primary gradient (--gradient-primary)", "css": "linear-gradient(135deg, #015AE9 0%, #00BBFA 100%)", "use": "CTA buttons, gradient headline text, accent bars, icon tiles", "essential": true },
+    { "name": "Primary horizontal", "css": "linear-gradient(to right, #015AE9, #00BBFA)", "use": "gradient text and underline bars on site", "essential": false },
+    { "name": "Glow (--gradient-glow)", "css": "linear-gradient(180deg, rgba(1,90,233,.3) 0%, rgba(0,187,250,.1) 100%)", "use": "soft panel/overlay tint", "essential": false },
+    { "name": "Radial glow (--gradient-radial-glow)", "css": "radial-gradient(ellipse at center, rgba(0,187,250,.15) 0%, transparent 70%)", "use": "background glow behind headline on dark", "essential": false },
+    { "name": "Conic sweep", "css": "conic-gradient(transparent, transparent 70%, #00BBFA 82%, #015AE9 91%, transparent 100%)", "use": "animated border sweep on site; optional ring accent", "essential": false },
+    { "name": "Vignette", "css": "radial-gradient(ellipse at center, transparent 0%, #0F1729 70%)", "use": "photo/video vignette", "essential": false }
+  ],
+  "voice": {
+    "tone": "confident, warm, relationship-driven, founder-led accountability; premium but plain-spoken",
+    "audience": ["importers and exporters", "shippers / BCOs", "fashion & apparel brands", "e-commerce & retail", "electronics & technology", "automotive parts", "food & beverage", "home goods & furniture", "medical & healthcare"],
+    "services": ["ocean freight (FCL, LCL, reefer, out-of-gauge & breakbulk)", "air freight", "multi-modal", "warehousing", "transloading & consolidation", "customs compliance & documentation", "real-time shipment tracking", "fashion logistics (GOH handling, season-aligned schedules, direct-to-store, returns)"],
+    "key_messages": [
+      "We don't just move cargo. We move companies forward.",
+      "35+ years of hands-on freight forwarding experience",
+      "Global reach, local expertise",
+      "Founder-led accountability: direct access to people who own every shipment end to end",
+      "Named for the Ideal X, the ship that launched modern container shipping",
+      "120K+ shipments delivered, 50+ countries, 98.5% on-time delivery"
+    ],
+    "taglines": ["We Don't Just Move Cargo. We Move Companies Forward.", "Built on Experience. Driven by Relationships.", "Global Reach, Local Expertise.", "Ready to move freight with more precision?"]
+  },
+  "visual_style": {
+    "imagery": "Real freight photography and video: container ships, air cargo, trucks, warehouses, fashion/retail logistics; clean, bright, premium; deep-night sections with cyan glow",
+    "motifs": ["blue-to-cyan gradient", "gradient X mark", "soft cyan radial glow", "dot grid and fine line grid backgrounds", "rounded 12px cards", "stat counters"],
+    "do": ["light #FCFCFC canvas or Deep Night #0B0425 bands", "gradient on one key headline word or the CTA", "rounded corners (0.75rem)", "use logo gradient exactly as supplied", "photography of real freight modes"],
+    "dont": ["recolour or flatten the logo gradient", "use the dark-text logo on dark backgrounds", "warm/red accents (not in palette)", "cluttered multi-gradient layouts"]
+  },
+  "post_layout": {
+    "canvas": { "width": 1080, "height": 1350 },
+    "safe_margin_px": 72,
+    "default_theme": "light",
+    "logo_position": "top-left",
+    "headline": { "size_px": 84, "case": "sentence", "max_lines": 3, "highlight": "gradient linear-gradient(135deg,#015AE9,#00BBFA) on key words, Outfit Bold" },
+    "body": { "size_px": 32, "max_lines": 4 },
+    "cta": "pill button with primary gradient #015AE9 -> #00BBFA, white SemiBold label",
+    "footer": "www.idealx.us bottom-left, always shown",
+    "image_treatment": "framed card: freight photo in 24px-radius card on light canvas; dark variant uses full-bleed photo with #0B0425 overlay 60% and cyan radial glow"
+  },
+  "sources": [
+    "logos/idealx/idealx-dark.svg and idealx-light.svg (= _src/logos/ideal x dark|light logo.svg; gradient #3d64af -> #33bdef, text #131125)",
+    "https://www.idealx.us/ (index.html, meta, rendered text via built-in browser)",
+    "https://www.idealx.us/assets/index-BXjrvski.css (:root and .dark tokens, gradients)",
+    "https://www.idealx.us/assets/index-CI9gyALB.js (asset list: imagery)",
+    "getComputedStyle on rendered https://www.idealx.us/ (colours, gradients, fonts)"
+  ],
+  "notes": "No guideline; built from site. Website brand blue/cyan (#015AE9 -> #00BBFA) differ from the logo gradient (#3D64AF -> #33BDEF); both recorded, logo gradient must stay untouched in the logo, site gradient used for UI elements. Logo gradient vector in the SVG runs nearly vertical bottom->top (slight tilt), approximated as 'to top'. Site fonts: Outfit (display) + Inter / Plus Jakarta Sans (body); overridden to Outfit. No standalone icon file: site favicon.png is 259x211 (low-res raster), not used; icon null. on_light/on_dark are copies of the supplied idealx-dark.svg / idealx-light.svg. Default theme is light because the live site is a light page with Deep Night bands."
+}

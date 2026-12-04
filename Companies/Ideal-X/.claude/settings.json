@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit(lessons/**)",
+      "Write(lessons/**)",
+      "Edit(docs/**)",
+      "Write(docs/**)",
+      "Edit(CLAUDE.md)",
+      "WebFetch",
+      "WebSearch"
+    ]
+  }
+}

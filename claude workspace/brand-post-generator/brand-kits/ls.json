@@ -1,0 +1,282 @@
+{
+  "slug": "ls",
+  "company": "Linear Shipping",
+  "website": "www.linearshipping.com",
+  "identify": {
+    "domains": [
+      "linearshipping.com",
+      "www.linearshipping.com"
+    ],
+    "name_aliases": [
+      "Linear Shipping",
+      "Linear Shipping Inc.",
+      "Linear Shipping Inc",
+      "Team Linear Shipping"
+    ],
+    "social_handles": [
+      "linkedin.com/company/linear-shipping-inc",
+      "instagram.com/linearshipping_",
+      "facebook.com/p/Linear-Shipping-Inc-61566344823718"
+    ]
+  },
+  "font": {
+    "family": "Oswald for the headline and Poppins for all other text",
+    "files_dir": "fonts",
+    "headline": {
+      "file": "Oswald/static/Oswald-Bold.ttf",
+      "weight": 700
+    },
+    "subhead": {
+      "file": "Poppins/Poppins-Regular.ttf",
+      "weight": 400
+    },
+    "body": {
+      "file": "Poppins/Poppins-Regular.ttf",
+      "weight": 400
+    },
+    "notes": "User-assigned fonts; they override the live site font. Headline: Oswald. Subheading and pointers: Poppins Regular. Website line: Poppins Light (fonts/Poppins/Poppins-Light.ttf), small (Aashish, 2026-12-03)."
+  },
+  "logos": {
+    "on_light": "logos/ls/ls-on-light.png",
+    "on_dark": "logos/ls/ls-on-dark.png",
+    "icon": null,
+    "min_width_px": 200,
+    "clearspace": "height of the orange arrow on every side"
+  },
+  "colors": {
+    "primary": {
+      "hex": "#0C61A7",
+      "name": "Ocean blue",
+      "use": "brand color: backgrounds, headlines on light, buttons, icons (site --primary / --ocean)"
+    },
+    "secondary": {
+      "hex": "#FA832E",
+      "name": "Container orange",
+      "use": "accent: CTA, highlight words, arrow motif, end of hero gradient (site --accent / --container)"
+    },
+    "accent": [
+      {
+        "hex": "#0F7DD7",
+        "name": "Ocean bright",
+        "use": "gradient mid stop, hover/lighter blue"
+      },
+      {
+        "hex": "#084577",
+        "name": "Ocean deep",
+        "use": "dark post backgrounds, end of ocean gradient (site --primary-dark)"
+      },
+      {
+        "hex": "#58AEF3",
+        "name": "Ocean light",
+        "use": "highlights on dark backgrounds (site --primary-light)"
+      },
+      {
+        "hex": "#FBA060",
+        "name": "Orange light",
+        "use": "gradient end of accent gradient (site --accent-light)"
+      },
+      {
+        "hex": "#167AB2",
+        "name": "Logo blue",
+        "use": "'LINEAR' and 'INC' in the logo; logo-matching elements"
+      },
+      {
+        "hex": "#17C6FC",
+        "name": "Logo cyan",
+        "use": "'SHIPPING' in the logo; small highlights on dark"
+      },
+      {
+        "hex": "#FFA84A",
+        "name": "Logo arrow orange",
+        "use": "logo arrow; logo-matching accents"
+      }
+    ],
+    "neutrals": [
+      {
+        "hex": "#FFFFFF",
+        "name": "White",
+        "use": "cards, text on dark"
+      },
+      {
+        "hex": "#FCFCFC",
+        "name": "Background",
+        "use": "light post background (site --background)"
+      },
+      {
+        "hex": "#F4F5F6",
+        "name": "Muted",
+        "use": "light panels (site --muted)"
+      },
+      {
+        "hex": "#DAE0E7",
+        "name": "Border",
+        "use": "dividers (site --border)"
+      },
+      {
+        "hex": "#7A8A9F",
+        "name": "Muted text",
+        "use": "captions, metadata (site --muted-foreground)"
+      },
+      {
+        "hex": "#2F3E51",
+        "name": "Cargo slate",
+        "use": "secondary dark text (site --cargo)"
+      },
+      {
+        "hex": "#1C2531",
+        "name": "Ink",
+        "use": "headline/body text on light (site --foreground)"
+      }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#1C2531"
+  },
+  "gradients": [
+    {
+      "name": "Hero ocean to orange",
+      "css": "linear-gradient(135deg, #0C61A7 0%, #0F7DD7 50%, #FA832E 100%)",
+      "use": "hero post backgrounds, feature panels (site --gradient-hero)",
+      "essential": true
+    },
+    {
+      "name": "Primary blue",
+      "css": "linear-gradient(135deg, #0C61A7 0%, #0F7DD7 100%)",
+      "use": "buttons, cards, icon chips, default dark background (site --gradient-primary, most used)",
+      "essential": true
+    },
+    {
+      "name": "Text gradient",
+      "css": "linear-gradient(135deg, #0C61A7 0%, #FA832E 100%)",
+      "use": "highlight key words in headlines on light (site .text-gradient)",
+      "essential": true
+    },
+    {
+      "name": "Ocean deep",
+      "css": "linear-gradient(180deg, #0C61A7 0%, #084577 100%)",
+      "use": "dark section/post backgrounds (site --gradient-ocean)",
+      "essential": false
+    },
+    {
+      "name": "Accent orange",
+      "css": "linear-gradient(135deg, #FA832E 0%, #FBA060 100%)",
+      "use": "CTA pills, badges (site --gradient-accent)",
+      "essential": false
+    },
+    {
+      "name": "Primary light to primary",
+      "css": "linear-gradient(135deg, #58AEF3 0%, #0C61A7 100%)",
+      "use": "secondary panels",
+      "essential": false
+    },
+    {
+      "name": "Primary to dark",
+      "css": "linear-gradient(135deg, #0C61A7 0%, #084577 100%)",
+      "use": "deep panels",
+      "essential": false
+    },
+    {
+      "name": "Photo overlay",
+      "css": "linear-gradient(180deg, rgba(12,97,167,0) 0%, rgba(12,97,167,0.4) 50%, rgba(12,97,167,0.8) 100%)",
+      "use": "blue fade over hero video/photography",
+      "essential": false
+    },
+    {
+      "name": "Shine sweep",
+      "css": "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%)",
+      "use": "button shimmer on site (decorative, optional)",
+      "essential": false
+    }
+  ],
+  "voice": {
+    "tone": "clear, confident and service-first; plain language focused on clarity, compliance confidence and 24/7 support; practical exporter-to-exporter guides",
+    "audience": [
+      "US used-car and vehicle exporters",
+      "auction buyers and auto dealers",
+      "general cargo and FAK shippers",
+      "importers needing customs clearance",
+      "heavy equipment and machinery shippers",
+      "freight forwarders and overseas buyers (Middle East, Central America, West Africa)"
+    ],
+    "services": [
+      "Used car / auto export (RoRo and container)",
+      "Auto shipping",
+      "FAK (Freight All Kinds) consolidation",
+      "Ocean freight (FCL, LCL, breakbulk)",
+      "Air freight",
+      "General cargo",
+      "Heavy equipment",
+      "Import clearance",
+      "Pickup and warehousing (bonded options)"
+    ],
+    "key_messages": [
+      "International freight forwarder trusted by exporters worldwide",
+      "Logistics clarity, global coverage and compliance confidence",
+      "20+ years of logistics expertise with modern technology",
+      "24/7 global support",
+      "FMC licensed, C-TPAT and IATA certified, WCAworld and FreightNet member",
+      "Houston, TX based, trade lanes to the Middle East, Central America and West Africa",
+      "Clear rates, real-time support, reliable delivery worldwide"
+    ],
+    "taglines": [
+      "International Freight Forwarding, Trusted by Exporters Worldwide",
+      "From used car exports to general cargo, we deliver logistics clarity, global coverage, and compliance confidence.",
+      "Global Shipping Excellence",
+      "Connecting continents with reliable logistics solutions"
+    ]
+  },
+  "visual_style": {
+    "imagery": "hero video of ports and container ships; vehicles loaded in containers and RoRo; containers, heavy equipment, Houston port operations; bright daylight with blue ocean tones; white container cut-out illustration",
+    "motifs": [
+      "upward orange arrow (from logo 'A'/'I')",
+      "blue-to-orange diagonal hero gradient",
+      "blue rounded icon chips with gradient",
+      "client logo strip",
+      "stats/trust badges (FMC, C-TPAT, IATA, FreightNet)"
+    ],
+    "do": [
+      "keep blue dominant with orange as the single accent",
+      "use the upward arrow as a growth/direction cue",
+      "uppercase condensed Oswald headlines for punch",
+      "show real vehicles, containers and ports",
+      "name the trade lane or cargo type concretely"
+    ],
+    "dont": [
+      "use the orange as a large background fill",
+      "mix in red or green",
+      "use long body copy in condensed type",
+      "redraw or recolor the logo",
+      "quote the FMC license number from the site (placeholder #12345)"
+    ]
+  },
+  "post_layout": {
+    "canvas": {
+      "width": 1080,
+      "height": 1350
+    },
+    "safe_margin_px": 72,
+    "default_theme": "dark",
+    "logo_position": "top-left",
+    "headline": {
+      "size_px": 96,
+      "case": "upper",
+      "max_lines": 3,
+      "highlight": "key words in #FA832E on dark theme, or text gradient (#0C61A7 to #FA832E) on light theme"
+    },
+    "body": {
+      "size_px": 34,
+      "max_lines": 4
+    },
+    "cta": "pill button filled #FA832E with white text and right arrow",
+    "footer": "www.linearshipping.com bottom-left in white (dark) or #1C2531 (light), always shown; optional small orange up-arrow before URL",
+    "image_treatment": "full-bleed photo with primary blue gradient overlay at 75% (#0C61A7 to #084577), or hero ocean-to-orange gradient with framed photo card, 16px radius"
+  },
+  "sources": [
+    "https://www.linearshipping.com/",
+    "https://www.linearshipping.com/assets/index-CkVl1VnT.css",
+    "https://www.linearshipping.com/lovable-uploads/linear-white-logo-new.png (154x47, smaller than source)",
+    "https://www.linearshipping.com/lovable-uploads/4fb18e6f-346e-451b-9811-5d2489159ff8.png (og:image, 154x47)",
+    "_src/logos/linear shipping logo.png (colors pixel-sampled)",
+    "_src/logos/linear shipping logo white.png"
+  ],
+  "notes": "No guideline; everything from live site CSS (HSL vars converted to hex) and logo pixel samples. Site palette (--primary hsl(207 87% 35%) #0C61A7, --accent hsl(25 95% 58%) #FA832E) differs slightly from the logo (#167AB2 blue, #17C6FC cyan, #FFA84A orange); site values used as primary/secondary, logo values kept as accents. Original font: Inter (headings and body); user-assigned Oswald overrides. Logos: source PNGs are 8038x4538 with large transparent margins; on-light/on-dark were trimmed to content plus 60px padding (4988x1599), no other edits. Site logo is only 154x47; no SVG found. No icon-only variant (icon null). Gaps: site header shows 'FMC License #12345' (placeholder) and three different phone numbers (+1 713 234-5678, 713.643.7447, +1 713 643-5450); testimonials look like template placeholders. Do not use these in posts without client confirmation."
+}

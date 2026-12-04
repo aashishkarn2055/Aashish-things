@@ -1,0 +1,265 @@
+{
+  "slug": "igl",
+  "company": "Integrated Global Logistics",
+  "website": "www.integratedgl.com",
+  "identify": {
+    "domains": [
+      "integratedgl.com",
+      "www.integratedgl.com"
+    ],
+    "name_aliases": [
+      "Integrated Global Logistics",
+      "Integrated Global Logistics, LLC",
+      "IGL",
+      "Team Integrated Global Logistics"
+    ],
+    "social_handles": [
+      "linkedin.com/company/integrated-global-logistics"
+    ]
+  },
+  "font": {
+    "family": "Gotham",
+    "files_dir": "fonts/Gotham/gotham/Gotham Fonts Family",
+    "headline": {
+      "file": "GOTHAM-BOLD.TTF",
+      "weight": 700
+    },
+    "subhead": {
+      "file": "GOTHAM-MEDIUM.TTF",
+      "weight": 500
+    },
+    "body": {
+      "file": "Gotham-Book.otf",
+      "weight": 400
+    },
+    "notes": "User-assigned font; overrides the guideline, which recommends a bold serif (PT Serif / Noto Serif) for headlines to echo the serif logo wordmark and Inter for body."
+  },
+  "logos": {
+    "on_light": "logos/igl/igl-on-light.png",
+    "on_dark": "logos/igl/igl-on-dark.png",
+    "icon": null,
+    "min_width_px": 180,
+    "clearspace": "height of the globe icon on every side"
+  },
+  "colors": {
+    "primary": {
+      "hex": "#2A8FC3",
+      "name": "IGL azure blue",
+      "use": "logo wordmark, headings, links, primary buttons, icons"
+    },
+    "secondary": {
+      "hex": "#202E71",
+      "name": "Royal blue",
+      "use": "start of the signature gradient, dark hero/feature panels, deep backgrounds"
+    },
+    "accent": [
+      {
+        "hex": "#B22D3A",
+        "name": "Brick red",
+        "use": "one focal word per headline, underline accents"
+      },
+      {
+        "hex": "#C6232B",
+        "name": "Vivid red",
+        "use": "high-emphasis CTA pill, gradient end"
+      },
+      {
+        "hex": "#272842",
+        "name": "Deep navy",
+        "use": "dark text, dark bands, logo dots"
+      },
+      {
+        "hex": "#A4D1EF",
+        "name": "Azure 200",
+        "use": "light fills, globe shading"
+      },
+      {
+        "hex": "#C8EAF9",
+        "name": "Azure 100",
+        "use": "light section tints, callout boxes"
+      }
+    ],
+    "neutrals": [
+      {
+        "hex": "#FFFFFF",
+        "name": "White",
+        "use": "dominant background on light posts"
+      },
+      {
+        "hex": "#1F2433",
+        "name": "Ink",
+        "use": "body text on light"
+      },
+      {
+        "hex": "#5B6675",
+        "name": "Slate",
+        "use": "secondary text, captions"
+      },
+      {
+        "hex": "#D8E4EF",
+        "name": "Line",
+        "use": "borders, dividers"
+      },
+      {
+        "hex": "#050C1A",
+        "name": "Night",
+        "use": "very dark section backgrounds used on the live site"
+      }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#1F2433"
+  },
+  "gradients": [
+    {
+      "name": "Signature blue to red",
+      "css": "linear-gradient(135deg, #202E71 0%, #872D4E 50%, #C52C39 100%)",
+      "use": "hero/feature panels, full post backgrounds, gradient on key words",
+      "essential": true
+    },
+    {
+      "name": "Logo 'Logistics' wordmark",
+      "css": "linear-gradient(90deg, #2A8FC3 0%, #B22D3A 100%)",
+      "use": "headline highlight words on light backgrounds (mirrors the logo)",
+      "essential": true
+    },
+    {
+      "name": "Badge pill",
+      "css": "linear-gradient(90deg, #202E71 0%, #C6232B 100%)",
+      "use": "eyebrow/badge pills such as 'Licensed NVOCC Provider'",
+      "essential": false
+    },
+    {
+      "name": "Site gradient-primary",
+      "css": "linear-gradient(135deg, #072F78 0%, #ED2C2C 100%)",
+      "use": "live site buttons/text-gradient (CSS var --gradient-primary)",
+      "essential": false
+    },
+    {
+      "name": "Site hero overlay",
+      "css": "linear-gradient(45deg, rgba(7,47,120,0.9) 0%, rgba(237,44,44,0.9) 100%)",
+      "use": "live site --gradient-hero, overlay on photography",
+      "essential": false
+    },
+    {
+      "name": "Deep navy panel",
+      "css": "linear-gradient(160deg, #0F1C4D 0%, #1D2E71 48%, #2A1F4A 100%)",
+      "use": "dark section background on live site",
+      "essential": false
+    },
+    {
+      "name": "Section heading gradient",
+      "css": "linear-gradient(90deg, #1E3A5F 0%, #5C2945 50%, #8B1538 100%)",
+      "use": "gradient text on section headings (light bg)",
+      "essential": false
+    },
+    {
+      "name": "Hero highlight text",
+      "css": "linear-gradient(90deg, #FFFFFF 0%, #C4677A 50%, #E8616B 100%)",
+      "use": "gradient text on key words over dark hero",
+      "essential": false
+    },
+    {
+      "name": "Photo overlay",
+      "css": "linear-gradient(90deg, rgba(20,24,45,0.80) 0%, rgba(20,24,45,0.25) 100%)",
+      "use": "legible white text over photography",
+      "essential": false
+    },
+    {
+      "name": "Subtle light section",
+      "css": "linear-gradient(180deg, #FFFFFF 0%, #C8EAF9 100%)",
+      "use": "light post backgrounds",
+      "essential": false
+    }
+  ],
+  "voice": {
+    "tone": "precise, technical-but-clear, compliance-forward, calm and operational; answer first, second person, no hype, no em-dashes",
+    "audience": [
+      "US food and agricultural exporters",
+      "importers/exporters of temperature-sensitive, food-grade and pharma cargo",
+      "logistics and supply-chain managers",
+      "export managers and procurement",
+      "commercial shippers with recurring multi-mode freight"
+    ],
+    "services": [
+      "Cold chain / refrigerated (reefer) logistics",
+      "FCL ocean freight (LCL available, not promoted)",
+      "FTL inland trucking across 48 states (LTL available, not promoted)",
+      "Customs clearance and trade compliance (ISF, AMS, FDA Prior Notice)",
+      "Customer digital portal with real-time tracking",
+      "Dry and general cargo, dangerous goods, VGM/SOLAS support"
+    ],
+    "key_messages": [
+      "FMC-licensed NVOCC and full-service freight forwarder",
+      "Reefer and cold chain specialists for US food and ag exports",
+      "USMEF and USAPEEC certified, WCA Perishables member",
+      "In-house customs filing: faster movement, zero penalties",
+      "Real-time visibility from origin to delivery",
+      "50+ countries served"
+    ],
+    "taglines": [
+      "Cold chain, customs, and ocean freight, delivered with precision.",
+      "Reefer & Ocean Freight Experts",
+      "Connecting global markets with precision, reliability, and innovation across all transportation modes."
+    ]
+  },
+  "visual_style": {
+    "imagery": "clean operational photography: reefer containers, ports and terminals, vessels, cold storage, refrigerated trucks on highways at dusk, food/ag cargo, portal dashboards; cool-blue daylight mood",
+    "motifs": [
+      "wireframe globe with red orbit ring (from logo)",
+      "diagonal royal-blue to red gradient panels",
+      "short red underline under headings",
+      "one red focal word per headline",
+      "gradient pill badges with leading icon",
+      "thermometer/snowflake cold-chain icons"
+    ],
+    "do": [
+      "keep blue dominant and red as the accent",
+      "use the signature diagonal gradient for hero posts",
+      "lead with cold chain, reefer, FCL and the USMEF/USAPEEC trust signals",
+      "use concrete numbers (50+ countries)",
+      "use the white logo over navy overlays on photography"
+    ],
+    "dont": [
+      "use em-dashes",
+      "show pricing or rates",
+      "lead on LCL or LTL",
+      "tint photos warm/orange",
+      "flat 50/50 blue-red blocks outside the gradient",
+      "recolor, stretch or add effects to the logo"
+    ]
+  },
+  "post_layout": {
+    "canvas": {
+      "width": 1080,
+      "height": 1350
+    },
+    "safe_margin_px": 72,
+    "default_theme": "dark",
+    "logo_position": "top-left",
+    "headline": {
+      "size_px": 80,
+      "case": "sentence",
+      "max_lines": 3,
+      "highlight": "one focal word in #C6232B on light theme, or white-to-red hero-highlight gradient on dark theme"
+    },
+    "body": {
+      "size_px": 32,
+      "max_lines": 4
+    },
+    "cta": "pill button filled #C6232B with white text; secondary pill filled #2A8FC3",
+    "footer": "www.integratedgl.com bottom-left in white (dark) or #1F2433 (light), always shown; thin #2A8FC3 to #B22D3A gradient rule above footer",
+    "image_treatment": "full-bleed photo with signature gradient overlay at 85% (dark theme) or photo overlay gradient; light theme uses white background with framed card photo, 16px radius"
+  },
+  "sources": [
+    "_src/guidelines/integrated-global-logistics-reference.md",
+    "https://www.integratedgl.com/",
+    "https://www.integratedgl.com/assets/index-gPjKqgz9.css",
+    "https://www.integratedgl.com/assets/index-C3IbjeBs.js",
+    "https://www.integratedgl.com/igl-uploads/ba00f06d-bb98-4998-8f4f-fd3195469e28.png (header logo, 484x120)",
+    "https://www.integratedgl.com/assets/igl-footer-logo-new-BQ_SKI3L.png (footer logo, 484x120)",
+    "_src/logos/igl.png",
+    "_src/logos/igl white.png",
+    "https://www.linkedin.com/company/integrated-global-logistics"
+  ],
+  "notes": "Colors follow the guideline (pixel-sampled from logo and homepage). Live CSS differs: --primary-blue is hsl(219 89% 25%) = #072F78, --primary-red hsl(0 84% 55%) = #ED2C2C, --ice-blue #B2ECFF, and the most used hardcoded color is #1D2E71 (close to guideline royal #202E71); site gradients built from those vars are listed as non-essential. Guideline primary #2A8FC3 (azure) appears in the logo but not in site CSS. Original font: guideline recommends bold serif headings + Inter body (live site body font not verified); user-assigned Gotham overrides. Logos: low-res, needs vector. Both PNGs are 484x120; the site serves the same 484x120 files (header and footer), no SVG or larger version found. The guideline's warning about a baked black background no longer applies: current files are transparent. No icon-only variant exists (icon null). Site TLS certificate was expired at fetch time (2026-10-23); fetched with certificate check disabled. Hard content rules from guideline: no em-dashes, no pricing, no LCL/LTL promotion, only confirmed claims."
+}

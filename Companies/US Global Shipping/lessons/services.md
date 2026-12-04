@@ -1,0 +1,52 @@
+# US Global Shipping: services and facts
+
+One fact per line with its source. Nothing inferred.
+
+## Services and company facts
+- Screens title and history data at the bidding stage through its direct auction access programme. (seen 1x: 20261201130559-a8f2/blog.md)
+- Checks vehicle identification numbers before bidding, across auction car export purchases. (seen 1x: 20261201130559-a8f2/blog.md)
+- Reconciles title brands, loss category and odometer data against the auction listing, and raises mismatches before the hammer. (seen 1x: 20261201130559-a8f2/blog.md)
+- Applies destination brand rules as a bidding filter. (seen 1x: 20261201130559-a8f2/blog.md)
+- Holds documentation against the unit through warehousing and loading; title and history records are carried into the export workflow. (seen 1x: 20261201130559-a8f2/blog.md)
+- Licensed non-vessel-operating common carrier (NVOCC). (seen 3x: 20261201130559-a8f2/blog.md, 20261201130559-qfyk/blog.md, 20261201130559-qw15/blog.md)
+- Offices in Greensboro, NC and Amman, Jordan. (seen 3x: 20261201130559-a8f2/blog.md, 20261201130559-qfyk/blog.md, 20261201130559-qw15/blog.md)
+- Assesses vehicle condition at the buying stage across its auction car export programmes, as a purchasing control. (seen 1x: 20261201130559-qw15/blog.md)
+- Checks each of the five SP 980 prohibiting conditions individually and records it against the unit. (seen 1x: 20261201130559-qw15/blog.md)
+- Captures loss category and brand at purchase. (seen 1x: 20261201130559-qw15/blog.md)
+- Treats flood, fire and submersion history as disqualifying rather than as a discount. (seen 1x: 20261201130559-qw15/blog.md)
+- Holds drivetrain and fuel data per unit so the correct exemption limb is applied. (seen 1x: 20261201130559-qw15/blog.md)
+- Drains fuel to the Class 9 level before a unit enters warehousing or a box. (seen 1x: 20261201130559-qw15/blog.md)
+- Verifies placarding on every unit, regardless of vehicle marking exemptions, before vehicle shipping handover. (seen 1x: 20261201130559-qw15/blog.md)
+- Issues its own bill of lading under its own carrier authority across its ocean freight programmes. (seen 1x: 20261201130559-qfyk/blog.md)
+- Contracts space directly with vessel operators, not through a broker layer. (seen 1x: 20261201130559-qfyk/blog.md)
+- Enumerates cargo per unit so a per-package limit applies per vehicle, across auction car export shipments. (seen 1x: 20261201130559-qfyk/blog.md)
+- Runs inland legs through its own central dispatch network. (seen 1x: 20261201130559-qfyk/blog.md)
+- Documents condition at each handover, including into warehousing, so the responsible leg can be identified. (seen 1x: 20261201130559-qfyk/blog.md)
+- Arranges cargo cover to respond above contractual limits across the export workflow. (seen 1x: 20261201130559-qfyk/blog.md)
+- More than 20 years operating the US auction export trade. A post words it differently, as "20+ Years of Combined Logistics Experience" (roro us global smp.png); use the wording of the source being cited and do not merge them. (seen 2x: 20261201130559-qfyk/blog.md, 20261201130559-qw15/blog.md)
+- FMC-licensed NVOCC and specialized vehicle export partner (text Aashish gave for the post change; the "FMC" licence wording is new next to the NVOCC line above). (seen 1x: job 20261203101540-ort2, usgs-20261201-114025-v3.png)
+- Specialized RoRo ocean transport for operable vehicles, backed by experienced port coordination and international export support. (seen 1x: job 20261203101540-ort2)
+- Departures from the U.S. East Coast; vehicles must start, steer and brake to ship RoRo. (seen 1x: job 20261203101540-ort2)
+- FCL shipping from the USA to global destinations: dedicated container capacity, competitive ocean freight rates and coordinated export handling for commercial cargo moving to global markets (text Aashish gave for the post change). (seen 1x: job 20261110141023-djbb, usgs-20261110-141023-changed-v1.png)
+- Vehicle shipping specialists: RoRo and container shipping for auction cars, luxury vehicles and dealer inventory; "Licensed U.S. Freight Forwarder" (finalized post text). (seen 1x: usgs-20261030-111355-changed-v1.png)
+
+## Industry facts its blog states (about the federal title system, not US Global Shipping services)
+- Rule: Subpart B of Part 25 of the justice regulations (national title information system), published 30 January 2009. (seen 1x: 20261201130559-a8f2/blog.md)
+- A prior junk or salvage report may not be deleted by any entity; repair or retitling in another state does not remove it. (seen 1x: 20261201130559-a8f2/blog.md)
+- States send titling data every 24 hours and run a verification check before titling for an out-of-state buyer or on a transfer. (seen 1x: 20261201130559-a8f2/blog.md)
+- Insurers, junk yards and salvage yards report monthly; the yard report states whether the vehicle is intended for export. (seen 1x: 20261201130559-a8f2/blog.md)
+- Entities handling fewer than five such vehicles a year do not report (one of several exemptions), so no report is weak evidence of a clean history. (seen 1x: 20261201130559-a8f2/blog.md)
+- The statute's civil penalty is not more than 1,000 dollars per violation. (seen 1x: 20261201130559-a8f2/blog.md)
+
+## Dangerous-goods rules its blog states (IMDG Code, not US Global Shipping services; not checked outside the blog)
+- IMDG amendment 43-26 was adopted by the Maritime Safety Committee at its 111th session in May 2026 (2026 Edition): voluntary from 1 January 2027, mandatory 1 January 2028. The article's opening line says consignors "have to" assess from 1 January 2027, which conflicts with this; use the voluntary/mandatory wording and ask Aashish. (seen 1x: 20261201130559-qw15/blog.md)
+- Special provision 980: the consignor assesses safety condition before offering a vehicle for transport. Prohibited: the general ban on dangerous articles; leakage; damaged electrical equipment or cables; damaged airbags or seatbelt tensioners (each including signs of it); impact by extreme events (flood, hurricane, tsunami, fire, submersion). Moving one needs corrective action evaluated as effective; waste vehicles are covered too. (seen 1x: 20261201130559-qw15/blog.md)
+- Damaged or defective batteries must be removed, or the vehicle stays prohibited. (seen 1x: 20261201130559-qw15/blog.md)
+- A vehicle meeting no exemption limb of special provision 961 is Class 9: flammable liquid tanks at most one quarter full and at most 250 litres (unless the competent authority approves otherwise), gas shut-off valve closed, batteries protected and insulated. Unit placarding still applies. (seen 1x: 20261201130559-qw15/blog.md)
+- Higher-flashpoint limb: 38 degrees Celsius or above, tank 450 litres or less, no leaks, batteries insulated; fuel limbs exclude hybrids and the battery limb excludes lithium battery vehicles; special provisions 404 and 405 are deleted. See the article's table for the other limbs. (seen 1x: 20261201130559-qw15/blog.md)
+
+## Legal points its blog states (through bills of lading, not US Global Shipping services; not checked outside the blog)
+- Norfolk Southern Railway v. James N Kirby Pty Ltd, unanimous, 9 November 2004: ten containers of machinery, Sydney to near Huntsville, Alabama via Savannah, derailed on the rail leg; about 1.5 million dollars damage, 5,000 dollars recovered from the railway (500 per container). (seen 1x: 20261201130559-qfyk/blog.md)
+- A Himalaya clause extends the carrier's defences and limits to non-signatories (such as agents, subcontractors, stevedores, terminal operators, inland carriers); the Court required neither privity nor special linguistic specificity. (seen 1x: 20261201130559-qfyk/blog.md)
+- When an intermediary contracts with a carrier, the cargo owner's recovery is limited by the terms those two agreed; the owner can still sue the intermediary for losses above them. (seen 1x: 20261201130559-qfyk/blog.md)
+

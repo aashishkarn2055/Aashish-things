@@ -1,0 +1,219 @@
+{
+  "slug": "wcm",
+  "company": "WCM Worldwide",
+  "website": "www.wcmchs.com",
+  "identify": {
+    "domains": [
+      "wcmchs.com",
+      "www.wcmchs.com"
+    ],
+    "name_aliases": [
+      "WCM Worldwide",
+      "WCM Worldwide, LLC",
+      "WCM",
+      "Team WCM Worldwide"
+    ],
+    "social_handles": [
+      "linkedin.com/company/wcm-worldwide"
+    ]
+  },
+  "font": {
+    "family": "Titillium Web",
+    "files_dir": "fonts/Titillium_Web/Titillium_Web",
+    "headline": {
+      "file": "TitilliumWeb-Bold.ttf",
+      "weight": 700
+    },
+    "subhead": {
+      "file": "TitilliumWeb-SemiBold.ttf",
+      "weight": 600
+    },
+    "body": {
+      "file": "TitilliumWeb-Regular.ttf",
+      "weight": 400
+    },
+    "notes": "User-assigned font; overrides the guideline (Montserrat headings + Poppins support from prior deliverables) and the live homepage (Open Sans body, Roboto 500/700 via Google Fonts). Titillium Web is already used in the site's legacy style.css."
+  },
+  "logos": {
+    "on_light": "logos/wcm/wcm-on-light.png",
+    "on_dark": "logos/wcm/wcm-on-dark.png",
+    "icon": null,
+    "min_width_px": 180,
+    "clearspace": "height of the 'W' in WCM on every side"
+  },
+  "colors": {
+    "primary": {
+      "hex": "#DA0B20",
+      "name": "WCM action red",
+      "use": "headlines accents, CTA pills, stat numbers, icons, emphasis words"
+    },
+    "secondary": {
+      "hex": "#000000",
+      "name": "Black",
+      "use": "dark post backgrounds, headings on light, CTA bands"
+    },
+    "accent": [
+      {
+        "hex": "#ED222F",
+        "name": "Logo red",
+        "use": "logo artwork only; do not substitute the action red inside the logo"
+      },
+      {
+        "hex": "#121212",
+        "name": "Near-black foreground",
+        "use": "headline/body text on light (site --foreground)"
+      }
+    ],
+    "neutrals": [
+      {
+        "hex": "#FFFFFF",
+        "name": "White",
+        "use": "cards, main background, text on dark/red"
+      },
+      {
+        "hex": "#F6F4EE",
+        "name": "Warm off-white",
+        "use": "primary light post background (site --warm-bg)"
+      },
+      {
+        "hex": "#F4F4F4",
+        "name": "Light gray",
+        "use": "footer, panels, accordions"
+      },
+      {
+        "hex": "#F3F4F6",
+        "name": "Cool light gray",
+        "use": "subtle cards (site --muted-bg)"
+      },
+      {
+        "hex": "#666666",
+        "name": "Muted gray",
+        "use": "secondary text (site --muted-fg)"
+      },
+      {
+        "hex": "#E5E7EB",
+        "name": "Border gray",
+        "use": "dividers (site --border)"
+      }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#121212"
+  },
+  "gradients": [
+    {
+      "name": "Photo bottom fade",
+      "css": "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%)",
+      "use": "white text over photography (live homepage cards)",
+      "essential": true
+    },
+    {
+      "name": "Red to black (legacy)",
+      "css": "linear-gradient(-225deg, #DA0D20 0%, #000000 29%, #303030 67%, #161616 100%)",
+      "use": "legacy site accent panels; optional dark post background with red corner",
+      "essential": false
+    },
+    {
+      "name": "Red rule (legacy)",
+      "css": "linear-gradient(to right, #333333 10%, #DA0D20 50%, #111111 60%)",
+      "use": "legacy heading underline/divider",
+      "essential": false
+    },
+    {
+      "name": "Red to light gray (legacy)",
+      "css": "linear-gradient(-225deg, #DA0D20 0%, #D5D5D5 29%, #E3E3E3 67%, #B9B9B9 100%)",
+      "use": "legacy light panels",
+      "essential": false
+    }
+  ],
+  "voice": {
+    "tone": "confident, capable, solutions-first and human; senior experts who say 'Yes, We Can'; no em-dashes, no pricing",
+    "audience": [
+      "US importers and exporters",
+      "BCOs",
+      "project owners and EPC contractors",
+      "multi-vendor US importers",
+      "shippers needing heavy-lift, out-of-gauge or cross-border moves"
+    ],
+    "services": [
+      "Ocean freight (FCL, LCL, buyer's consolidation, foreign-to-foreign)",
+      "Air freight (time-critical and oversized)",
+      "Breakbulk and project cargo (OOG, heavy lift)",
+      "Chartering services",
+      "Warehousing and distribution",
+      "U.S. customs brokerage and clearance",
+      "Cross-border solutions and supply chain / PO management"
+    ],
+    "key_messages": [
+      "FMC-licensed independent NVOCC",
+      "Global network spanning 97+ countries and 496+ offices",
+      "100+ years of combined team experience",
+      "Service contracts with all major carriers",
+      "Marco Polo Line partnership",
+      "Senior experts on every account",
+      "YES I CAN culture on every shipment"
+    ],
+    "taglines": [
+      "Delivering Solutions in a Complex World",
+      "Yes, We Can",
+      "Structured Freight Solutions Require Disciplined Execution"
+    ]
+  },
+  "visual_style": {
+    "imagery": "authentic operational photography: aerial container ships entering port, port cranes, breakbulk and heavy-lift project cargo, cargo jet noses, team in hi-vis; no generic stock",
+    "motifs": [
+      "bold condensed stat numbers (97+, 496+, 100+)",
+      "thin rule lines flanking a label (from logo 'WORLDWIDE')",
+      "red used sparingly as the action color",
+      "rounded buttons with small arrow icon",
+      "warm off-white sections alternating with black bands"
+    ],
+    "do": [
+      "use lots of white/warm off-white space",
+      "put red on one key word or the stat number",
+      "use real project cargo photos",
+      "balance 'WCM Worldwide' and 'WCM'"
+    ],
+    "dont": [
+      "use em-dashes",
+      "show pricing or transit-day promises",
+      "recolor the logo or swap logo red for action red",
+      "add colors outside red/black/white/neutrals (no navy on the live site)",
+      "describe services not on the confirmed list"
+    ]
+  },
+  "post_layout": {
+    "canvas": {
+      "width": 1080,
+      "height": 1350
+    },
+    "safe_margin_px": 72,
+    "default_theme": "light",
+    "logo_position": "top-left",
+    "headline": {
+      "size_px": 84,
+      "case": "sentence",
+      "max_lines": 3,
+      "highlight": "key words in #DA0B20 (solid, no gradient)"
+    },
+    "body": {
+      "size_px": 32,
+      "max_lines": 4
+    },
+    "cta": "rounded pill filled #DA0B20, white text, small right arrow",
+    "footer": "www.wcmchs.com bottom-left, always shown; light theme on #F6F4EE with #121212 text, dark theme on #000000 with white text",
+    "image_treatment": "framed card photo with 16px radius on light theme; full-bleed photo with bottom black fade (photo bottom fade gradient) on dark theme"
+  },
+  "sources": [
+    "_src/guidelines/WCM-Worldwide-Master-Reference.md",
+    "_src/guidelines/WCM_Worldwide_ChatGPT_Project_Knowledge_Base.md",
+    "https://www.wcmchs.com/ (inline :root vars and styles)",
+    "https://www.wcmchs.com/css/style.css",
+    "https://www.wcmchs.com/css/styling.css",
+    "https://www.wcmchs.com/css/responsive.css",
+    "https://www.wcmchs.com/img/wcmchs-logo.png (906x324, same as source)",
+    "_src/logos/wcmchs-logo-black.png",
+    "_src/logos/wcmchs-logo white red.png",
+    "https://www.linkedin.com/company/wcm-worldwide"
+  ],
+  "notes": "Primary #DA0B20 verified: live homepage :root --primary is hsl(354,90%,45%) = #DA0B20 (Knowledge Base value; Master Reference says #DA0A20, 1-digit sampling difference). Legacy style.css uses #DA0D20 plus #EA1D36/#E7173C. Logo red is #ED222F (KB) / #EC222E (Master Ref). Earlier project 'navy' could NOT be verified: no navy exists on the live site or in either guideline, so it is omitted; 'ink' maps to site --foreground #121212. Legacy style.css also has blue/green gradients (#095FAB/#25ABE8/#57D75B) from old page templates, excluded as off-brand. Original fonts: guideline Montserrat/Poppins, live site Open Sans + Roboto; user-assigned Titillium Web overrides. Logos 906x324 (above 600px threshold); site has no SVG or larger version. No icon-only variant (icon null)."
+}

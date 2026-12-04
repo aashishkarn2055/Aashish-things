@@ -1,0 +1,87 @@
+{
+  "slug": "usgs",
+  "company": "US Global Shipping",
+  "website": "www.us-globalshipping.com",
+  "identify": {
+    "domains": ["us-globalshipping.com", "www.us-globalshipping.com"],
+    "name_aliases": ["US Global Shipping", "US Global Shipping, Inc.", "US Global Shipping Inc", "USGS", "U.S. Global Shipping"],
+    "social_handles": []
+  },
+  "font": {
+    "family": "Poppins",
+    "files_dir": "fonts/Poppins",
+    "headline": { "file": "Poppins-ExtraBold.ttf", "weight": 800 },
+    "subhead":  { "file": "Poppins-SemiBold.ttf", "weight": 600 },
+    "body":     { "file": "Poppins-Regular.ttf", "weight": 400 },
+    "notes": "User-assigned font; matches the guideline display face (Poppins). Guideline body font Open Sans is replaced by Poppins Regular."
+  },
+  "logos": {
+    "on_light": "logos/usgs/usgs-on-light.png",
+    "on_dark": null,
+    "icon": "logos/usgs/usgs-on-light.png",
+    "min_width_px": 120,
+    "clearspace": "at least 25% of the emblem height on every side"
+  },
+  "colors": {
+    "primary":   { "hex": "#122B44", "name": "Primary Navy", "use": "dominant backgrounds, headlines on light, logo anchor" },
+    "secondary": { "hex": "#E4253B", "name": "Brand Red", "use": "CTA, key figures, accent words; punctuate, never fill" },
+    "accent": [
+      { "hex": "#C32235", "name": "Red Deep", "use": "gradient end, pressed/hover red" },
+      { "hex": "#0C1E31", "name": "Navy Dark", "use": "deepest background" },
+      { "hex": "#263F59", "name": "Navy Light", "use": "cards/panels on navy, borders" }
+    ],
+    "neutrals": [
+      { "hex": "#FFFFFF", "name": "White", "use": "primary surface, text on navy" },
+      { "hex": "#F7F8FA", "name": "Paper", "use": "section surface" },
+      { "hex": "#627284", "name": "Slate", "use": "muted text" }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#122B44"
+  },
+  "gradients": [
+    { "name": "Accent red", "css": "linear-gradient(135deg, #E4253B 0%, #C32235 100%)", "use": "CTAs and highlights (guideline + site --gradient-accent)", "essential": true },
+    { "name": "Hero navy", "css": "linear-gradient(135deg, #122B44 0%, #203F60 100%)", "use": "dark post background (site --gradient-hero)", "essential": true },
+    { "name": "Photo fade", "css": "linear-gradient(180deg, transparent 0%, rgba(18,43,68,0.8) 100%)", "use": "bottom overlay on photos so text reads (site --gradient-overlay)", "essential": false },
+    { "name": "Navy-red sheen", "css": "linear-gradient(135deg, rgb(35,63,92) 0%, rgba(228,37,59,0.17) 30.28%, rgb(35,66,98) 63.52%, rgba(197,37,56,0.1) 100%)", "use": "decorative panel background (site inline)", "essential": false },
+    { "name": "Red glow", "css": "radial-gradient(circle at 53% 53%, rgba(199,34,54,0.18) 0%, rgba(225,38,59,0.08) 44%, transparent 74%)", "use": "soft glow behind stat/hero (site inline)", "essential": false }
+  ],
+  "voice": {
+    "tone": "trusted operator: confident, precise, reassuring; professional but human; never hype",
+    "audience": ["Middle East car buyers and dealers (UAE, Saudi Arabia, Qatar, Jordan)", "international buyers at U.S. auctions", "exporters of vehicles, heavy equipment and general cargo"],
+    "services": ["auction car export (Copart, IAAI, Manheim, ADESA, ACV) to the Middle East", "car dispatch and pickup from U.S. auctions", "ocean freight: Ro-Ro, container, FCL and LCL", "air freight and express", "inland transportation, GPS-tracked", "warehousing and consolidation", "export documentation, AES filing, VIN verification, customs compliance", "digital auction platform with unified dashboard", "24/7 bilingual support (English and Arabic)"],
+    "key_messages": [
+      "Licensed U.S. FMC freight forwarder, Greensboro NC",
+      "Specialists in U.S. auction vehicle export to the Middle East (Houston to Jebel Ali and more)",
+      "One quote, all inclusive: inland pickup, documentation and ocean freight, no hidden fees",
+      "End-to-end control handled in-house, real-time visibility 24/7",
+      "20+ years combined logistics experience",
+      "24/7 bilingual support in English and Arabic"
+    ],
+    "taglines": ["We Move Vehicles Smarter", "From U.S. Auctions to Middle East Roads", "Trusted Freight Forwarder", "Buy with confidence, export with precision"]
+  },
+  "visual_style": {
+    "imagery": "ultra-realistic documentary photography: U.S. auction lots, cars loaded into containers, Ro-Ro vessels, Houston/Jebel Ali port cranes, multi-car haulers on U.S. highways, VIN inspection at port; natural light, subtle navy/red grade",
+    "motifs": ["nautical anchor emblem", "American flag roundel (red stripes, blue stars)", "route arrows Auction -> Dispatch -> Port -> Delivery", "Houston -> Jebel Ali lane"],
+    "do": ["navy and white dominant (60/30), red 10% for CTA and key figures", "wide establishing shots for scale", "minimal on-image typography", "Poppins uppercase tracked eyebrows"],
+    "dont": ["geometric/abstract shapes or vector backgrounds", "low-poly, isometric or 3D renders", "cliche stock handshakes", "heavy filters, neon glows, busy collages", "recolor the emblem outside navy/red/white", "place the logo on low-contrast or busy backgrounds", "em-dashes, specific prices or transit-day guarantees, invented statistics"]
+  },
+  "post_layout": {
+    "canvas": { "width": 1080, "height": 1350 },
+    "safe_margin_px": 72,
+    "default_theme": "dark",
+    "logo_position": "top-left on a white circular badge (emblem has navy anchor; needs light backing on navy)",
+    "headline": { "size_px": 80, "case": "sentence", "max_lines": 3, "highlight": "key word in Brand Red #E4253B" },
+    "body": { "size_px": 32, "max_lines": 4 },
+    "cta": "pill button, red accent gradient (#E4253B to #C32235), white text",
+    "footer": "www.us-globalshipping.com bottom-left, always shown; uppercase tracked eyebrow above headline",
+    "image_treatment": "full-bleed photo with navy fade overlay (transparent to 80% #122B44) on lower half; text on navy"
+  },
+  "sources": [
+    "_src/guidelines/us-global-shipping-brand-kit.pdf",
+    "https://www.us-globalshipping.com/ (redirects to https://us-globalshipping.com/)",
+    "https://us-globalshipping.com/assets/index-DzgdcHNe.css",
+    "https://us-globalshipping.com/assets/logo-DA5Xv5sF.png",
+    "_src/logos/us global shipping.png"
+  ],
+  "notes": "Logo: only one emblem exists (130x130 PNG; _src file is byte-identical to site logo-DA5Xv5sF.png). LOW-RES, NEEDS VECTOR (guideline also requests an SVG/EPS master). No on-dark/reversed version on the site or in _src, so on_dark is null; on dark posts place the emblem on a white circular badge. Icon reuses the same emblem. Colors: guideline values match site CSS HSL tokens exactly (navy 211 58% 17% = #122B44, accent 353 78% 52% = #E4253B, navy-dark #0C1E31, navy-light #263F59). Site CSS also has unrelated template tokens (#DAFF3E, #FF5613, #9F4EFF, #2196F3, Roboto Mono) from a UI component, ignored. Site dark-mode background is hsl(211 58% 12%). Font: guideline Poppins + Open Sans; user font Poppins used for all. Social handles are placeholder links on the site per guideline, so social_handles is empty."
+}

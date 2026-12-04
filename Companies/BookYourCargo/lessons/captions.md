@@ -1,0 +1,33 @@
+# BookYourCargo: captions and post text
+
+Structure of captions and post text: hook, length, line breaks, hashtags, emoji. Lines follow the rules in lessons.md.
+
+
+## On-post text structure (text blocks only)
+- Service post: logo, headline (2-5 words, caps or Title Case, "Drayage" on its own line or emphasised), one sub-line (8-18 words), then a row of 3-6 feature labels (1-3 words each) (seen 9x: byc cold chain drayage post.png, byc dry cargo.png, byc reefer dryage.png, byc heavy import drayage.png, byc drayage buid for every move.png, byc social media ost on drayage serive us and cananda.png, byc cargo tracking.png)
+- Two-line headline split: line 1 plain, line 2 the key service word (seen 7x: byc cold chain drayage post.png, byc dry cargo.png, byc heavy import drayage.png, byc smp bulky truck.png, byc drayage buid for every move.png, byc reefer dryage.png, byc cargo tracking.png)
+- Stat strip: three "number+" figures each with a 2-3 word label, after the headline or at the foot (seen 3x: bookyourcargo truck.png, byc Drayage north America supply chains.png, byc p7 poster black truck.png)
+- Check-list variant: 4 items of 1-2 words in caps, one per line, with a tick mark (seen 2x: byc truck with people.png, byc truck with people2.png)
+- Pipe-separated scope line "A | B | C" for service modes (seen 1x: byc truck with people2.png)
+- Blog-recap slide: logo, short caps headline (3-9 words) with topic and year, one highlighted sub-line (3-12 words); every slide in a recap repeats the same two-line template (seen 25x: byc-blog-recap-2_01.png, byc-blog-recap-2_02.png, byc-blog-recap-2_03.png, byc-blog-recap-2_04.png, byc-blog-recape-31_03.jpg, byc-blog-recape-31_06.jpg, byc-blog-recap-40_01.png, img1_01.png, img1_02.png, img1_03.png, byc-20261030-093618-v1.png)
+- Recap slide variant adds "www.bookyourcargo.com" as a third line under the sub-line (seen 3x: byc-20261030-093618-v1.png, byc-20261030-093618-v3.png, byc-20261030-094753-changed-v1.png)
+- Recap cover/teaser slides use a Title Case headline with one highlighted phrase and a swipe arrow (seen 2x: byc blog recap post 1.png, byc blog recap post 3.png)
+- Blog-title post (single image): logo, a long 3-line title (12-20 words) with the middle clause emphasised (seen 2x: byc supreme court blog image.png, byc blog recap post 3.png)
+- Data/index post: caps title, caps subtitle, headline stat sentence ("... Increased X% Year-over-year"), 5 regional labels with percent values, a date range, a repeated big figure with "INCREASED" (seen 2x: byc june drayage index.png, drayage index october.png)
+- Index release post: headline "<Month> Drayage Index Is Live" (4-5 words), one 8-10 word sub-line, "Subscribe for monthly updates", a tagline strip, URL in a footer bar (seen 1x: byc post.png)
+- Proof-point poster: stat headline, one tagline with the key phrase highlighted, URL in a footer bar, partner badges at top (seen 1x: byc p7 poster black truck.png)
+- Product mockup post: hook-question headline (4-8 words, last words emphasised), 3-fragment proof line, "Get Started" button label (seen 1x: byc-blog-recap-2_04.png)
+- Mockup text from the product UI (tracking steps, container numbers, ETA, progress percent) is reused as proof text (seen 2x: byc cargo tracking.png, byc-blog-recap-2_04.png)
+- Feature-grid post: headline, 1-sentence value line, 3 cards each with a 2-word title and a 4-8 word line, bottom banner with a "book faster, smarter" line plus a no-extra-cost note (seen 1x: byc white poster.png)
+- Caption-style post: one 25-30 word sentence under the logo, chained with em dashes and "powered by" (seen 2x: BYC  mirror poster 02.png, BYC social media post phone in hand.png)
+- Event post: headline in a banner (6-8 words), no body copy, logo only (seen 4x: byc crab feast image.png, byc crab feast image 1.png, Crabs fest.png, Crabs fest.jpg)
+- Event invite: 3-item comma-list headline plus date question, divider, "Venue:" label, venue name with city and state (seen 2x: Crabs fest.png, Crabs fest.jpg)
+- Sponsored golf post: ordinal "annual" + event name, "for <cause>", "Sponsored by" sign text; variant uses "Day Out" (seen 4x: byc glof day out with ethan and the bean.png, byc glof day out with ethan and the bean-2.png, Untitled-2.png)
+- Holiday post: spaced-out "HAPPY" label, holiday name in big caps, one 10-12 word honouring line (seen 1x: byc labor day post.png)
+- Leadership post: small label, full name in large caps on two lines, title below; optional 6-word tagline (seen 2x: byc rohan co ceo post 3.png, byc rohan co ceo post 4.png)
+- Before/after post: two small tag labels ("Legacy" vs "BYC Enabled"), then one headline sentence with the brand service emphasised (seen 2x: smp byc chaos.png, byc  digital drayage.png)
+- Blog thumbnail: 3-word Title Case headline on two large left-aligned lines in one colour, then a one-line sub-line about half the frame wide or less (seen 1x: fresh-produce-import-drayage.jpg)
+- Typical lengths: headline 2-6 words (blog titles up to 20), sub-line 3-18 words, labels 1-4 words, under 40 words of text per image (seen 60x: all text posts)
+- Caps: ALL CAPS for topic headlines and index data; Title Case for sub-lines and benefit lines; sentence case for caption-style and event copy (seen 40x: byc dry cargo.png, byc-blog-recap-2_02.png, byc cold chain drayage post.png, byc white poster.png, Crabs fest.png)
+- Hashtags and emoji: none on any post image; the crab on event posts is a graphic, not an emoji (seen 64x: all text posts)
+- Website URL appears as a footer line on roughly 1 in 5 posts, lowercase "www.bookyourcargo.com" (seen 12x: byc p7 poster black truck.png, byc p8 Poster container stacked.png, byc post.png, byc social media ost on drayage serive us and cananda.png, byc truck with people.png, byc truck with people2.png, byc-20261030-093618-v1.png, byc-20261030-093618-v3.png, byc-20261030-094753-changed-v1.png, byc smp bulky truck.png)

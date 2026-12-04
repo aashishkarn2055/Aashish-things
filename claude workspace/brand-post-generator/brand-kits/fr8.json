@@ -1,0 +1,84 @@
+{
+  "slug": "fr8",
+  "company": "FR8 Logistik GmbH",
+  "website": "www.fr8-logistik.de",
+  "identify": {
+    "domains": ["fr8-logistik.de", "www.fr8-logistik.de"],
+    "name_aliases": ["FR8 Logistik", "FR8 Logistik GmbH", "FR8 Logistics", "FR8", "See-FR8", "Land-FR8", "Projekt-FR8"],
+    "social_handles": []
+  },
+  "font": {
+    "family": "Work Sans",
+    "files_dir": "fonts/Work_Sans/static",
+    "headline": { "file": "WorkSans-ExtraBold.ttf", "weight": 800 },
+    "subhead":  { "file": "WorkSans-SemiBold.ttf", "weight": 600 },
+    "body":     { "file": "WorkSans-Regular.ttf", "weight": 400 },
+    "notes": "User-assigned font; overrides the guideline (Helvetica Neue / Neue Haas Grotesk, Inter as substitute). The live site itself also uses Work Sans. Guideline headline recipe: weight 700-800, UPPERCASE, leading 0.90-1.00, tracking -1% to -3%, left aligned. Variable font also available: fonts/Work_Sans/WorkSans-VariableFont_wght.ttf."
+  },
+  "logos": {
+    "on_light": "logos/fr8/fr8-on-light.png",
+    "on_dark": "logos/fr8/fr8-on-dark.svg",
+    "icon": null,
+    "min_width_px": 140,
+    "clearspace": "not specified in guideline; use at least the height of the 'R' box (about 1/3 of logo height) on every side"
+  },
+  "colors": {
+    "primary":   { "hex": "#0B264C", "name": "Primary Navy", "use": "dominant background field (~66%), section fields, photo overlays" },
+    "secondary": { "hex": "#236CFC", "name": "Electric Blue", "use": "emphasis only (~11%): campaign panels, highlight words, service labels, CTA" },
+    "accent": [
+      { "hex": "#BDD3FF", "name": "Pale Blue (site --fr8-pale-blue)", "use": "subtle tints, labels on navy; site-only, use sparingly" }
+    ],
+    "neutrals": [
+      { "hex": "#FFFFFF", "name": "White", "use": "headlines, important copy, iconography (~5%)" },
+      { "hex": "#607389", "name": "Muted Blue-Grey", "use": "secondary copy, metadata, quiet labels" },
+      { "hex": "#6D6D6D", "name": "Dim Grey (site --dim-grey)", "use": "body text on white (site)" }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#0B264C"
+  },
+  "gradients": [
+    { "name": "Photo bottom fade (site)", "css": "linear-gradient(rgba(0,0,0,0) 0%, rgba(0,0,0,0.70) 70%)", "use": "legibility fade at bottom of photo/video cards", "essential": false },
+    { "name": "Navy photo overlay (guideline)", "css": "linear-gradient(rgba(11,38,76,0.45), rgba(11,38,76,0.45))", "use": "flat navy overlay 35-50% on busy photography", "essential": false }
+  ],
+  "voice": {
+    "tone": "established, direct, personal and competent; few words, bold statements; German first, English second",
+    "languages": ["de", "en"],
+    "audience": ["German importers and exporters", "industrial shippers", "project cargo owners", "Hamburg-region trade"],
+    "services": ["See-FR8: sea freight (FCL/LCL import & export)", "Land-FR8: land freight / trucking", "FR8 Logistik: integrated logistics", "Projekt-FR8: project logistics / project cargo"],
+    "key_messages": [
+      "Ganzheitliche Logistiklösungen, persönlich & kompetent aus einer Hand / comprehensive logistics, personal & competent from a single source",
+      "Ihr Seefracht-Spezialist für alle Vorhaben / your sea freight specialist for all your projects",
+      "Alles rund um Seefracht - ein Partner / everything about sea freight - one partner",
+      "25+ Jahre Erfahrung; 3,879 projects and 16,388 TEU loaded in 2025",
+      "Hamburg-based, DSLV member"
+    ],
+    "taglines": ["Gemeinsam viel bewegen", "Moving more together", "Let's do business!", "Global. Reliable. Connected."]
+  },
+  "visual_style": {
+    "imagery": "real, operational logistics photography: ports, vessels, terminals, rail freight, project cargo, infrastructure; navy overlay 35-50% on busy images",
+    "motifs": ["strong image rectangles", "thin dividers", "oversized uppercase type", "asymmetric editorial grid", "negative space", "FR8 boxed wordmark"],
+    "do": ["Use deep navy as the dominant field", "Reserve electric blue for emphasis", "Bold uppercase left-aligned headlines", "Authentic logistics photography", "Keep layouts spacious; one message per post"],
+    "dont": ["Unrelated accent colors", "Decorative blobs or glass effects", "Overuse gradients or shadows", "Heavy HDR, orange grading, neon accents, 3D renders", "Busy collages, multiple cards, long bullet lists, several CTAs"]
+  },
+  "post_layout": {
+    "canvas": { "width": 1080, "height": 1350 },
+    "safe_margin_px": 80,
+    "default_theme": "dark",
+    "logo_position": "top-left",
+    "headline": { "size_px": 96, "case": "upper", "max_lines": 4, "highlight": "key word(s) in Electric Blue #236CFC, solid color, no gradient" },
+    "body": { "size_px": 32, "max_lines": 3 },
+    "cta": "small service label or URL; optional rectangular Electric Blue block (square corners), never more than one CTA",
+    "footer": "website url bottom-left (www.fr8-logistik.de), always shown",
+    "image_treatment": "one hero logistics photo, full-bleed, with a navy overlay (about 40%) for legibility; no navy panels or blocks",
+    "hierarchy": "01 small service label (e.g. 'FR8 / SEEFRACHT') -> 02 2-4 line uppercase headline -> 03 short support copy -> 04 one hero image -> 05 small CTA/URL"
+  },
+  "sources": [
+    "_src/guidelines/FR8_Brand_Guidelines.pdf",
+    "https://www.fr8-logistik.de/",
+    "https://www.fr8-logistik.de/en",
+    "https://cdn.prod.website-files.com/64aebc093dc2867185e186b9/css/staging-fr8-logistik.webflow.shared.489d33831.css",
+    "https://cdn.prod.website-files.com/64aebc093dc2867185e186b9/64aebc093dc2867185e186d5_FR8_logo_white.svg",
+    "_src/logos/FR8-logo.png"
+  ],
+  "notes": "Colors: guideline wins. Site CSS uses --fr8-dark-blue #02224D (guideline #0B264C) and --fr8-light-blue #246DFF (guideline #236CFC); differences are screen-sampling drift. Site CSS gradients are only generic black photo fades (plus unused Untitled UI template purple gradients, ignored); the brand has no identity gradient and the guideline says not to overuse gradients. Logo: only a white version exists (site SVG 490x232 vector, and _src PNG 980x464 white-on-transparent, kept as logos/fr8/fr8-on-dark.png fallback). No dark/on-light logo found on the site; on_light is null, so posts must use a dark (navy or photo) background. Original font per guideline: Helvetica Neue / Inter; site font: Work Sans. Site is German-first with an English version at /en. Social handles not found on homepage."
+}

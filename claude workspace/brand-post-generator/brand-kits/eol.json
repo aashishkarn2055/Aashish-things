@@ -1,0 +1,94 @@
+{
+  "slug": "eol",
+  "company": "Express Ocean Logistics",
+  "website": "www.expressocean.us",
+  "identify": {
+    "domains": ["expressocean.us", "www.expressocean.us"],
+    "name_aliases": ["Express Ocean Logistics", "Express Ocean", "Express Ocean Logistics Inc.", "EOL"],
+    "social_handles": ["linkedin.com/company/express-ocean-logistics"]
+  },
+  "font": {
+    "family": "Inter",
+    "files_dir": "fonts/Inter/static",
+    "headline": { "file": "Inter_24pt-ExtraBold.ttf", "weight": 800 },
+    "subhead":  { "file": "Inter_24pt-Bold.ttf", "weight": 700 },
+    "body":     { "file": "Inter_24pt-Regular.ttf", "weight": 400 },
+    "notes": "User-assigned font; overrides the guideline system (Montserrat 700/800 display + Plus Jakarta Sans body; JetBrains Mono for labels in the kit)."
+  },
+  "logos": {
+    "on_light": "logos/eol/eol-on-light.png",
+    "on_dark": "logos/eol/eol-on-dark.png",
+    "icon": null,
+    "min_width_px": 140,
+    "clearspace": "height of the brush-stroke circle on every side"
+  },
+  "colors": {
+    "primary":   { "hex": "#0B79C4", "name": "Express Blue", "use": "logo accent, highlight words, CTA, key UI" },
+    "secondary": { "hex": "#062A43", "name": "Deep Harbor", "use": "dark backgrounds, hero panels, footers" },
+    "accent": [
+      { "hex": "#1779BD", "name": "Wave Blue", "use": "secondary blue, gradients, supporting accents" },
+      { "hex": "#4BA6E0", "name": "Sky Accent", "use": "accents and links on dark backgrounds" },
+      { "hex": "#0A3A5C", "name": "Harbor 2", "use": "lighter dark panel" },
+      { "hex": "#0A6AAD", "name": "Deep Link", "use": "small links/text on white (AA contrast)" }
+    ],
+    "neutrals": [
+      { "hex": "#FFFFFF", "name": "Pure White", "use": "primary canvas, reversed logo" },
+      { "hex": "#000000", "name": "Ink Black", "use": "wordmark text, headlines on light" },
+      { "hex": "#0E1A24", "name": "Ink", "use": "body text on light" },
+      { "hex": "#5A6B7A", "name": "Steel Grey", "use": "body / secondary copy on light" },
+      { "hex": "#8A99A8", "name": "Fog", "use": "muted captions" },
+      { "hex": "#E6F2FB", "name": "Pale Blue", "use": "badges, callout fills" },
+      { "hex": "#F4F8FB", "name": "Mist", "use": "section tint" },
+      { "hex": "#E2EAF1", "name": "Line", "use": "hairline borders" }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#000000"
+  },
+  "gradients": [
+    { "name": "Deep Harbor hero", "css": "radial-gradient(120% 120% at 78% 8%, #0C436A 0%, #072F4A 42%, #04263C 100%)", "use": "dark post background / hero panel (guideline)", "essential": true },
+    { "name": "Blue hairline", "css": "linear-gradient(90deg, transparent, #0B79C4, transparent)", "use": "thin divider rules (guideline)", "essential": false },
+    { "name": "Photo overlay", "css": "linear-gradient(135deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.3) 100%)", "use": "darken photos under text (site --gradient-overlay)", "essential": false },
+    { "name": "Site primary (off-guideline)", "css": "linear-gradient(135deg, #2630B5 0%, #1B2398 100%)", "use": "site --gradient-primary; indigo hue conflicts with guideline Express Blue, do not use in posts", "essential": false }
+  ],
+  "voice": {
+    "tone": "precise, plain, confident; a senior freight operator explaining clearly; factual, no hype; action-oriented",
+    "audience": ["US importers and exporters", "manufacturers, distributors and trading companies moving full-container cargo", "businesses needing time-critical air freight"],
+    "services": ["FCL ocean freight export from USA", "FCL ocean freight import into USA", "ocean documentation (B/L, AES/EEI, ISF 10+2)", "trade lane management", "air freight from JFK and Newark Liberty", "time-critical / next-flight-out air", "IATA dangerous goods", "port drayage at Port Newark / NY-NJ", "pre-pull and chassis coordination", "digital platform: instant AI-assisted rates, real-time tracking, API/EDI"],
+    "key_messages": [
+      "FCL specialist and FMC-licensed NVOCC: every container dedicated to one client, never a consolidator",
+      "One team, end to end: ocean or air leg, customs coordination and drayage to the door",
+      "Transparent pricing, proactive communication, same business day response",
+      "20+ years, 50+ countries, based in Cranford NJ at the Port of NY and NJ",
+      "Instant rates and real-time tracking on a digital platform",
+      "99.2% on-time delivery (company-reported)"
+    ],
+    "taglines": ["Global Freight, Delivered On Time."]
+  },
+  "visual_style": {
+    "imagery": "ultrarealistic photography only: single FCL container loaded on a vessel, Port Newark cranes and stacks, widebody freighter loading at JFK/EWR, US long-nose drayage truck with container on chassis; natural daylight, crisp slightly cool grade, Express Blue appearing naturally in scene",
+    "motifs": ["brush-stroke circle (ocean current) from the logo", "thin blue hairline dividers", "deep harbor navy panels"],
+    "do": ["one clear subject per frame", "real high-resolution cargo/port photos", "sentence case headlines", "Express Blue for highlights only", "lead with FCL"],
+    "dont": ["geometric shapes, polygons, network-line overlays", "illustration, 3D render or cartoon styles", "stock handshakes or globe graphics", "heavy filters or orange-teal grade", "recolor or add effects to logo", "em-dashes or en-dashes", "specific prices", "LCL as headline service"]
+  },
+  "post_layout": {
+    "canvas": { "width": 1080, "height": 1350 },
+    "safe_margin_px": 72,
+    "default_theme": "dark",
+    "logo_position": "top-left",
+    "headline": { "size_px": 80, "case": "sentence", "max_lines": 3, "highlight": "key words in Express Blue #0B79C4 on light, Sky Accent #4BA6E0 on dark" },
+    "body": { "size_px": 32, "max_lines": 4 },
+    "cta": "rounded button (16px radius), Express Blue #0B79C4 fill, white text",
+    "footer": "www.expressocean.us bottom-left, always shown, above a blue hairline divider",
+    "image_treatment": "full-bleed ultrarealistic photo with Deep Harbor overlay ~60% (bottom-weighted) so text sits on navy; no geometric overlays"
+  },
+  "sources": [
+    "_src/guidelines/Express-Ocean-Logistics-Brand-Kit.html",
+    "https://www.expressocean.us/",
+    "https://www.expressocean.us/assets/index-D5XKSgWP.css",
+    "https://www.expressocean.us/expressLogo.png",
+    "https://www.expressocean.us/logo-express-ocean-white.png",
+    "_src/logos/expressLogo1.png",
+    "_src/logos/eol.png"
+  ],
+  "notes": "Logos: _src expressLogo1.png (2509x739, identical to site expressLogo.png) is the dark-on-light master. _src eol.png is a 300x300 white/reversed lockup (low-res, mostly invisible on white), so on_dark uses the site's logo-express-ocean-white.png (800x176) instead. No standalone icon file exists; guideline allows the brush circle only as a secondary device, not supplied, so icon is null. No SVG found on site; on-dark 800px is acceptable but a vector would be better. Colors: site CSS theme uses an indigo primary hsl(236 65% 43%) = #2630B5 with gradient to #1B2398, plus #2471C4 as frequent blue and navy hsl(215 69% 14%) = #0B203C; guideline Express Blue #0B79C4 / Deep Harbor #062A43 used instead. Font: guideline Montserrat + Plus Jakarta Sans, overridden by Inter. Guideline flags live-site placeholder text ('Global Freight Solutions', 'Founded in 1998', '25+ years'); always use 'Express Ocean Logistics' and '20+ years'."
+}

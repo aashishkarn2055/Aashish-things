@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brand Post Studio · receiving</title>
+<style>
+  body { margin: 0; height: 100vh; display: grid; place-items: center; font: 600 14px/1.4 system-ui, sans-serif; background: #f5f5f7; color: #1d1d1f; }
+  @media (prefers-color-scheme: dark) { body { background: #1c1c1e; color: #f5f5f7; } }
+  p { margin: 0; text-align: center; } small { display: block; font-weight: 450; opacity: .6; margin-top: 4px; }
+</style>
+</head>
+<body>
+<p id="s">Ready to receive images<small>Closes by itself when the posts are done</small></p>
+<script>
+// ChatGPT's page can't send data to localhost directly (its security policy blocks it), but it can open this
+// window with a real click and hand images over with postMessage. This page then saves them into the job.
+const ORIGINS = ["https://chatgpt.com", "https://chat.openai.com"];
+let count = 0;
+window.addEventListener("message", async (e) => {
+  if (!ORIGINS.includes(e.origin) || !e.data || e.data.type !== "bpstudio-image") return;
+  const { job, name, blob } = e.data;
+  let ok = false, error = null;
+  try {
+    const r = await fetch(`/api/jobs/${encodeURIComponent(job)}/upload?name=${encodeURIComponent(name)}`, { method: "POST", body: blob });
+    ok = r.ok; if (!ok) error = (await r.json()).error;
+  } catch (err) { error = String(err); }
+  if (ok) count++;
+  document.getElementById("s").innerHTML = `${count} image${count === 1 ? "" : "s"} received<small>Closes by itself when the posts are done</small>`;
+  e.source.postMessage({ type: "bpstudio-ack", name, ok, error }, e.origin);
+  if (ONCE) setTimeout(() => window.close(), 200); // one image per visit: the tab is gone a moment after the handoff
+});
+// ?once=1: opened in a background tab for a single image, then closes itself (the user never has to see it).
+const ONCE = new URLSearchParams(location.search).has("once");
+if (window.opener) window.opener.postMessage({ type: "bpstudio-ready" }, "*");
+if (ONCE) setTimeout(() => window.close(), 60000); // never left behind, even if nothing arrives
+</script>
+</body>
+</html>

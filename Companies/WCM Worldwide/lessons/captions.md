@@ -1,0 +1,34 @@
+# WCM Worldwide: captions and post text
+
+Structure of captions and post text: hook, length, line breaks, hashtags, emoji. Lines follow the rules in lessons.md.
+
+- Holiday on-image text: eyebrow "OCCASION | DATE" in caps, then a short sentence-case thank-you headline ending in a period, then one support sentence on two lines; no hashtags or emoji on the image (seen 1x: wcm-20261104-102555-v1.png)
+
+
+- Event on-image text: event name + year in caps as headline, "DATES | CITY" line, two name+title pairs, "WCM at [Event]" bar, one invite sentence on two lines, website, organizer name at the bottom; no hashtags or emoji (seen 1x: post 1.png)
+
+## On-post text structure (text only)
+- Service post order: headline (2 lines) -> 1-2 line support sentence -> 3 or 4 short caps pillars -> contact strip (seen 9x: wcm mining equipment.png, wcm steel coils post.png, wcm fcl container shipping.png, wcm post tpe rates.png, wcm helicopter post-1.png, wcm helicopter post-3.png, wcm project cargo post 2.png, wcm defense post.png, wcm project cargo 1.png)
+- Sizes: headline 3-8 words; support line 10-20 words over 2 lines; pillar labels 2-4 words; about 40-70 words on the whole post (seen 8x: wcm mining equipment.png, wcm steel coils post.png, wcm post tpe rates.png, wcm project cargo post 3.png, wcm helicopter post-1.png, wcm fcl container shipping.png, wcm ocean freight post.png, wcm its on earth  post.png)
+- Pillar count: 3 on project cargo, mining, defense; 4 on FCL, TPEB, steel coils (seen 6x: wcm helicopter post-1.png, wcm mining equipment.png, wcm defense post.png, wcm fcl container shipping.png, wcm post tpe rates.png, wcm steel coils post.png)
+- Optional closing slogan line, ALL CAPS with a period, under the pillars (seen 2x: wcm helicopter post-3.png, wcm rail triaxle post.png)
+- Contact strip varies: website only, website + info e-mail, or sales e-mail + two phone numbers (seen 26x: slide 2.png, slide 3.png, slide 4.png, slide 5.png, wcm 2.png, wcm 3.png, wcm 4.png, wcm 5.png, wcm 6.png, wcm breakbulk announcement post-3.png, wcm breakbulk announcement post-4.png, wcm breakbulk announcement post-5.png, wcm breakbulk announcement post-6.png, wcm ocean ship post.png, wcm ocean freight post.png, wcm smp for heavy truck.png, wcm mining equipment.png, wcm steel coils post.png, wcm labor day post.png, wcm fcl container shipping.png, wcm project cargo post 3.png, wcm helicopter post-1.png, wcm defense post.png, wcm post tpe rates.png, wcm intermodal post.png)
+- Stat-strip posts: 3 blocks, number first then a 1-2 word label (seen 2x: wcm ocean ship post.png, wcm leadership announcement post.png)
+- Event post order: eyebrow ("Meet WCM at") -> event name + year -> date | city -> names with titles -> "WCM at <event>" bar -> one sentence -> website (seen 13x: wcm breakbulk announcement post.png, demo wcm.png, wcm intermodal post.png, wcm intermodel 2.png, wcm intermodel 3.png, wcm intermodel.png, wcm marcopololine conference image.png, wcm marcopololine conference image-2.png, wcm marcopololine conference image4.png, tpm 26 1.png, tpm 26 2.png, tpm 26 3.png, tpm 263.png)
+- Team-roster event variant: "Meet the Team at" eyebrow -> event name + year in caps -> "by <organizer>" -> 4 names each with title (and on 2 of 4 a function line) -> date | city -> website on 2 of 4; about 30-40 words, no sentence, no hashtags or emoji (seen 4x: tpm 26 1.png, tpm 26 2.png, tpm 26 3.png, tpm 263.png)
+- Date format varies inside one event: "MAR 1-4 | LONG BEACH, CA" in caps vs "March 1-4, 2026 / Long Beach, California" in two lines (seen 4x: tpm 26 1.png, tpm 26 2.png, tpm 26 3.png, tpm 263.png)
+- Conference post order: partner name, "CONFERENCE 2026", one 3-line sentence, person name in caps + title, date line, place line, contact strip (seen 4x: wcm marcopololine conference image.png, wcm marcopololine conference image-2.png, wcm marcopololine conference image3.png, wcm marcopololine conference image4.png)
+- Holiday post order: greeting/date headline, milestone or salute in two short lines, contact strip or website only (seen 4x: wcm labor day post.png, wcm independence post.png, wcm independence post-2.png, wcm independence day post.jpg)
+- Spec post: headline, boxed method line, 4 arrow bullets with numbers, 3-beat close, website (seen 1x: wcm rail triaxle post.png)
+- Long-body post (once): top label strip, question headline, support lines, two paragraphs, 4 ticked bullets, equipment list, contacts (seen 2x: wcm available post.jpeg, wcm availabe post.png)
+- LinkedIn banner text: caps tagline, red caps company line, website; no pillars (seen 2x: wcm linkedin banner.png, wcm linkedin banner 1.png)
+- Short-form social post: headline of 2-5 words, one tagline of 4-9 words, website only; under 15 words in total (seen 4x: wcm 2.png, wcm 3.png, wcm 5.png, wcm 6.png)
+- Mode-service post: 2-word mode headline, 4 ticked 2-4 word bullets in two columns, one closing sentence in caps, website (seen 1x: wcm 4.png)
+- Route carousel slide: headline 5-12 words in 2-4 lines, optional 1-2 line support sentence, "Swipe" cue top corner, contact strip with e-mail + two phones; no hashtags (seen 4x: slide 2.png, slide 3.png, slide 4.png, slide 5.png)
+- Breakbulk event variant: eyebrow, event name, 1-line tagline, date | venue line, two names with one-word titles, "Let's Connect in <city>" or contact strip (seen 6x: wcm breakbulk announcement post.png, wcm breakbulk announcement post-2.png, wcm breakbulk announcement post-3.png, wcm breakbulk announcement post-4.png, wcm breakbulk announcement post-5.png, wcm breakbulk announcement post-6.png)
+- Earlier blog images carry no on-image text; this does not apply when the job gives a headline and sub text (seen 2x: wcm blog image.jpg, wcm blog image 2.jpg)
+- Blog thumbnail on-image text when given: 3-5 word caps topic headline, then a sentence-case support line, no period (seen 3x: agri-dairy-export-logistics.jpg, special-project-cargo-planning.jpg, purchase-order-visibility-multi-vendor-imports.jpg)
+- Blog thumbnail support line variant: one short phrase naming the benefit and its coverage with "across" (seen 1x: purchase-order-visibility-multi-vendor-imports.jpg)
+- Blog thumbnail support line variant: lists three article topics ("A, B, and C") over two lines (seen 1x: agri-dairy-export-logistics.jpg)
+- Blog thumbnail support line variant: one line in the article title's "When <X> becomes <Y>" shape (seen 1x: special-project-cargo-planning.jpg)
+- Casing: ALL CAPS for labels, pillars, slogans; Title Case for headlines; sentence case for support lines; no hashtags, no emoji (seen 10x: wcm mining equipment.png, wcm steel coils post.png, wcm post tpe rates.png, wcm project cargo post 3.png, wcm its on earth  post.png, wcm fcl container shipping.png, wcm tariff image.png, wcm labor day post.png, wcm rail triaxle post.png, wcm helicopter post-1.png)

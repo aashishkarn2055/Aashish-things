@@ -1,0 +1,109 @@
+{
+  "slug": "byc",
+  "company": "BookYourCargo",
+  "website": "www.bookyourcargo.com",
+  "identify": {
+    "domains": ["bookyourcargo.com", "www.bookyourcargo.com"],
+    "name_aliases": ["BookYourCargo", "Book Your Cargo", "BYC", "BOOKYOURCARGO.COM", "JSK Transportation"],
+    "social_handles": ["facebook.com/BYCbookyourcargo", "linkedin.com/company/bookyourcargo", "x.com/Book_Your_Cargo"]
+  },
+  "font": {
+    "family": "Manrope",
+    "files_dir": "fonts/Manrope/static",
+    "headline": { "file": "Manrope-ExtraBold.ttf", "weight": 800 },
+    "subhead":  { "file": "Manrope-Bold.ttf", "weight": 700 },
+    "body":     { "file": "Manrope-Regular.ttf", "weight": 400 },
+    "notes": "User-assigned font; overrides the guideline/site system (Inter 800/900 headlines + body, Montserrat for UI/buttons). Keep the guideline's heavy uppercase headline style using Manrope ExtraBold."
+  },
+  "logos": {
+    "on_light": "logos/byc/byc-on-light.png",
+    "on_dark": "logos/byc/byc-on-dark.png",
+    "icon": "logos/byc/byc-icon-on-dark.png",
+    "min_width_px": 180,
+    "clearspace": "height of the letter B on every side (wordmark and monogram); monogram min 32px"
+  },
+  "colors": {
+    "primary":   { "hex": "#00ADEF", "name": "BYC Cyan", "use": "logo swoosh, accent word in headline, kickers, links" },
+    "secondary": { "hex": "#21234A", "name": "Deep Navy", "use": "dark backgrounds, footer, headings on light" },
+    "accent": [
+      { "hex": "#0797FF", "name": "Action Blue", "use": "CTA pill fill, hero headlines" },
+      { "hex": "#0C274D", "name": "Hero Navy", "use": "hero / post dark background" },
+      { "hex": "#232765", "name": "Brand Indigo", "use": "section headings, card copy, outline buttons" },
+      { "hex": "#181A44", "name": "Heading Indigo", "use": "card headlines on tints" },
+      { "hex": "#191A43", "name": "Dark Mode Base", "use": "dark theme background" },
+      { "hex": "#7CFFEF", "name": "Aqua Mint", "use": "statement sections with Royal Blue; accent word on navy" },
+      { "hex": "#93FFF2", "name": "Bright Mint", "use": "accent highlights" },
+      { "hex": "#53FDFF", "name": "Electric Cyan", "use": "gradient start, glow accents" },
+      { "hex": "#1FAAE3", "name": "Sky Blue", "use": "stat counters, secondary links" },
+      { "hex": "#3485FF", "name": "Royal Blue", "use": "colored headlines, statement sections" },
+      { "hex": "#8DADFF", "name": "Periwinkle", "use": "blog module only" },
+      { "hex": "#10A2FD", "name": "Action Blue alt", "use": "button gradient start (site CSS)" }
+    ],
+    "neutrals": [
+      { "hex": "#FFFFFF", "name": "White", "use": "primary light canvas, text on navy" },
+      { "hex": "#ECF7FF", "name": "Section Wash", "use": "light tint background" },
+      { "hex": "#D1F8FF", "name": "Intro Wash", "use": "light tint background" },
+      { "hex": "#3A414E", "name": "Body Text", "use": "paragraph text on light" },
+      { "hex": "#4E5680", "name": "Slate", "use": "labels, secondary text" },
+      { "hex": "#888888", "name": "Muted", "use": "captions, helper text" },
+      { "hex": "#242328", "name": "Charcoal", "use": "monogram/wordmark letters on light (logo only)" }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#21234A"
+  },
+  "gradients": [
+    { "name": "BYC signature border", "css": "linear-gradient(182deg, #53FDFF 0%, #18BEF0 17%, #4E90F6 65%)", "use": "thin accent borders, divider bands, highlight frames (not full background fill per guideline)", "essential": true },
+    { "name": "BYC horizontal accent", "css": "linear-gradient(90deg, #53FDFF 0%, #18BEF0 30%, #4E90F6 100%)", "use": "accent bars / gradient on headline key word", "essential": true },
+    { "name": "Hero navy glow", "css": "radial-gradient(1100px 500px at 85% -10%, rgba(0,173,239,0.28), transparent 60%), radial-gradient(700px 420px at 0% 110%, rgba(124,255,239,0.12), transparent 55%)", "use": "layer over #0C274D dark post background", "essential": false },
+    { "name": "Action button", "css": "linear-gradient(135deg, #10A2FD 0%, #0d8ce8 100%)", "use": "CTA pill fill (site CSS)", "essential": false },
+    { "name": "Blue to indigo", "css": "linear-gradient(135deg, #10A2FD 0%, #232765 100%)", "use": "feature panel background (site CSS)", "essential": false },
+    { "name": "Aqua card", "css": "linear-gradient(135deg, #89F2F8 0%, #A5DBFD 100%)", "use": "pastel card fill on light posts (site CSS)", "essential": false },
+    { "name": "Sky card", "css": "linear-gradient(135deg, #CCF1FD 0%, #CEF3FF 100%)", "use": "pastel card fill (site CSS)", "essential": false },
+    { "name": "Navy panel", "css": "linear-gradient(135deg, #222349 0%, #1A1D3A 100%)", "use": "dark card panel (site CSS)", "essential": false }
+  ],
+  "voice": {
+    "tone": "confident, direct, operational; speaks like a dispatcher who has the answer; short declarative sentences",
+    "audience": ["shippers (importers/exporters)", "freight forwarders", "NVOCCs"],
+    "services": ["container drayage", "port drayage", "rail drayage", "overweight and tri-axle drayage", "instant online drayage quotes", "real-time container tracking", "API/EDI integration with TMS/ERP", "BYC mobile app (quotes, bookings, tracking)", "24x7 customer service"],
+    "key_messages": [
+      "BYC is a drayage company with a digital platform, never a marketplace or broker",
+      "Instant drayage quotes in seconds, every fee upfront",
+      "What you see in your quote is what you pay, no hidden surcharges",
+      "National network: every major U.S. and Canadian port and rail ramp, New York to Toronto",
+      "949+ trusted trucking partners, 31,500 serviced zip codes, 99% service execution rate",
+      "Inc. 5000 honoree, BBB accredited, SBA Women-Owned, NCBFAA and TIA member"
+    ],
+    "taglines": ["Drayage made Simple", "LET'S MOVE AMERICA", "Drayage Services Made Simple, Reliable, and Digital", "Get an Instant Drayage Quote"]
+  },
+  "visual_style": {
+    "imagery": "drayage trucks and containers at ports and rail ramps, BYC monogram applied on container sides in truck renders/illustrations; animated truck GIF style illustrations; navy or pastel-tint backgrounds",
+    "motifs": ["cyan swoosh from the Y (forward motion / route)", "arrow CTAs", "ripple circles", "thin cyan-to-blue gradient border frames", "trust badge marquee strip"],
+    "do": ["Inter-style heavy UPPERCASE headlines (Manrope ExtraBold here)", "one cyan accent word per headline", "pill CTA in Action Blue", "navy or pastel tint backgrounds", "white+cyan monogram on navy/photo backgrounds", "use the word drayage specifically"],
+    "dont": ["recolor the swoosh away from #00ADEF", "use the gradient as a full background fill", "white headlines on pastel tints", "logo over busy photos without navy backing", "em-dashes", "explicit pricing figures", "call BYC a marketplace or broker"]
+  },
+  "post_layout": {
+    "canvas": { "width": 1080, "height": 1350 },
+    "safe_margin_px": 72,
+    "default_theme": "dark",
+    "logo_position": "top-left",
+    "headline": { "size_px": 88, "case": "upper", "max_lines": 3, "highlight": "one key word in BYC Cyan #00ADEF (or Aqua Mint #7CFFEF on navy)" },
+    "body": { "size_px": 32, "max_lines": 4 },
+    "cta": "pill button (radius 100px), Action Blue #0797FF fill, white uppercase text, arrow icon",
+    "footer": "bookyourcargo.com bottom-left in white 75% opacity, always shown; thin BYC signature gradient band above footer",
+    "image_treatment": "Hero Navy #0C274D background with radial cyan glow; photo/truck render in a 30px-radius framed card with 3px signature gradient border"
+  },
+  "sources": [
+    "_src/guidelines/BYC-Brand-Guidelines (1).html",
+    "https://www.bookyourcargo.com/",
+    "https://www.bookyourcargo.com/css/style.css",
+    "https://www.bookyourcargo.com/css/styling.css",
+    "https://www.bookyourcargo.com/css/styling-new.css",
+    "https://www.bookyourcargo.com/css/dark-switcher.css",
+    "https://www.bookyourcargo.com/img/byc-logo.png",
+    "_src/logos/byc-light.png",
+    "_src/logos/byc-monogram-dark.png",
+    "_src/logos/byc-monogram-light.png",
+    "_src/logos/black byc logo full.png"
+  ],
+  "notes": "Font: guideline/site use Inter (headlines + body) and Montserrat (UI); user override is Manrope. Colors: guideline masters used; site CSS writes cyan as #00AEEF (guideline master #00ADEF) and uses #10A2FD as button alt; site CSS also contains many generic gray/indigo values (#21146A, #E53935) not in the guideline, ignored. Logos: on_light is the site's byc-logo.png (275x42), which replaced _src 'black byc logo full.png' (160x19); both are LOW-RES, NEEDS VECTOR (no SVG on site). on_dark byc-light.png is 1120x135 (ok). Icon = white+cyan monogram for navy/photo backgrounds; charcoal monogram for light backgrounds is logos/byc/byc-icon-on-light.png (both 732x242). Guideline social formula: navy or tint backgrounds, uppercase heavy headline, one cyan accent word, pill CTA. Mention the BYC App line verbatim if referencing the app."
+}

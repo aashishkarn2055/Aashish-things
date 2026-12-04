@@ -1,0 +1,113 @@
+{
+  "slug": "apl",
+  "company": "Atlantic Pacific Lines",
+  "website": "www.atlanticpacificlines.com",
+  "identify": {
+    "domains": ["atlanticpacificlines.com", "www.atlanticpacificlines.com"],
+    "name_aliases": ["Atlantic Pacific Lines", "APL", "Atlantic Pacific Lines (APL)"],
+    "social_handles": []
+  },
+  "font": {
+    "family": "Lato",
+    "files_dir": "fonts/Lato/Lato",
+    "headline": { "file": "Lato-Black.ttf", "weight": 900 },
+    "subhead":  { "file": "Lato-Bold.ttf", "weight": 700 },
+    "body":     { "file": "Lato-Regular.ttf", "weight": 400 },
+    "notes": "User-assigned font; overrides the guideline and site font Cairo (300-900), with Open Sans / Roboto as legacy fallbacks. Approved posts use a very heavy geometric display face for headlines; Lato Black is the closest available weight."
+  },
+  "logos": {
+    "on_light": "logos/apl/apl-on-light.png",
+    "on_dark": "logos/apl/apl-on-dark.png",
+    "icon": "logos/apl/apl-icon.png",
+    "min_width_px": 140,
+    "clearspace": "height of the chevron mark on every side; chevron-only minimum 32px"
+  },
+  "colors": {
+    "primary":   { "hex": "#003371", "name": "Primary Navy", "use": "wordmark, headings, navigation, logos" },
+    "secondary": { "hex": "#00B97F", "name": "Brand Green", "use": "primary CTAs (pill), links, hover/active, accents" },
+    "accent": [
+      { "hex": "#D0C480", "name": "Signal Gold", "use": "gradient tail, warm highlights, sparing accents" },
+      { "hex": "#065098", "name": "Highlight Blue", "use": "stat numerals, submit buttons, emphasis" },
+      { "hex": "#2E7BF1", "name": "Bright Blue", "use": "vivid accents, icon fills" },
+      { "hex": "#60AAFF", "name": "Sky", "use": "gradient highlight, eyebrows on dark" },
+      { "hex": "#0F4DA8", "name": "Action Blue", "use": "primary actions, tabs, links" },
+      { "hex": "#27699D", "name": "Toned Blue", "use": "secondary blue surfaces" }
+    ],
+    "neutrals": [
+      { "hex": "#03122B", "name": "Navy (deepest)", "use": "hero backgrounds, scrims, dark post background" },
+      { "hex": "#072A69", "name": "Deep", "use": "gradient base, deep panels" },
+      { "hex": "#1B416D", "name": "Dark Blue", "use": "body headings, dark text on light" },
+      { "hex": "#044271", "name": "Footer Navy", "use": "footer background" },
+      { "hex": "#1F3959", "name": "Faded Blue", "use": "deep section fills" },
+      { "hex": "#4E5F7F", "name": "Muted Slate", "use": "secondary text, captions" },
+      { "hex": "#5B5B5B", "name": "Body Gray", "use": "body copy on light" },
+      { "hex": "#DCE7FA", "name": "Border", "use": "card borders, dividers" },
+      { "hex": "#F0F6FF", "name": "Light Wash", "use": "light backgrounds" },
+      { "hex": "#EDEDED", "name": "Light Gray", "use": "dividers, subtle fills" },
+      { "hex": "#FFFFFF", "name": "White", "use": "surfaces, reversed text" }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#003371"
+  },
+  "gradients": [
+    { "name": "Post headline highlight (sampled from approved posts)", "css": "linear-gradient(90deg, #00A0FF 0%, #1ED0F4 22%, #4CE6D2 42%, #7CF0A6 60%, #B8F57E 78%, #E8F45C 100%)", "use": "fill (background-clip:text) on the key-word headline lines in social posts; span the gradient across the full width of the highlighted lines; also eyebrow underline bar and icon ring strokes", "essential": true },
+    { "name": "Signature Ribbon", "css": "linear-gradient(90deg, #1B4796 0%, #00B97F 48%, #D0C480 100%)", "use": "logo arc, hero ribbon, active pills/tabs; the brand signature", "essential": true },
+    { "name": "Logo chevron (sampled master artwork)", "css": "linear-gradient(180deg, #004F94 0%, #008F8E 35%, #01BE7F 65%, #B4BF75 100%)", "use": "reference only: chevron flows deep blue (top) to gold (base); never recolor the logo", "essential": true },
+    { "name": "Ribbon (sky start, site inline)", "css": "linear-gradient(90deg, #60AAFF 0%, #00B97F 55%, #D0C480 100%)", "use": "ribbon variant on dark backgrounds", "essential": false },
+    { "name": "Bright Accent", "css": "linear-gradient(90deg, #60AAFF 0%, #00B97F 100%)", "use": "icon badges, dividers, progress, micro-accents", "essential": false },
+    { "name": "Hero Navy", "css": "linear-gradient(145deg, #03122B 0%, #072A69 55%, #0F4DA8 100%)", "use": "post/hero backgrounds without photo", "essential": false },
+    { "name": "Navy Panel", "css": "linear-gradient(155deg, #0D2D5E 0%, #1B4796 52%, #0F4DA8 100%)", "use": "feature panels, dark cards", "essential": false },
+    { "name": "Image Scrim", "css": "linear-gradient(105deg, rgba(3,18,43,0.85), rgba(3,18,43,0))", "use": "navy scrim behind text over photography (0.72-0.85 at text side)", "essential": true },
+    { "name": "Bottom scrim (site inline)", "css": "linear-gradient(0deg, rgba(5,15,40,0.92) 0%, transparent 100%)", "use": "footer/URL legibility at bottom of photo", "essential": false },
+    { "name": "Blue action (site inline)", "css": "linear-gradient(135deg, #0F4DA8, #2E7BF1)", "use": "buttons/badges", "essential": false }
+  ],
+  "voice": {
+    "tone": "authoritative but human; clear, confident, benefit-led short declarative sentences; compliance-credible with real proof points; the 'human touch' promise",
+    "languages": ["en"],
+    "audience": ["U.S. importers and exporters", "BCOs and shippers", "procurement and logistics teams", "agricultural and food exporters"],
+    "services": ["Ocean Freight (FCL & LCL)", "Air Freight", "Drayage", "Over-the-Road Trucking", "Project Cargo / Breakbulk & Heavy Lift", "RoRo", "Hazardous Cargo", "Refrigerated Cargo", "Transload & Warehousing", "Customs Clearance & Compliance", "Cargo Insurance", "Ocean Pulse platform / TMS with live tracking and instant rates"],
+    "key_messages": [
+      "FMC-licensed NVOCC since 1995, IATA certified, C-TPAT compliant, TSA approved",
+      "30+ years, 150+ trade lanes, 1M+ TEUs managed, 30+ carrier contracts",
+      "98% on-time ocean, 99% on-time air",
+      "Guaranteed space via direct carrier service contracts",
+      "Compliance handled before your container reaches the port (ISF 10+2, AMS, ICS2, AES)",
+      "Real-time visibility, instant rates, live tracking through our own TMS"
+    ],
+    "taglines": ["A human touch", "At Atlantic Pacific Lines, we move the world with smart and seamless logistics.", "A human touch to smart and seamless logistics.", "Built for what comes next."],
+    "rules": ["No em-dashes; avoid en-dashes in body copy", "Use 'Atlantic Pacific Lines' and 'APL'; never 'Atlantic Pacific' alone", "No pricing or rate figures", "Numerals for stats (30+, 150+, 1M+, 98%)", "Founded 1995 (never 1999)"]
+  },
+  "visual_style": {
+    "imagery": "real, cinematic documentary photography: vessels, cranes, stacked containers, container interiors, aircraft, warehouses, and people; blue-hour/golden-hour light; no text or logos baked into photos",
+    "motifs": ["blue-to-green-to-gold gradient ribbon", "forward chevron", "gradient underline bar under eyebrow", "circular line icons with gradient ring", "pill buttons", "oversized stat numerals"],
+    "do": ["Navy scrim behind overlaid text", "Gradient on key headline words only", "Reversed (white wordmark) logo on dark/photo", "Full name first, APL after"],
+    "dont": ["Recolor or flatten the chevron", "Navy wordmark on dark or busy backgrounds", "Stretch, skew, rotate or shadow the logo", "'Atlantic Pacific' alone", "Em-dashes, pricing"]
+  },
+  "post_layout": {
+    "canvas": { "width": 1080, "height": 1350 },
+    "safe_margin_px": 72,
+    "default_theme": "dark",
+    "logo_position": "top-left (reversed logo, ~300px wide, ~50px from top)",
+    "headline": { "size_px": 112, "case": "upper", "max_lines": 5, "highlight": "first 2-3 lines solid white; final 1-2 key-word lines filled with the 'Post headline highlight' gradient (left sky blue -> aqua -> mint -> lime -> yellow), gradient spans the full text width; tight leading ~0.92; a smaller-size white connector line (e.g. 'STARTS INSIDE THE') between large lines is allowed" },
+    "eyebrow": "uppercase, letter-spacing ~0.3em, white, ~22px, above headline; followed by a short gradient bar (~140x6px, Post headline highlight gradient) on a hairline divider",
+    "body": { "size_px": 30, "max_lines": 3 },
+    "feature_row": "optional row of 3 circular line icons (~110px, gradient ring stroke, white glyph) each with 2-line uppercase bold label, separated by thin vertical white dividers",
+    "cta": "pill button Brand Green #00B97F, white uppercase 700 text (optional; approved posts omit it)",
+    "footer": "globe icon + thin vertical divider + www.atlanticpacificlines.com, bottom-left, white, always shown",
+    "image_treatment": "full-bleed cinematic photo; left-to-right navy scrim (Image Scrim gradient, 0.85 at text side) so the left two-thirds stays dark for text, subject/warm light shows on right and bottom",
+    "reference_posts": ["../atlantic-pacific-cargo-integrity-4x5-v3.png", "../apl-food-grade-containers-highlight.png"]
+  },
+  "sources": [
+    "_src/guidelines/Atlantic-Pacific-Lines-Brand-Kit.pdf",
+    "https://www.atlanticpacificlines.com/",
+    "https://www.atlanticpacificlines.com/css/styling.css",
+    "https://www.atlanticpacificlines.com/css/style.css",
+    "https://www.atlanticpacificlines.com/css/dark-switcher.css",
+    "_src/logos/apl logo.png",
+    "_src/logos/apl logo light.png",
+    "_src/logos/apl-logo-icons.png",
+    "../atlantic-pacific-cargo-integrity-4x5-v3.png",
+    "../apl-food-grade-containers-highlight.png"
+  ],
+  "notes": "Guideline and site CSS agree on all core tokens (#003371, #00B97F, #D0C480, --apl-* scale, ribbon and panel gradients). The post headline gradient was pixel-sampled from the two approved posts (left ~#00A0FF, ~#45E6D2 middle, right ~#E8F75F); it is brighter and more neon than the guideline's Signature Ribbon (#1B4796 -> #00B97F -> #D0C480) and ends in yellow-lime rather than gold. Kept both: the sampled one for post headlines because the user approved those posts, the ribbon as the official brand gradient. Site also defines --primary #16D5FF and --contact-bgcolor #34AFF7 (template/contact tokens, not in guideline, omitted). Original font: Cairo. Logos are 1080x354 (wordmark) and 2160x2160 (icon) rasters, adequate resolution; no SVG found on site (site uses img/apl-logo-text.png, apl-logo-footer.png). Social handles not collected."
+}
