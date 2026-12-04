@@ -23,7 +23,7 @@ async function update(busy = () => false) {
 }
 function restart() {
   if (process.env.BPS_OPEN_DRY) return;
-  spawn("cmd.exe", ["/d", "/s", "/c", `"ping -n 4 127.0.0.1 >nul & wscript "${path.join(BPG, "Brand Post Studio.vbs")}""`], { detached: true, stdio: "ignore", windowsHide: true, windowsVerbatimArguments: true }).unref();
+  spawn("cmd.exe", ["/d", "/s", "/c", `"ping -n 4 127.0.0.1 >nul & wscript //E:JScript "${path.join(BPG, "Brand Post Studio.js")}""`], { detached: true, stdio: "ignore", windowsHide: true, windowsVerbatimArguments: true }).unref();
   setTimeout(() => process.exit(0), 500);
 }
 async function handle(req, res, p, { json, readBody, busy }) {

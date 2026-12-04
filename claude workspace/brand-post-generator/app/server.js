@@ -1,8 +1,8 @@
 // Brand Post Studio: a local web app for making brand posts without chatting with Claude.
 // Upload images (our post with dummy text / reference / photo), add content, placement and changes; each job
 // runs a background Claude Code session with the /brand-post skill (ChatGPT in Brave via Claude in Chrome).
-// Storage per company: D:\zimox\Companies\<Company>\posts\ holds only the finished posts (the user deletes the ones they
-// don't like there, and they disappear from the app); D:\zimox\Companies\<Company>\essentials\<id>\ holds each job's working
+// Storage per company: D:\Aashish-things\Companies\<Company>\posts\ holds only the finished posts (the user deletes the ones they
+// don't like there, and they disappear from the app); D:\Aashish-things\Companies\<Company>\essentials\<id>\ holds each job's working
 // files (inputs, raw images, results, log). The app never deletes anything.
 // Run: node app/server.js  ->  http://localhost:4401
 const http = require("http");
@@ -14,7 +14,7 @@ const { slimLine, flush, cleanup, report: cleanReport, ROOTS: CLEAN_ROOTS, DAY }
 
 const PORT = Number(process.env.PORT || 4401);
 const BPG = path.resolve(__dirname, "..");
-const JOBS = path.resolve(process.env.BPS_HOME || path.join(BPG, "..", "..", "Companies")); // branch copy: never write into D:\zimox
+const JOBS = path.resolve(process.env.BPS_HOME || path.join(BPG, "..", "..", "Companies")); // branch copy: never write into D:\Aashish-things
 const NOTION_LAST = path.join(BPG, `notion-last-${PORT}.json`); // last Fetch from Notion, reused by the clock button; kept out of temp so no clean-up deletes it (git-ignored)
 const UNSORTED = "_Company not found yet"; // a job sits here until its website is known, then moves to its company
 const CONCURRENCY = Number(process.env.CONCURRENCY || 4); // user asked for at least 4 at once // the skill also parallelises ChatGPT tabs inside a job
@@ -42,7 +42,7 @@ function claudeBin() {
 
 const companyFolder = (slug) => (brands().find((b) => b.slug === slug)?.company || UNSORTED).replace(/[<>:"/\\|?*]/g, "-");
 const workDir = (company) => (company === UNSORTED ? path.join(JOBS, UNSORTED) : path.join(JOBS, company, "essentials"));
-// id -> folder. Jobs are found by scanning D:\zimox\<Company>\essentials\<id>\job.json (and _Company not found yet\<id>) at start.
+// id -> folder. Jobs are found by scanning D:\Aashish-things\<Company>\essentials\<id>\job.json (and _Company not found yet\<id>) at start.
 const dirs = new Map();
 for (const c of fs.readdirSync(JOBS, { withFileTypes: true }).filter((d) => d.isDirectory()))
   for (const base of [path.join(JOBS, c.name), path.join(JOBS, c.name, "essentials")])
@@ -154,7 +154,7 @@ function listFolder(slug, dir, owners, lib) {
   return fs.readdirSync(dir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))
     .map((f) => { const st = fs.statSync(path.join(dir, f)); return { file: f, time: st.mtimeMs, size: st.size, finalized: fin.has(f), disliked: dis.has(f), ...owner[f], ...(weeks[lib + "/" + f] && { week: weeks[lib + "/" + f] }) }; }).sort((a, b) => b.time - a.time);
 }
-// Copies each finished post into D:\zimox\<Company>\posts\ with a readable name, e.g. infox-20261023-155809-v1.png.
+// Copies each finished post into D:\Aashish-things\<Company>\posts\ with a readable name, e.g. infox-20261023-155809-v1.png.
 // Thumbnails go to <Company>\thumbnails\ named by the blog: <slug>-v1.jpg (all JPG, max 350 KB); the Finalized one becomes <slug>.jpg.
 const postsDir = (job) => libDir(job.brand, job.lib || "posts");
 const blogSlug = (job) => String(job.blogSlug || "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/-{2,}/g, "-").replace(/^-|-$/g, "") || `${job.brand}-blog-${job.id.slice(0, 8)}`;

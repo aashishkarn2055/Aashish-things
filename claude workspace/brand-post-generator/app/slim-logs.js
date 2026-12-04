@@ -1,7 +1,7 @@
 // Job logs (log*.jsonl) carried every browser screenshot twice as base64 (~1.5 GB per copy). Nothing reads
 // them back: only the text and the cost line ("type":"result") matter. slimLine() drops the screenshots;
 // server.js uses it while writing logs and runs flush() at start-up and once a day.
-//   node app/slim-logs.js <Companies folder>     (one-off slim, e.g. on the live D:\zimox\Companies)
+//   node app/slim-logs.js <Companies folder>     (one-off slim, e.g. on the live D:\Aashish-things\Companies)
 // flush() never touches posts, raw-N / result-N images, job.json or any other job file.
 const fs = require("fs");
 const os = require("os");
@@ -72,11 +72,54 @@ function scratchImages(root, dry) {
   }
   return out;
 }
+
+// Images of finished jobs whose posts are all gone from posts\ (Aashish deleted them, 2026-12-04: "only keep what is
+// essential"). A job still counts while any post it made is in the company's posts\ (or thumbnails\) folder.
+// Images are moved to assets\deletable\dead-jobs\<job>\ (cleaned on the next run); job.json, brief, plan and log stay.
+// Off in the teammates' copy: make.js sets DEAD_JOBS = false.
+const DEAD_JOBS = false; // only Aashish's PC clears old jobs' images
+const IMG = /\.(png|jpe?g|webp)$/i;
+function deadJobImages(root, dry) {
+  const out = { n: 0, bytes: 0, jobs: 0 }, comp = path.join(root, "Companies");
+  const dirs = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(p, e.name)); } catch { return []; } };
+  if (!DEAD_JOBS) return out;
+  const dead = [], kept = [];
+  for (const co of dirs(comp)) {
+    const posts = {}; // size -> files, to spot a post that was only renamed
+    for (const lib of ["posts", "thumbnails"]) for (const f of fs.existsSync(path.join(co, lib)) ? fs.readdirSync(path.join(co, lib)) : []) {
+      const p = path.join(co, lib, f), st = fs.statSync(p);
+      if (st.isFile()) (posts[st.size] ||= []).push(p);
+    }
+    const renamed = (p) => (posts[fs.statSync(p).size] || []).some((q) => fs.readFileSync(q).equals(fs.readFileSync(p)));
+    for (const job of dirs(path.join(co, "essentials"))) {
+      let text, j; try { text = fs.readFileSync(path.join(job, "job.json"), "utf8"); j = JSON.parse(text); } catch { continue; }
+      const imgs = fs.readdirSync(job).filter((f) => IMG.test(f) && f !== "font-sample.png" && fs.statSync(path.join(job, f)).isFile());
+      const results = imgs.filter((f) => /^result-\d+\./.test(f)), names = Object.values(j.posts || {});
+      const gone = ["done", "failed", "cancelled"].includes(j.status) && j.lib !== "report" && Date.now() - Date.parse(j.finished || j.created) >= DAY
+        && !names.some((f) => fs.existsSync(path.join(co, j.lib || "posts", f)))
+        && (names.length || !results.length) // results that never reached posts weren't deleted by him
+        && !results.some((f) => renamed(path.join(job, f)));
+      if (gone) dead.push({ job, imgs }); else kept.push(text);
+    }
+  }
+  const used = kept.join("\n"); // a kept change job may still need the images of the job it was built from
+  for (const { job, imgs } of dead) {
+    if (!imgs.length || used.includes(path.basename(job))) continue;
+    out.jobs++;
+    for (const f of imgs) {
+      out.n++; out.bytes += fs.statSync(path.join(job, f)).size;
+      if (dry) continue;
+      const to = path.join(root, "assets", "deletable", "dead-jobs", path.basename(job));
+      fs.mkdirSync(to, { recursive: true }); fs.renameSync(path.join(job, f), path.join(to, f));
+    }
+  }
+  return out;
+}
 // The full clean-up, for each project root (D:zimox, D:Aashish-things). dry = preview: says what would go,
 // changes nothing. Used by Clean up.cmd, Studio's Monday prompt (/api/cleanup) and the /clean skill.
 // It removes only: screenshots inside job logs, everything in assetsdeletable (Aashish's bin), test-run
-// folders older than a day, git's loose leftovers, and day-old SCRATCH images in job folders. Posts, raw-N/result-N
-// images and every other job file stay.
+// folders older than a day, git's loose leftovers, day-old SCRATCH images in job folders, and the images of jobs whose posts are all deleted
+// (deadJobImages). Posts and every other job file stay.
 // reportDirs: the report projects (app/reports.js): their Studio job logs (assets\studio) are slimmed and their
 // assets\deletable\ emptied too. Their .claude\work\ is never touched.
 function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) => r.dir)) {
@@ -93,6 +136,8 @@ function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) =
       items.push({ root, what: `assets\\deletable\\${n}`, bytes: size(path.join(bin, n)) });
       if (!dry) fs.rmSync(path.join(bin, n), { recursive: true, force: true });
     }
+    const dj = deadJobImages(root, dry);
+    if (dj.n) items.push({ root, what: `${dj.n} images of ${dj.jobs} old jobs whose posts you deleted (moved to assets\\deletable, gone at the next clean)`, bytes: dj.bytes });
     if (fs.existsSync(path.join(root, ".git"))) {
       const loose = size(path.join(root, ".git", "objects")) - size(path.join(root, ".git", "objects", "pack"));
       if (loose > 1e6) { items.push({ root, what: "git loose objects (packed, nothing lost)", bytes: loose }); if (!dry) spawnSync("git", ["-C", root, "gc", "-q"]); }
@@ -123,4 +168,4 @@ if (require.main === module) {
   console.log(`slimmed ${r.n} logs: ${(r.before / 1e6).toFixed(0)} MB -> ${(r.after / 1e6).toFixed(0)} MB`);
 }
 
-module.exports = { slimLine, slimLogs, scratchImages, flush, cleanup, report, ROOTS, DAY };
+module.exports = { slimLine, slimLogs, scratchImages, deadJobImages, flush, cleanup, report, ROOTS, DAY };

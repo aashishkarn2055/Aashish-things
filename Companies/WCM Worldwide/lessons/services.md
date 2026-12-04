@@ -94,6 +94,27 @@ Source of every line: the company's blog article, essentials\20261201130559-w2ex
 - Reports food program measures (temperature integrity, shelf life on arrival, first-presentation clearance, certificate lead time, claims) alongside freight metrics (seen 1x: 20261201130559-w2ex/blog.md)
 - Review request: product range and temperature classes, destination markets, current transit and transshipment pattern, where the certificate set is assembled (seen 1x: 20261201130559-w2ex/blog.md)
 
+## Breakbulk and project cargo
+Source of every line: the finalized post wcm-20261026-104706-v2.png, whose text Aashish asked to take from the project cargo text on www.wcmchs.com (live page not checked by the learner).
+
+- Breakbulk and project cargo service covering out-of-gauge and heavy lift cargo (seen 1x: wcm-20261026-104706-v2.png)
+- Barge and crane capabilities (seen 1x: wcm-20261026-104706-v2.png)
+- Permits and project plans, supported from the first call to final delivery (seen 1x: wcm-20261026-104706-v2.png)
+
+Source of the next lines: the finalized post wcm-20261027-131249-changed-v1.png (text on the image; live page not checked by the learner).
+
+- Project cargo pointers: heavy lift engineering, breakbulk and charters, route and port planning, specialized equipment (seen 1x: wcm-20261027-131249-changed-v1.png)
+- Project cargo handles heavy, oversized and complex cargo with experience, engineering and execution (seen 1x: wcm-20261027-131249-changed-v1.png)
+- Post contact line: sales@wcmchs.com, O: +1 (843) 276-5404, www.wcmchs.com (differs from the blog contact (800) 209-5601 / info@wcmchs.com; use the one the job gives) (seen 1x: wcm-20261027-131249-changed-v1.png)
+
+## Ocean freight (FCL)
+Source of every line: the finalized post wcm-20261030-151113-changed-v1.png (text on the image, taken from the WCM ocean freight page per the job summary; live page not checked by the learner).
+
+- Service contracts with all of the major shipping lines, giving more sailings and more scheduling flexibility (seen 1x: wcm-20261030-151113-changed-v1.png)
+- 97+ countries (seen 1x: wcm-20261030-151113-changed-v1.png; the blogs also say 97 countries)
+- FMC-licensed NVOCC (seen 2x: wcm-20261030-151113-changed-v1.png, 20261201130559-w2ex/blog.md)
+- Backed by The Marco Polo Line Group (seen 1x: wcm-20261030-151113-changed-v1.png)
+
 ## Agri and dairy reference facts, as the article states them
 Not checked against official sources. Market access and certificate rules vary and change: re-verify before any use.
 
