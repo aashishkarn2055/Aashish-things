@@ -1462,7 +1462,7 @@ const server = http.createServer(async (req, res) => {
       if ([url.searchParams.get("from"), url.searchParams.get("to")].some((d) => d && !/^\d{4}-\d{2}-\d{2}$/.test(d))) return json(res, 400, { error: "from and to must be YYYY-MM-DD." });
       const pick = !slug || slug === "all" ? cos : cos.filter((c) => c.slug === slug);
       if (!pick.length) return json(res, 404, { error: "Unknown company." });
-      return json(res, 200, await require("./stats").stats({ companies: pick, jobDirs: dirs, from: url.searchParams.get("from") || undefined, to: url.searchParams.get("to") || undefined, git: !process.env.BPS_HOME }));
+      return json(res, 200, await require("./stats").stats({ companies: pick, jobDirs: dirs, from: url.searchParams.get("from") || undefined, to: url.searchParams.get("to") || undefined, git: false }));
     }
     // Leftovers page: previews of deleted/edited posts; Delete sends them to the Recycle Bin (all, or the files named).
     if (req.method === "GET" && p === "/api/leftovers") {
