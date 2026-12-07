@@ -65,4 +65,5 @@ const REPORTS = [
 const report = (key) => REPORTS.find((r) => r.key === key);
 const editions = (key) => { const r = report(key); return r ? r.editions(r.dir) : []; };
 
+REPORTS.length = 0; // Ocean Pulse and Drayage Index stay on Aashish's PC (make/NEVER-SHARE.md)
 module.exports = { REPORTS, report, editions, MONTHS };

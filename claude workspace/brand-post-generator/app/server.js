@@ -1185,6 +1185,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     const p = decodeURIComponent(url.pathname);
     if (await require("./updates").handle(req, res, p, { json, readBody, busy: () => running.size + orphans.size + checking.size > 0 })) return;
+    if (await require("./notion-key").handle(req, res, p, { json, readBody })) return;
     if (await voice.handle(req, res, p, { readBody, json, claudeBin, brands })) return; // mic buttons: app/voice.js
     if (req.method === "GET" && p === "/") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); // always the latest UI
@@ -1294,7 +1295,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && p === "/api/jobs") return json(res, 201, publicJob(createJob(await readBody(req))));
     if (req.method === "POST" && p === "/api/notion/fetch") { // Create > Post > Fetch from Notion (read-only): app/notion-week.js
       try {
-        const plan = { ...notion.toPlan(await notion.fetchWeeks({ bin: claudeBin(), cwd: BPG })), fetched: new Date().toISOString() };
+        const plan = { ...notion.toPlan(await require("./notion-key").fetchWeeks()), fetched: new Date().toISOString() };
         try { fs.writeFileSync(NOTION_LAST, JSON.stringify(plan)); } catch {} // the "Last fetch" button reads this, no Notion call
         return json(res, 200, plan);
       } catch (e) { return json(res, 502, { error: e.message }); }

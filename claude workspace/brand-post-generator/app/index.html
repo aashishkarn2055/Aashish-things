@@ -739,7 +739,7 @@
   .newform #mode.post-only { transition: opacity .3s var(--kspring), max-width .45s var(--kspring), margin .45s var(--kspring); max-width: 400px; overflow: hidden; flex-wrap: nowrap; white-space: nowrap; }
   .newform .morph > div > .section { margin-top: 20px; }
   .compose[data-kind="thumb"] #mode.post-only { opacity: 0; max-width: 0; padding: 0; margin-left: -12px; }
-  .compose :is(#nfetch, #nlast) { display: none; } /* Notion ideas are for posts only */
+  .compose[data-kind="thumb"] :is(#nfetch, #nlast) { display: none; } /* Notion ideas are for posts only */
   .newform { transition: box-shadow .45s var(--kspring); } .compose[data-kind="thumb"] .newform { box-shadow: inset 0 0 0 1px var(--accent-soft); }
   @media (prefers-reduced-motion: reduce) { .kpill, .kstack > span, .morph, .newform #mode.post-only { transition: opacity .2s ease; } .kstack > span { transform: none !important; filter: none !important; } }
   .compose .layout { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
@@ -1907,11 +1907,12 @@ function setSetting(key, val) {
   if (key === "skin") setSkin(val);
   syncSettings();
 }
-// Teammates' Studio: two more rows in Settings (app/updates.js). Opening Settings checks GitHub once for an update.
-let upd = null, updCheck = null; // updCheck: null = not checked yet, "busy", a number of changed files, or { error }
+// Teammates' Studio: three more rows in Settings (app/updates.js). Opening Settings checks GitHub once for an update.
+let upd = null, updCheck = null, notionSet = null; // notionSet: is a Notion key saved (app/notion-key.js) // updCheck: null = not checked yet, "busy", a number of changed files, or { error }
 const updRows = () => {
   if (!upd) { fetch("/api/updates").then((r) => r.json()).then(showUpd, () => {}); return ""; }
   if (updCheck === null) checkUpd();
+  if (notionSet === null) fetch("/api/notion/key").then((r) => r.json()).then((j) => { notionSet = j.set; showUpd(upd); }, () => {});
   const b = (v, l) => `<button type="button" data-upd="${v}" aria-pressed="${upd.browser === v}">${l}</button>`;
   const last = upd.last ? "Last update: " + new Date(upd.last).toLocaleString() + "." : "No updates yet.";
   const [msg, btn] = updCheck === "busy" ? ["Checking for updates...", ""]
@@ -1920,6 +1921,9 @@ const updRows = () => {
     : ["You have the latest version.", `<button type="button" data-upd="check">Check for updates</button>`];
   return `<div class="srow"><div><h3>ChatGPT browser</h3><p>The browser where you are signed in to ChatGPT and have the Claude extension.</p></div>
       <div class="seg" role="group" aria-label="ChatGPT browser">${b("brave", "Brave")}${b("chrome", "Chrome")}</div></div>
+    <div class="srow"><div><h3>Notion</h3><p>${notionSet ? "Your Notion key is saved. Fetch from Notion reads Aashish's weekly board." : "Paste your Notion key to use Fetch from Notion."}</p></div>
+      <div class="seg"><input type="password" id="nkey" autocomplete="off" placeholder="ntn_..." aria-label="Notion key">
+      <button type="button" data-nkey="save">Save</button>${notionSet ? `<button type="button" data-nkey="remove">Remove</button>` : ""}</div></div>
     <div class="srow"><div><h3>Updates</h3><p role="status">${msg} ${last} Your own posts stay as they are.</p></div>
       <div class="seg">${btn}</div></div>`;
 };
@@ -1945,6 +1949,16 @@ $("#view").addEventListener("click", async (e) => {
     showUpd(j);
     if (get) toast(j.changed ? "Updated. Studio is restarting..." : "You already have the latest version.");
   } catch (err) { toast(err.message); showUpd(upd); }
+});
+$("#view").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-nkey]"); if (!btn) return;
+  const key = btn.dataset.nkey === "save" ? document.querySelector("#nkey").value.trim() : "";
+  if (btn.dataset.nkey === "save" && !key) return toast("Paste your Notion key first.");
+  try {
+    const r = await fetch("/api/notion/key", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }) }), j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    notionSet = j.set; showUpd(upd); toast(j.set ? "Notion key saved." : "Notion key removed.");
+  } catch (err) { toast(err.message); }
 });
 function settingsView() {
   return `<div class="jhead"><div><p class="eyebrow">Settings</p><h1 class="display">Studio settings</h1>
