@@ -7,7 +7,7 @@ without it the image has no text.
 
 **First, read `thumbnail-lessons.md` next to this file. Its rules are strict and win over anything below.**
 
-Paths (branch copy; live = same paths under `D:\Aashish-things`):
+Paths:
 - BPG = `D:\Aashish-things\claude workspace\brand-post-generator`
 - Brand: `BPG\brand-kits\<slug>.json` (colors, visual_style, voice), `BPG\strategies\<slug>.md` (if any), logos in `BPG\logos\<slug>\`
 - Company: `D:\Aashish-things\Companies\<Company>\CLAUDE.md`, `lessons\lessons.md` (and the files it points to)

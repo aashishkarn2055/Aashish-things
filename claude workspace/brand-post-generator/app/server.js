@@ -10,11 +10,11 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawn, spawnSync } = require("child_process");
-const { slimLine, flush, cleanup, report: cleanReport, ROOTS: CLEAN_ROOTS, DAY } = require("./slim-logs");
+const { slimLine, flush, tidyJob, cleanup, report: cleanReport, ROOTS: CLEAN_ROOTS, DAY } = require("./slim-logs");
 
 const PORT = Number(process.env.PORT || 4401);
 const BPG = path.resolve(__dirname, "..");
-const JOBS = path.resolve(process.env.BPS_HOME || path.join(BPG, "..", "..", "Companies")); // branch copy: never write into D:\Aashish-things
+const JOBS = path.resolve(process.env.BPS_HOME || path.join(BPG, "..", "..", "Companies")); // the one project folder
 const NOTION_LAST = path.join(BPG, `notion-last-${PORT}.json`); // last Fetch from Notion, reused by the clock button; kept out of temp so no clean-up deletes it (git-ignored)
 const UNSORTED = "_Company not found yet"; // a job sits here until its website is known, then moves to its company
 const CONCURRENCY = Number(process.env.CONCURRENCY || 4); // user asked for at least 4 at once // the skill also parallelises ChatGPT tabs inside a job
@@ -42,7 +42,7 @@ function claudeBin() {
 
 const companyFolder = (slug) => (brands().find((b) => b.slug === slug)?.company || UNSORTED).replace(/[<>:"/\\|?*]/g, "-");
 const workDir = (company) => (company === UNSORTED ? path.join(JOBS, UNSORTED) : path.join(JOBS, company, "essentials"));
-// id -> folder. Jobs are found by scanning D:\Aashish-things\<Company>\essentials\<id>\job.json (and _Company not found yet\<id>) at start.
+// id -> folder. Jobs are found by scanning Companies\<Company>\essentials\<id>\job.json (and _Company not found yet\<id>) at start.
 const dirs = new Map();
 for (const c of fs.readdirSync(JOBS, { withFileTypes: true }).filter((d) => d.isDirectory()))
   for (const base of [path.join(JOBS, c.name), path.join(JOBS, c.name, "essentials")])
@@ -154,9 +154,15 @@ function listFolder(slug, dir, owners, lib) {
   return fs.readdirSync(dir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))
     .map((f) => { const st = fs.statSync(path.join(dir, f)); return { file: f, time: st.mtimeMs, size: st.size, finalized: fin.has(f), disliked: dis.has(f), ...owner[f], ...(weeks[lib + "/" + f] && { week: weeks[lib + "/" + f] }) }; }).sort((a, b) => b.time - a.time);
 }
-// Copies each finished post into D:\Aashish-things\<Company>\posts\ with a readable name, e.g. infox-20261023-155809-v1.png.
+// Copies each finished post into Companies\<Company>\posts\ with a readable name, e.g. infox-20261023-155809-v1.png.
 // Thumbnails go to <Company>\thumbnails\ named by the blog: <slug>-v1.jpg (all JPG, max 350 KB); the Finalized one becomes <slug>.jpg.
 const postsDir = (job) => libDir(job.brand, job.lib || "posts");
+// A result's file: the job's own copy, else its post in posts\ (tidyJob removes the job copy once the session ends).
+// parent.dir: a change started from a posts folder, where f is the post itself.
+function resultFile(job, f) {
+  const own = path.join(job.dir || jobDir(job.id), f);
+  return job.dir || fs.existsSync(own) || !job.posts?.[f] ? own : path.join(postsDir(job), job.posts[f]);
+}
 const blogSlug = (job) => String(job.blogSlug || "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/-{2,}/g, "-").replace(/^-|-$/g, "") || `${job.brand}-blog-${job.id.slice(0, 8)}`;
 // JPG through ffmpeg (already used for previews); if it can't convert, the PNG is kept as is.
 const MAX_THUMB = 350 * 1000; // blog images: 350 KB at most, ~300 KB is fine (Aashish, 2026-11-30)
@@ -376,7 +382,7 @@ function createJob(body, parent) {
     changes: String(body.changes || "").trim(), images,
     // A change request works on the post the user clicked Change on, else the chosen ones, else all of them.
     baseResults: parent ? [[].concat(body.files || []).filter((f) => parent.results.includes(f)), parent.chosen || [], parent.results]
-      .find((l) => l.length).map((f) => path.join(parent.dir || jobDir(parent.id), f)) : [], // parent.dir: a posts folder
+      .find((l) => l.length).map((f) => resultFile(parent, f)) : [],
     brand: chosenBrand, brandPicked: !!chosenBrand && !parent, results: [], chosen: [], error: null, summary: null, week,
     ...(lib === "thumbnails" ? { lib, blogSlug: parent?.blogSlug || imageName(body.text) } : {}),
   };
@@ -862,6 +868,7 @@ async function finish(id, err, stream = {}) {
   }
   viewCache.delete(id); // the flag replies above land after saveJob(), so drop any card cached in between
   logLessons(job, late);
+  if (job.brand) try { tidyJob(jobDir(id), job, postsDir(job), path.dirname(JOBS)); } catch (e) { console.error("Couldn't tidy job " + id + ": " + e.message); } // posts live in posts\ now
   pump();
 }
 // Change requests and fixes are lessons too: one line each in <Company>\lessons\corrections.md, then a learner run.
@@ -1096,7 +1103,7 @@ function buildPublicJob(job) {
     if (/^https:\/\/chatgpt\.com\/c\/[\w-]+$/.test(u)) chats[m[1]] = u;
   }
   // A redone post keeps its file name; its time tells the page to load the new image.
-  const vers = Object.fromEntries(kept.map((f) => { try { return [f, Math.round(fs.statSync(path.join(dir, f)).mtimeMs)]; } catch { return [f, 0]; } }));
+  const vers = Object.fromEntries(kept.map((f) => { try { return [f, Math.round(fs.statSync(resultFile(job, f)).mtimeMs)]; } catch { return [f, 0]; } }));
   const liveJob = job.status === "running" || job.status === "queued";
   const fin = job.brand ? learn.finalizedSet(companyDir(job.brand)) : new Set(), dis = job.brand ? learn.dislikedSet(companyDir(job.brand)) : new Set();
   return { ...job, inbox: job.lib === "report" ? readInbox(dir).map((m) => ({ k: m.k, reply: m.reply })) : undefined, baseResults: undefined, baseCount: (job.baseResults || []).length, results: kept, vers, finalized: kept.filter((f) => fin.has(job.posts?.[f])), disliked: kept.filter((f) => dis.has(job.posts?.[f])), progress, received, flags: readFlags(dir), chats,
@@ -1250,11 +1257,13 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, dislike(slug, file, !!on, folderPosts(slug, true, lib).find((x) => x.file === file)?.job, lib, reason));
       }
       if (req.method === "POST" && act === "delete") {
-        const { file } = await readBody(req);
-        if (!known(file)) return json(res, 400, { error: "Unknown post." });
-        if (!recycle(path.join(dir, file))) return json(res, 500, { error: "Couldn't move it to the Recycle Bin." });
-        retireThumbs((n) => n.startsWith(`${pkey(slug, lib)}~${file}~`));
-        try { setWeek(slug, lib, file); } catch {} // a later thumbnail may take this name
+        const { file, files = [file] } = await readBody(req); // files: Select mode sends them all, one PowerShell for all
+        if (!Array.isArray(files) || !files.length || !files.every(known)) return json(res, 400, { error: "Unknown post." });
+        const left = files.length === 1 ? +!recycle(path.join(dir, files[0])) : recycleMany(files.map((f) => path.join(dir, f)));
+        const gone = files.filter((f) => !fs.existsSync(path.join(dir, f)));
+        retireThumbs((n) => gone.some((f) => n.startsWith(`${pkey(slug, lib)}~${f}~`)));
+        for (const f of gone) try { setWeek(slug, lib, f); } catch {} // a later thumbnail may take this name
+        if (left) return json(res, 500, { error: files.length === 1 ? "Couldn't move it to the Recycle Bin." : `${left} couldn't be moved to the Recycle Bin.`, left });
         return json(res, 200, { ok: true });
       }
       if (req.method === "POST" && act === "week") {
@@ -1378,9 +1387,11 @@ const server = http.createServer(async (req, res) => {
       if (m[2] === "retry") {
         const images = job.images.map((im) => ({ role: im.role, name: im.name, data: `data:image/${path.extname(im.file).slice(1).replace("jpg", "jpeg")};base64,${fs.readFileSync(path.join(jobDir(job.id), im.file)).toString("base64")}` }));
         if (job.kind === "change") {
-          const files = job.baseResults.map((f) => path.basename(f));
+          let files = job.baseResults.map((f) => path.basename(f));
           const parent = job.parentId ? readJob(job.parentId) // else it changed a file from a posts folder
             : { id: null, brand: job.brand, results: files, dir: path.dirname(job.baseResults[0]), lib: job.lib, blogSlug: job.blogSlug };
+          // a base read from posts\ (parent tidied) is named after the post: back to its result-N
+          if (parent.id) files = files.map((f) => Object.keys(parent.posts || {}).find((r) => parent.posts[r] === f) || f);
           return json(res, 201, publicJob(createJob({ changes: job.changes, files, images, week: job.week }, parent)));
         }
         return json(res, 201, publicJob(createJob({ mode: job.mode, text: job.text, changes: job.changes, brand: job.brandPicked || job.lib ? job.brand : "auto", lib: job.lib, images, week: job.week })));
@@ -1388,7 +1399,7 @@ const server = http.createServer(async (req, res) => {
       if (m[2] === "changes") return json(res, 201, publicJob(createJob(await readBody(req), job)));
       if (m[2] === "choose") {
         const { file } = await readBody(req);
-        if (!/^result-\d+\.png$/.test(file || "") || !fs.existsSync(path.join(jobDir(job.id), file))) return json(res, 400, { error: "Unknown post." });
+        if (!/^result-\d+\.png$/.test(file || "") || !fs.existsSync(resultFile(job, file))) return json(res, 400, { error: "Unknown post." });
         job.chosen = [...new Set([...(job.chosen || []), file])]; saveJob(job);
         return json(res, 200, publicJob(job));
       }
@@ -1442,6 +1453,17 @@ const server = http.createServer(async (req, res) => {
       const tidied = false; // only Aashish tidies the CLAUDE.md files
       return json(res, 200, { ...r, text: cleanReport(r), tidy: !!tidied });
     }
+    // Stats page: numbers from the company folders and job logs; Storage view: bytes per company (cached 10 min).
+    if (req.method === "GET" && (p === "/api/stats" || p === "/api/storage")) {
+      const cos = brands().map((b) => ({ slug: b.slug, company: b.company, dir: companyDir(b.slug) }));
+      if (p === "/api/storage") return json(res, 200, await require("./stats").storage({ companies: cos, force: url.searchParams.has("force"),
+        extra: [{ name: "Studio app", dir: path.join(__dirname, "..") }, ...REPORTS.map((r) => ({ name: r.name, dir: r.dir }))].filter((x) => fs.existsSync(x.dir)) }));
+      const slug = url.searchParams.get("company");
+      if ([url.searchParams.get("from"), url.searchParams.get("to")].some((d) => d && !/^\d{4}-\d{2}-\d{2}$/.test(d))) return json(res, 400, { error: "from and to must be YYYY-MM-DD." });
+      const pick = !slug || slug === "all" ? cos : cos.filter((c) => c.slug === slug);
+      if (!pick.length) return json(res, 404, { error: "Unknown company." });
+      return json(res, 200, await require("./stats").stats({ companies: pick, jobDirs: dirs, from: url.searchParams.get("from") || undefined, to: url.searchParams.get("to") || undefined, git: !process.env.BPS_HOME }));
+    }
     // Leftovers page: previews of deleted/edited posts; Delete sends them to the Recycle Bin (all, or the files named).
     if (req.method === "GET" && p === "/api/leftovers") {
       if (Date.now() - sweptAt > 30000) { sweptAt = Date.now(); sweepThumbs(); }
@@ -1457,9 +1479,11 @@ const server = http.createServer(async (req, res) => {
     }
     m = /^\/files\/([\w-]+)\/([\w.-]+)$/.exec(p);
     if (req.method === "GET" && m) {
-      const f = path.join(jobDir(m[1]), m[2]);
+      let f = path.join(jobDir(m[1]), m[2]);
       // directly inside the job's own folder (report jobs live in their project, not under JOBS); ".." can't pass
-      if (!dirs.has(m[1]) || path.dirname(f) !== jobDir(m[1]) || !fs.existsSync(f)) return send(res, 404, "text/plain", "not found");
+      if (!dirs.has(m[1]) || path.dirname(f) !== jobDir(m[1])) return send(res, 404, "text/plain", "not found");
+      if (!fs.existsSync(f) && /^result-\d+\.\w+$/.test(m[2])) try { f = resultFile(readJob(m[1]), m[2]); } catch {} // tidied: its post
+      if (!fs.existsSync(f)) return send(res, 404, "text/plain", "not found");
       const headers = {};
       if (url.searchParams.has("download")) headers["Content-Disposition"] = `attachment; filename="${url.searchParams.get("download").replace(/[^\w.-]/g, "")}"`;
       return sendFile(req, res, f, headers);

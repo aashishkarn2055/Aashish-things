@@ -46,8 +46,8 @@ Double-click **`Brand Post Studio.cmd`** (or `node app/server.js`), it opens htt
 - **Slim logs + flush** (2026-11-27): job logs drop browser screenshots as they are written (`app/slim-logs.js`;
   they made logs 1.5 GB). Studio also flushes 1 min after start-up and daily: slims any big log older than an hour
   and removes test folders (`%TEMP%\bps-*`) older than a day. Posts, raw-N/result-N images and job files are never
-  touched. One-off on another copy: `node app/slim-logs.js D:\Aashish-things\Companies`.
-  **Weekly clean-up** (D:\Aashish-things and D:\Aashish-things): removes log screenshots, everything in `assets\deletable\`,
+  touched. One-off on any Companies folder: `node app/slim-logs.js <Companies folder>`.
+  **Weekly clean-up** (D:\Aashish-things): removes log screenshots, everything in `assets\deletable\`,
   test folders older than a day and git loose objects; never posts or job images. Three ways, all preview first:
   Studio shows the list the first time it opens each week (from Monday) with **Clean now**; `Clean up.cmd`
   (double-click, asks Y/N); or say "clean" to Claude (`/clean` skill). Code: `cleanup()` in `app/slim-logs.js`,
@@ -71,6 +71,10 @@ Double-click **`Brand Post Studio.cmd`** (or `node app/server.js`), it opens htt
 - Every job's prompt points the session at `Companies\<Company>\CLAUDE.md` and `lessons\lessons.md`.
   Company files come from `node app/company-setup.js` (templates in `app/templates/company/`; never overwrites).
   Tests: `app/test/learn-test.js`, `app/test/company-setup-test.js`.
+- **Stats tab** (sidebar footer, chart icon): graphs of requests, mistakes by type, fix not done, lesson skipped, learning delay, lessons added, tokens and cost (list price) by day, company, project and step, generation time, failures, company compare. Code: `app/stats.js`, route `GET /api/stats`. Zero token cost.
+- **Settings > Storage**: disk use per company (posts, thumbnails, job folders, logs, lessons, other), cached 10 min, Refresh. Route `GET /api/storage`.
+- `Companies\<Company>\lessons\log-learner.jsonl`: one line per learner run (tokens, cost, time, rules before and after), written by `app/learn.js`. The clean-up covers it as `log*.jsonl`.
+- Stats test: `node app/test/stats-test.js`.
 
 ## Companies and routing keys
 

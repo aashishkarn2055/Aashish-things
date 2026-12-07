@@ -1,8 +1,8 @@
 // Job logs (log*.jsonl) carried every browser screenshot twice as base64 (~1.5 GB per copy). Nothing reads
 // them back: only the text and the cost line ("type":"result") matter. slimLine() drops the screenshots;
 // server.js uses it while writing logs and runs flush() at start-up and once a day.
-//   node app/slim-logs.js <Companies folder>     (one-off slim, e.g. on the live D:\Aashish-things\Companies)
-// flush() never touches posts, raw-N / result-N images, job.json or any other job file.
+//   node app/slim-logs.js <Companies folder>     (one-off slim of any Companies folder)
+// flush() never touches posts or job text files; its tidyJobs() pass empties finished jobs of images (see tidyJob).
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -48,7 +48,10 @@ function slimLogs(companies, dry) { // dry: only measure (the preview)
 
 // Time-to-time clean-up: slim any big log that slipped through, and drop test-run folders older than a day.
 function flush(companies) {
-  const r = slimLogs(companies);
+  const r = slimLogs(companies), tj = tidyJobs(path.dirname(companies));
+  if (tj.n) console.log(`flush: tidied ${tj.jobs} finished jobs (${tj.n} images, ${(tj.bytes / 1e6).toFixed(0)} MB)`);
+  const tl = trimLogs(path.dirname(companies));
+  if (tl.n) console.log(`flush: trimmed ${tl.n} week-old job logs to their cost lines (${(tl.bytes / 1e6).toFixed(0)} MB)`);
   let tests = 0;
   for (const name of fs.readdirSync(os.tmpdir())) {
     if (!TEST.test(name)) continue;
@@ -79,6 +82,7 @@ function scratchImages(root, dry) {
 // Off in the teammates' copy: make.js sets DEAD_JOBS = false.
 const DEAD_JOBS = false; // only Aashish's PC clears old jobs' images
 const IMG = /\.(png|jpe?g|webp)$/i;
+const HOME = fs.realpathSync(path.resolve(__dirname, "..", "..", "..")); // the project root this code belongs to
 function deadJobImages(root, dry) {
   const out = { n: 0, bytes: 0, jobs: 0 }, comp = path.join(root, "Companies");
   const dirs = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(p, e.name)); } catch { return []; } };
@@ -115,11 +119,70 @@ function deadJobImages(root, dry) {
   }
   return out;
 }
-// The full clean-up, for each project root (D:zimox, D:Aashish-things). dry = preview: says what would go,
+// A job is temporary (Aashish, 2026-12-07): once its session has ended, the posts live in posts\ and the job keeps text
+// only (job.json, prompts, plan, logs) for Stats, learning and its card; Studio shows and changes the posts\ copy.
+// Kept: the inputs he gave (job.images: the card, Reuse and Retry use them), images attached to notes (flag-*), and a
+// result that never reached posts\ (the only copy). Deleted: a result that is byte for byte its post. Moved to <root>\assets\deletable\dead-jobs\<job>\: everything else (ChatGPT originals, versions he
+// deleted from posts\, font sample, scratch). Runs when the session ends (server.js) and for older jobs in flush().
+function tidyJob(dir, j, postsDir, root, dry) {
+  const out = { n: 0, bytes: 0 };
+  if (!DEAD_JOBS || j.status !== "done" || j.lib === "report") return out;
+  const keep = new Set((j.images || []).map((im) => im.file));
+  for (const f of fs.readdirSync(dir)) {
+    if (!IMG.test(f) || keep.has(f) || /^flag-/.test(f)) continue;
+    const p = path.join(dir, f), st = fs.statSync(p);
+    if (!st.isFile()) continue;
+    let same = false;
+    if (/^result-\d+\./.test(f)) {
+      const post = j.posts?.[f] && path.join(postsDir, j.posts[f]);
+      if (!post) continue; // never reached posts\
+      // differs: a thumbnail's post is a JPG made from it, so it goes to the bin, not deleted
+      if (fs.existsSync(post)) same = fs.statSync(post).size === st.size && fs.readFileSync(post).equals(fs.readFileSync(p));
+    }
+    out.n++; out.bytes += st.size;
+    if (dry) continue;
+    if (same) { fs.rmSync(p); continue; }
+    const to = path.join(root, "assets", "deletable", "dead-jobs", path.basename(dir));
+    fs.mkdirSync(to, { recursive: true }); fs.renameSync(p, path.join(to, f));
+  }
+  return out;
+}
+// Job logs older than a week keep only their "type":"result" lines (Aashish, 2026-12-07): those hold the cost, tokens
+// and time that Stats reads (stats.js readUsage); the rest of the transcript only helps to debug a recent job.
+const WEEK = 7 * DAY;
+function trimLogs(root, dry) {
+  const out = { n: 0, bytes: 0 }, comp = path.join(root, "Companies");
+  const dirs = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(p, e.name)); } catch { return []; } };
+  for (const co of dirs(comp)) for (const job of dirs(path.join(co, "essentials"))) for (const f of fs.readdirSync(job)) {
+    if (!/^log.*\.jsonl$/.test(f)) continue;
+    const p = path.join(job, f), st = fs.statSync(p);
+    if (Date.now() - st.mtimeMs < WEEK) continue;
+    const text = fs.readFileSync(p, "utf8");
+    const kept = text.split(/\r?\n/).filter((l) => l.includes('"type":"result"')).join("\n");
+    const slim = kept && kept + "\n";
+    if (slim.length >= text.length) continue;
+    out.n++; out.bytes += text.length - slim.length;
+    if (!dry) { fs.writeFileSync(p, slim); fs.utimesSync(p, st.atime, st.mtime); } // keep its date: Stats and the next run see the same age
+  }
+  return out;
+}
+// tidyJob for every finished job under <root>\Companies whose session has ended (no openUntil; a day old if one was left behind).
+function tidyJobs(root, dry) {
+  const out = { n: 0, bytes: 0, jobs: 0 }, comp = path.join(root, "Companies");
+  const dirs = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(p, e.name)); } catch { return []; } };
+  for (const co of dirs(comp)) for (const job of dirs(path.join(co, "essentials"))) {
+    let j; try { j = JSON.parse(fs.readFileSync(path.join(job, "job.json"), "utf8")); } catch { continue; }
+    if (j.openUntil && Date.now() - Date.parse(j.finished || j.created) < DAY) continue; // its session may still be open
+    const r = tidyJob(job, j, path.join(co, j.lib || "posts"), root, dry);
+    if (r.n) { out.jobs++; out.n += r.n; out.bytes += r.bytes; }
+  }
+  return out;
+}
+// The full clean-up, for the project root (D:\Aashish-things). dry = preview: says what would go,
 // changes nothing. Used by Clean up.cmd, Studio's Monday prompt (/api/cleanup) and the /clean skill.
-// It removes only: screenshots inside job logs, everything in assetsdeletable (Aashish's bin), test-run
-// folders older than a day, git's loose leftovers, day-old SCRATCH images in job folders, and the images of jobs whose posts are all deleted
-// (deadJobImages). Posts and every other job file stay.
+// It removes only: screenshots inside job logs, everything in assets\deletable (Aashish's bin), test-run
+// folders older than a day, git's loose leftovers, day-old SCRATCH images in job folders, the images of jobs whose posts are all deleted
+// (deadJobImages), and every other image of finished jobs except their inputs (tidyJobs). Posts and every job text file stay.
 // reportDirs: the report projects (app/reports.js): their Studio job logs (assets\studio) are slimmed and their
 // assets\deletable\ emptied too. Their .claude\work\ is never touched.
 function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) => r.dir)) {
@@ -138,6 +201,10 @@ function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) =
     }
     const dj = deadJobImages(root, dry);
     if (dj.n) items.push({ root, what: `${dj.n} images of ${dj.jobs} old jobs whose posts you deleted (moved to assets\\deletable, gone at the next clean)`, bytes: dj.bytes });
+    const tj = tidyJobs(root, dry);
+    if (tj.n) items.push({ root, what: `${tj.n} job images of ${tj.jobs} finished jobs: copies of posts, ChatGPT originals, deleted versions (copies deleted, the rest moved to assets\\deletable)`, bytes: tj.bytes });
+    const tl = trimLogs(root, dry);
+    if (tl.n) items.push({ root, what: `${tl.n} job logs older than a week, cut to their cost lines (Stats keeps every number)`, bytes: tl.bytes });
     if (fs.existsSync(path.join(root, ".git"))) {
       const loose = size(path.join(root, ".git", "objects")) - size(path.join(root, ".git", "objects", "pack"));
       if (loose > 1e6) { items.push({ root, what: "git loose objects (packed, nothing lost)", bytes: loose }); if (!dry) spawnSync("git", ["-C", root, "gc", "-q"]); }
@@ -156,7 +223,7 @@ function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) =
   if (old.length) { items.push({ root: os.tmpdir(), what: `${old.length} old Studio test folders`, bytes: old.reduce((t, p) => t + size(p), 0) }); if (!dry) old.forEach((p) => fs.rmSync(p, { recursive: true, force: true })); }
   return { items, bytes: items.reduce((t, i) => t + i.bytes, 0), done: !dry };
 }
-const ROOTS = [require("path").join(__dirname, "..", "..", "..")];
+const ROOTS = [require("path").join(__dirname, "..", "..", "..")]; // D:\Aashish-things, the only project (Aashish, 2026-12-07: the old D:\Aashish-things is not used)
 const mb = (b) => (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + " MB";
 function report(r) { return r.items.length ? r.items.map((i) => `- ${i.root}: ${i.what} (${mb(i.bytes)})`).join("\n") + `\n${r.done ? "Freed" : "Total"}: ${mb(r.bytes)}` : "Nothing to clean."; }
 
@@ -168,4 +235,4 @@ if (require.main === module) {
   console.log(`slimmed ${r.n} logs: ${(r.before / 1e6).toFixed(0)} MB -> ${(r.after / 1e6).toFixed(0)} MB`);
 }
 
-module.exports = { slimLine, slimLogs, scratchImages, deadJobImages, flush, cleanup, report, ROOTS, DAY };
+module.exports = { slimLine, slimLogs, scratchImages, deadJobImages, tidyJob, tidyJobs, trimLogs, flush, cleanup, report, ROOTS, DAY };

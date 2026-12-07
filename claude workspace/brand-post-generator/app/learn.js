@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
 const tavily = require("./tavily");
+const { countRules } = require("./stats");
 
 const lessons = (companyDir) => path.join(companyDir, "lessons");
 const has = (companyDir) => fs.existsSync(lessons(companyDir));
@@ -85,8 +86,17 @@ function next(companyDir) {
   q.busy = true;
   const t = q.current = q.waiting.shift();
   const logLine = (result) => { try { fs.appendFileSync(path.join(lessons(companyDir), "learner.log"), `${new Date().toISOString()} ${t.mode} ${t.target} -> ${result}\n`); } catch {} };
-  let ended = false;
-  const end = (result) => { if (ended) return; ended = true; logLine(result); q.busy = false; q.current = null; next(companyDir); save(companyDir); };
+  const rulesBefore = countRules(companyDir), startedAt = Date.now();
+  let ended = false, out = "";
+  // One usage line per run (read by the Stats page). Usage fields are null when stdout held no result JSON (timeout, crash).
+  const logUsage = (result) => { try {
+    let r = null; try { r = JSON.parse(out); } catch {}
+    const u = r && r.usage, m = r && r.modelUsage && Object.keys(r.modelUsage)[0];
+    const line = { time: new Date().toISOString(), mode: t.mode, target: t.target, result, ms: r ? r.duration_ms ?? null : Date.now() - startedAt, costUSD: r ? r.total_cost_usd ?? null : null, model: m || null,
+      tokens: u ? { input: u.input_tokens, output: u.output_tokens, cacheRead: u.cache_read_input_tokens, cacheWrite: u.cache_creation_input_tokens } : null, rulesBefore, rulesAfter: countRules(companyDir) };
+    fs.appendFileSync(path.join(lessons(companyDir), "log-learner.jsonl"), JSON.stringify(line) + "\n");
+  } catch {} };
+  const end = (result) => { if (ended) return; ended = true; logLine(result); logUsage(result); q.busy = false; q.current = null; next(companyDir); save(companyDir); };
   // Research goes through Tavily (Aashish's pick) while it has credits; otherwise the built-in WebSearch/WebFetch.
   tavily.status().then((tv) => run(tv), (e) => end(`error ${e.message}`));
   function run(tv) { try {
@@ -98,10 +108,12 @@ function next(companyDir) {
     const prompt = ["LEARNER RUN", `Lessons folder: ${lessons(companyDir)}`, `MODE: ${t.mode}`, `TARGET: ${t.target}`, research, "", body].join("\n");
     // --tools: file tools + web, no shell; --strict-mcp-config: no MCP servers except Tavily's hosted one (key from .env).
     const mcp = tv.ok ? ["--mcp-config", JSON.stringify({ mcpServers: { tavily: { type: "http", url: `https://mcp.tavily.com/mcp/?tavilyApiKey=${tavily.key()}` } } })] : [];
-    const args = ["-p", prompt, "--model", "sonnet", "--tools", "Read,Write,Edit,Glob,Grep,WebFetch,WebSearch", ...mcp, "--strict-mcp-config", "--permission-mode", "acceptEdits",
+    const args = ["-p", prompt, "--model", "sonnet", "--output-format", "json", "--tools", "Read,Write,Edit,Glob,Grep,WebFetch,WebSearch", ...mcp, "--strict-mcp-config", "--permission-mode", "acceptEdits",
       "--allowedTools", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch", "WebSearch", ...(tv.ok ? ["mcp__tavily"] : []), "--add-dir", companyDir];
-    const opts = { cwd: companyDir, windowsHide: true, stdio: "ignore" }; // cwd: the company's CLAUDE.md and settings load
+    const opts = { cwd: companyDir, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] }; // cwd: the company's CLAUDE.md and settings load
     const child = t.claudeBin.endsWith(".js") ? spawn(process.execPath, [t.claudeBin, ...args], opts) : spawn(t.claudeBin, args, opts);
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (d) => { out += d; });
     child.on("error", (e) => end(`error ${e.message}`));
     const timer = setTimeout(() => { end("timeout"); child.kill(); }, t.timeoutMs || 20 * 60e3); // a hung run must not block the company
     child.on("close", (code) => { clearTimeout(timer); end(code === 0 ? "ok" : `exit ${code}`); });
