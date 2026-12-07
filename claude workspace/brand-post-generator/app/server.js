@@ -506,6 +506,9 @@ function prompt(job, stage = "run") {
     "USER FLAGS (the user watches ChatGPT and may flag a version while you work):",
     `- After every step (each prompt sent, each image received, each result written) list ${path.join(dir, "flags")} for`,
     "  flag-<k>.json files that have no matching flag-<k>.done.txt. Each is {\"version\": N, \"kind\": \"fix\" or \"ask\", \"note\": \"...\"}.",
+    "- As soon as you read a new flag, before working on it, write flag-<k>.seen.txt (text: seen), so the user knows you have it.",
+    "- A flag that only says something looks bad, without saying how to change it, means: redo that part in a clearly different way.",
+    "  Never answer it with a small nudge in position or spacing.",
     "- kind \"fix\": go to variation N's ChatGPT tab and ask for exactly that fix, keeping everything else the same;",
     "  take the corrected image as raw-N again and redo result-N (even if it was already finished). Then write",
     "  flag-<k>.done.txt with one plain sentence for the user saying what you changed.",
@@ -825,6 +828,7 @@ function check(job) {
 }
 
 const viewCache = new Map(); // id -> { mtime, at, value }
+const NET_DROP = /stopped arriving|connection (lost|error|reset|closed)|ECONNRESET|ETIMEDOUT|socket hang up|fetch failed|overloaded|no verdict/i;
 async function finish(id, err, stream = {}) {
   running.delete(id);
   const job = readJob(id);
@@ -832,6 +836,12 @@ async function finish(id, err, stream = {}) {
   await checking.get(id); // its fix flags must land (and its log close) before the folder moves
   if (job.lib === "report") { collectReport(job, err, stream); saveJob(job); viewCache.delete(id); return pump(); } // nothing to publish or learn
   collect(job, err);
+  // A dropped API connection (flaky network, many jobs at once) gets one automatic retry before the job fails.
+  if (job.status === "failed" && !job.netRetried && NET_DROP.test(String(err || ""))) {
+    job.netRetried = true; job.status = "queued"; job.error = null; delete job.finished;
+    fs.appendFileSync(path.join(jobDir(id), "progress.txt"), "The connection to Claude dropped. Trying again once.\n");
+    saveJob(job); viewCache.delete(id); return pump();
+  }
   delete job.openUntil;
   try { await fileUnder(job); } catch (e) { console.error("Couldn't move job " + id + ": " + e.message); } // stays where it is
   try { publishPosts(job); } catch (e) { console.error("Couldn't copy posts of " + id + ": " + e.message); }
@@ -899,7 +909,7 @@ function readFlags(dir) {
   if (!fs.existsSync(fd)) return [];
   return fs.readdirSync(fd).filter((f) => /^flag-\d+\.json$/.test(f)).map((f) => {
     const k = /\d+/.exec(f)[0], done = path.join(fd, `flag-${k}.done.txt`);
-    return { k: +k, ...JSON.parse(fs.readFileSync(path.join(fd, f), "utf8")), reply: fs.existsSync(done) ? fs.readFileSync(done, "utf8").trim() : null };
+    return { k: +k, seen: fs.existsSync(path.join(fd, `flag-${k}.seen.txt`)), ...JSON.parse(fs.readFileSync(path.join(fd, f), "utf8")), reply: fs.existsSync(done) ? fs.readFileSync(done, "utf8").trim() : null };
   }).sort((a, b) => a.k - b.k);
 }
 
@@ -1161,6 +1171,15 @@ function saveUpload(req, res, id, name) {
   });
 }
 
+// Studio screen themes only: nothing here reaches a job, a prompt or an image. Every folder with a theme.css is listed in Settings.
+const THEMES = path.join(__dirname, "themes");
+function themedPage() {
+  const list = (fs.existsSync(THEMES) ? fs.readdirSync(THEMES) : []).filter((id) => /^[\w-]+$/.test(id) && fs.existsSync(path.join(THEMES, id, "theme.css")))
+    .map((id) => [id, /\/\*\s*name:\s*([^*<]+?)\s*\*\//.exec(fs.readFileSync(path.join(THEMES, id, "theme.css"), "utf8"))?.[1] || id]);
+  const add = `<script>window.THEMES = ${JSON.stringify(list)};</script>` + list.map(([id]) => `<link rel="stylesheet" href="/themes/${id}/theme.css">`).join("");
+  return fs.readFileSync(path.join(__dirname, "index.html"), "utf8").replace("</head>", () => add + "</head>"); // after the page's own styles, so a theme wins
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://x");
@@ -1169,7 +1188,12 @@ const server = http.createServer(async (req, res) => {
     if (await voice.handle(req, res, p, { readBody, json, claudeBin, brands })) return; // mic buttons: app/voice.js
     if (req.method === "GET" && p === "/") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); // always the latest UI
-      return res.end(fs.readFileSync(path.join(__dirname, "index.html")));
+      return res.end(themedPage());
+    }
+    const th = /^\/themes\/([\w-]+)\/([\w-]+\.(css|svg|png|jpg|webp))$/.exec(p); // one folder per theme: app/themes/README.md
+    if (req.method === "GET" && th && fs.existsSync(path.join(THEMES, th[1], th[2]))) {
+      res.writeHead(200, { "Content-Type": { css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp" }[th[3]], "Cache-Control": "no-cache" });
+      return fs.createReadStream(path.join(THEMES, th[1], th[2])).pipe(res);
     }
     if (req.method === "GET" && p === "/api/jobs") { // shortcut: the 300 newest feed History; page it once there are more
       const jobs = [...dirs.keys()].sort().reverse().slice(0, 300).map((id) => { try { return publicJobById(id); } catch { return null; } }).filter(Boolean);

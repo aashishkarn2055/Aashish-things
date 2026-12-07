@@ -8,4 +8,6 @@
 - Reefer drayage dock scene: eye-level view, white tractor and white reefer container on a chassis backed to a cold store dock, front refrigeration unit and underslung genset visible, the open dock door at right showing the blog's cargo (palletised fruit), yellow yard lines leading in (seen 1x: fresh-produce-import-drayage.jpg)
 
 ## Rejected (only when Aashish said so)
+- Photo collage built from a conference photo and a reference post: "not good", "looks so bad" (seen 1x: job 20261204161110-i3nj result-3.png)
+- Logo redrawn or wrong instead of the original (seen 1x: job 20261204161110-i3nj result-1.png)
 

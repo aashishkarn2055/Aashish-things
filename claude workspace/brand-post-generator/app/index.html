@@ -20,6 +20,10 @@
     // Settings page: "light" / "dark" saves the choice, "system" forgets it and follows Windows again.
     window.setTheme = (t) => { try { t === "system" ? localStorage.removeItem("bps-theme") : localStorage.setItem("bps-theme", t); } catch {} apply(t === "system" ? (sys.matches ? "dark" : "light") : t); };
     window.themeChoice = () => saved() || "system";
+    // Look (Settings > Theme): "classic" is this page as written; every other one is app/themes/<id>/theme.css.
+    const skin = () => { try { return localStorage.getItem("bps-skin"); } catch { return null; } };
+    document.documentElement.dataset.skin = skin() || "mithila";
+    window.setSkin = (s) => { try { localStorage.setItem("bps-skin", s); } catch {} document.documentElement.dataset.skin = s; };
     // Card size (like Explorer's View > Small / Medium / Large / Extra large icons), set before paint so nothing jumps.
     try { document.documentElement.dataset.size = ({ s: 1, m: 1, l: 1 })[localStorage.getItem("bps-size")] ? localStorage.getItem("bps-size") : "m"; } catch { document.documentElement.dataset.size = "m"; }
     sys.addEventListener("change", (e) => { if (!saved()) apply(e.matches ? "dark" : "light"); });
@@ -944,6 +948,8 @@ function dropZone() {
 // and History. "New post" is the first tab and can't be closed; + also goes there.
 let openTabs = (() => { try { return JSON.parse(store.get("tabs") || "[]"); } catch { return []; } })();
 const saveTabs = () => store.set("tabs", JSON.stringify(openTabs));
+let hidTabs = (() => { try { return JSON.parse(store.get("hidtabs") || "[]"); } catch { return []; } })(); // running jobs whose tab was closed
+const saveHid = () => store.set("hidtabs", JSON.stringify(hidTabs));
 const validTab = (id) => id === "new" || id === "history" || id === "leftovers" || id === "settings" || (id.startsWith("brand:") && brands.some((b) => "brand:" + b.slug === id)) || jobs.some((j) => j.id === id);
 function tabInfo(id) {
   if (id === "new") return { icon: ICON.plus, label: "Create" };
@@ -963,8 +969,9 @@ function renderTabs() {
   // Like Chrome's new tab: "New post" shows as the last tab while you're on it.
   // Only jobs in progress (or with Claude still open for changes) get a tab; it goes away by itself when they end.
   // Each tab carries a thin progress line along its bottom, a different color per tab.
-  $("#tabs").innerHTML = jobs.filter(inProgress).map((j, i) => { const pct = jobPct(j);
-    return tab(j.id).replace(/<button class="tx"[^]*?<\/button>/, `<span class="tprog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%;background:${TAB_COLORS[i % TAB_COLORS.length]}"></i></span>`)
+  // The × only hides the tab; the job keeps running (Cancel stops it). Opening the job again brings the tab back.
+  $("#tabs").innerHTML = jobs.filter((j) => inProgress(j) && !hidTabs.includes(j.id)).map((j, i) => { const pct = jobPct(j);
+    return tab(j.id).replace(/<button class="tx"/, `<span class="tprog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%;background:${TAB_COLORS[i % TAB_COLORS.length]}"></i></span>$&`)
       .replace(/title="([^"]*)"/, `title="$1 · ${pct}%"`); }).join("");
   $("#closeall").hidden = openTabs.length < 2;
   $(".ctab.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -982,6 +989,7 @@ function jobPct(j) {
 }
 const inProgress = (j) => j.status === "running" || j.status === "queued" || j.open;
 function closeTab(id) {
+  if (!hidTabs.includes(id)) { hidTabs = [...hidTabs, id].filter((x) => jobs.some((j) => j.id === x && inProgress(j))); saveHid(); } // ended jobs drop out
   const i = openTabs.indexOf(id);
   openTabs = openTabs.filter((x) => x !== id); saveTabs();
   if (active === id) go(openTabs[Math.min(i < 0 ? openTabs.length : i, openTabs.length - 1)] || "new"); else renderTabs();
@@ -997,6 +1005,7 @@ $("#tabs").addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(
 // The open tab lives in the address (#<job id> / #brand:<slug> / #history), so a refresh comes back to it.
 async function go(tab) {
   if (tab !== "new" && !openTabs.includes(tab)) { openTabs.unshift(tab); saveTabs(); } // newest tab on the left
+  if (hidTabs.includes(tab)) { hidTabs = hidTabs.filter((x) => x !== tab); saveHid(); }
   active = tab; changeImgs = []; lastSig = "";
   history.replaceState(null, "", tab === "new" ? location.pathname : "#" + tab);
   render(); window.scrollTo({ top: 0 });
@@ -1879,9 +1888,10 @@ function leftoversView() {
 // ---------- Settings (saved in this browser) ----------
 const SETTINGS = [
   { key: "size", title: "Post size", help: "How big the post cards show, like Explorer's View menu. Also in the top bar, where XL previews 1-10 selected posts in full quality.", opts: [["s", "Small"], ["m", "Medium"], ["l", "Large"]] },
-  { key: "theme", title: "Theme", help: "System follows Windows light / dark.", opts: [["system", "System"], ["light", "Light"], ["dark", "Dark"]] },
+  { key: "skin", title: "Theme", help: "Changes the Studio screen only, never your posts or thumbnails.", opts: [["classic", "Classic"], ...(window.THEMES || [])] },
+  { key: "theme", title: "Light or dark", help: "System follows Windows light / dark.", opts: [["system", "System"], ["light", "Light"], ["dark", "Dark"]] },
 ];
-const settingNow = { size: () => document.documentElement.dataset.size, theme: () => themeChoice() };
+const settingNow = { size: () => document.documentElement.dataset.size, theme: () => themeChoice(), skin: () => document.documentElement.dataset.skin };
 const XL_MAX = 10;
 const canXL = () => picked.size > 0 && picked.size <= XL_MAX;
 const xlPreview = () => document.documentElement.dataset.size === "xl" && canXL();
@@ -1894,26 +1904,44 @@ function setSize(s) {
 function setSetting(key, val) {
   if (key === "size") return setSize(val);
   if (key === "theme") setTheme(val);
+  if (key === "skin") setSkin(val);
   syncSettings();
 }
-// Teammates' Studio: two more rows in Settings (app/updates.js).
-let upd = null;
+// Teammates' Studio: two more rows in Settings (app/updates.js). Opening Settings checks GitHub once for an update.
+let upd = null, updCheck = null; // updCheck: null = not checked yet, "busy", a number of changed files, or { error }
 const updRows = () => {
   if (!upd) { fetch("/api/updates").then((r) => r.json()).then(showUpd, () => {}); return ""; }
+  if (updCheck === null) checkUpd();
   const b = (v, l) => `<button type="button" data-upd="${v}" aria-pressed="${upd.browser === v}">${l}</button>`;
+  const last = upd.last ? "Last update: " + new Date(upd.last).toLocaleString() + "." : "No updates yet.";
+  const [msg, btn] = updCheck === "busy" ? ["Checking for updates...", ""]
+    : updCheck?.error ? [esc(updCheck.error), `<button type="button" data-upd="check">Check for updates</button>`]
+    : updCheck > 0 ? ["<b>Update available.</b> Install it to get Aashish's latest version.", `<button type="button" data-upd="get">Install update</button>`]
+    : ["You have the latest version.", `<button type="button" data-upd="check">Check for updates</button>`];
   return `<div class="srow"><div><h3>ChatGPT browser</h3><p>The browser where you are signed in to ChatGPT and have the Claude extension.</p></div>
       <div class="seg" role="group" aria-label="ChatGPT browser">${b("brave", "Brave")}${b("chrome", "Chrome")}</div></div>
-    <div class="srow"><div><h3>Updates</h3><p>${upd.last ? "Last update: " + new Date(upd.last).toLocaleString() : "No updates yet."} Your own posts stay as they are.</p></div>
-      <div class="seg"><button type="button" data-upd="get">Get updates</button></div></div>`;
+    <div class="srow"><div><h3>Updates</h3><p role="status">${msg} ${last} Your own posts stay as they are.</p></div>
+      <div class="seg">${btn}</div></div>`;
 };
 function showUpd(u) { upd = u; const el = document.querySelector("#updrows"); if (el) el.innerHTML = updRows(); }
+async function checkUpd() {
+  updCheck = "busy";
+  try {
+    const r = await fetch("/api/updates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ check: true }) }), j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    updCheck = j.available;
+  } catch (err) { updCheck = { error: err.message }; }
+  showUpd(upd);
+}
 $("#view").addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-upd]"); if (!btn) return;
+  if (btn.dataset.upd === "check") return checkUpd().then(() => typeof updCheck === "number" && toast(updCheck ? "Update available." : "You already have the latest version."));
   const get = btn.dataset.upd === "get";
-  if (get) { btn.disabled = true; btn.textContent = "Getting updates..."; }
+  if (get) { btn.disabled = true; btn.textContent = "Installing update..."; }
   try {
     const r = await fetch("/api/updates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(get ? { get: true } : { browser: btn.dataset.upd }) }), j = await r.json();
     if (!r.ok) throw new Error(j.error);
+    if (get) updCheck = 0;
     showUpd(j);
     if (get) toast(j.changed ? "Updated. Studio is restarting..." : "You already have the latest version.");
   } catch (err) { toast(err.message); showUpd(upd); }
@@ -2090,7 +2118,7 @@ async function toggleFinal(j, f, own) {
   const r = await fetch(own ? `/api/jobs/${j.id}/finalize` : `${libApi(j)}/finalize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: own ? f : f.file, on }) });
   if (!r.ok) return toast((await r.json()).error || "Couldn't change it.");
   toast(on ? "Marked as finalized. Learning from it." : "Unmarked. Its lessons will be reviewed.");
-  lastSig = ""; refresh();
+  await loadFolder(j.brand); lastSig = ""; refresh(); // company-page cards come from the folder list, not /api/jobs
 }
 // Dislike (thumbs-down): an optional "Why?" box; any way of closing it (Skip, Save, Esc) still marks the post.
 // Every dislike teaches: no reason = "this kind was already made (this or another brand), never again" (Aashish, strict).
@@ -2101,7 +2129,7 @@ async function toggleDislike(j, f, own) {
     const r = await fetch(own ? `/api/jobs/${j.id}/dislike` : `${libApi(j)}/dislike`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: own ? f : f.file, on, reason }) });
     if (!r.ok) return toast((await r.json().catch(() => ({}))).error || "Couldn't change it.");
     toast(!on ? "Dislike removed." : reason ? "Disliked. The company will learn from your reason." : "Disliked: this kind was already made, so it won't be made again for any brand.");
-    lastSig = ""; refresh();
+    await loadFolder(j.brand); lastSig = ""; refresh();
   };
   if (!on) return send("");
   let d = $("#ddlg");
@@ -2195,7 +2223,7 @@ function notesThread(j) {
     <span class="meta">${x.version ? `Version ${x.version}` : "Whole job"} · ${x.kind === "ask" ? "Question or idea" : x.kind === "stop" ? "Stop" : "Fix"}</span>
     <p class="you">${esc(x.note)}</p>
     ${(x.images || []).length ? `<div class="nimgs">${x.images.map((f) => `<img src="/files/${j.id}/${f}" data-src="/files/${j.id}/${f}" alt="Image you attached">`).join("")}</div>` : ""}
-    <p class="${x.reply ? "reply" : "reply wait"}">${x.reply ? esc(x.reply) : "Waiting for Claude… it checks between steps."}</p></li>`).join("")}</ol></section>`;
+    <p class="${x.reply ? "reply" : "reply wait"}">${x.reply ? esc(x.reply) : x.seen ? "Claude has read this and is working on it. This line changes when it's done." : "Sent. Claude reads it as soon as its current step is done."}</p></li>`).join("")}</ol></section>`;
 }
 function openComposer(j, target) {
   composerOpen[j.id] = true;

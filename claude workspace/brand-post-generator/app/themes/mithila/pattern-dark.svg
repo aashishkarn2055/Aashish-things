@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Kachni line pattern: fish, lotus, dots. Very faint; dark mode. -->
+  <g fill="none" stroke="#F4DEB4" stroke-opacity=".09" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+    <g id="fish">
+      <path d="M14 40 Q36 22 58 40 Q36 58 14 40 Z"/>
+      <path d="M58 40 L70 30 Q66 40 70 50 Z"/>
+      <circle cx="24" cy="38" r="2"/>
+      <path d="M32 29 Q37 40 32 51 M40 28 Q45 40 40 52 M48 31 Q52 40 48 49"/>
+      <path d="M18 43 Q24 46 29 44"/>
+    </g>
+    <g id="lotus">
+      <path d="M120 98 Q130 112 120 128 Q110 112 120 98 Z"/>
+      <path d="M120 128 Q102 122 98 106 Q114 110 120 128 Z"/>
+      <path d="M120 128 Q138 122 142 106 Q126 110 120 128 Z"/>
+      <path d="M100 132 Q120 140 140 132"/>
+      <path d="M120 104 L120 122"/>
+    </g>
+    <path d="M110 34 l6 6 l-6 6 l-6 -6 Z"/>
+    <path d="M40 112 l6 6 l-6 6 l-6 -6 Z"/>
+  </g>
+  <g fill="#F4DEB4" fill-opacity=".09">
+    <circle cx="96" cy="40" r="1.4"/><circle cx="124" cy="40" r="1.4"/><circle cx="110" cy="26" r="1.4"/><circle cx="110" cy="54" r="1.4"/>
+    <circle cx="26" cy="118" r="1.4"/><circle cx="54" cy="118" r="1.4"/><circle cx="40" cy="104" r="1.4"/><circle cx="40" cy="132" r="1.4"/>
+  </g>
+</svg>

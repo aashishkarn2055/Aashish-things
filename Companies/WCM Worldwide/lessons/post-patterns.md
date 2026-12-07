@@ -6,26 +6,25 @@ Per kind of post, the elements it always carries. Format: `## <kind of post>` th
 - Headline naming the article topic plus one support line; no eyebrow, pillars, website, contacts or CTA (seen 3x: agri-dairy-export-logistics.jpg, special-project-cargo-planning.jpg, purchase-order-visibility-multi-vendor-imports.jpg)
 - Logo appears once, large, on a white trailer or container surface inside the scene (trailer side; flat deck end panel bottom-right; container side), with no separate corner logo (seen 3x: agri-dairy-export-logistics.jpg, special-project-cargo-planning.jpg, purchase-order-visibility-multi-vendor-imports.jpg)
 
-## Service post, photo-led with icon pointers (breakbulk and project cargo)
-- Two-line Title Case headline naming the service, last word in brand red (seen 1x: wcm-20261026-104706-v2.png)
-- One light support sentence under the headline (seen 1x: wcm-20261026-104706-v2.png)
-- Three pointers, each a red line icon plus a short sentence-case label; no CTA button, no contacts (seen 1x: wcm-20261026-104706-v2.png)
-- Real cargo as the subject (steel coils on crane chains); real WCM logo top-right and www.wcmchs.com bottom-left in light weight (seen 1x: wcm-20261026-104706-v2.png)
-- Job brief was an Idea with the photo given by Aashish; he wanted the headline and pointers taken from the project cargo text on www.wcmchs.com, not placeholder text (seen 1x: wcm-20261026-104706-v2.png)
+## Service post, breakbulk and project cargo with three icon pointers
+- Headline names the service in two lines, last word in brand red, with a thin red vertical bar at its left; one plain support line under it ("From your first call to final delivery.") (seen 1x: wcm-20261204-155755-changed-v1.png)
+- Three pointers stacked at left, each a red line icon plus a one-line sentence-case label (heavy lift, barge and crane, permits and plans) (seen 1x: wcm-20261204-155755-changed-v1.png)
+- Logo top-right on a dark patch; full-bleed real cargo photo (steel coils slung on chains) fills the lower two thirds (seen 1x: wcm-20261204-155755-changed-v1.png)
+- Red contact bar at the foot: e-mail, website, phone, each with an icon, regular weight, centred, text and icons kept small (seen 1x: wcm-20261204-155755-changed-v1.png)
+- Change job (parent duz2): only the bottom strip changed; photo, headline, pointers and logo stayed (seen 1x: wcm-20261204-155755-changed-v1.png)
 
-## Service post, project cargo with four pointers and contact bar
-- Logo top-centre, tracked red eyebrow naming the service ("PROJECT CARGO") between thin rules (seen 1x: wcm-20261027-131249-changed-v1.png)
-- Two-line contrast headline ("When there is no standard way, WCM finds one.") with a red underline, then one support sentence naming three nouns (experience, engineering and execution) (seen 1x: wcm-20261027-131249-changed-v1.png)
-- Four pointers in a dark strip, each a red line icon plus a two-line Title Case label: heavy lift engineering, breakbulk and charters, route and port planning, specialized equipment (seen 1x: wcm-20261027-131249-changed-v1.png)
-- Red contact bar at the foot: sales e-mail, phone, website, each with an icon; website in light weight (seen 1x: wcm-20261027-131249-changed-v1.png)
-- This one is a "change" job built on an earlier version (111448); the fix was legibility only, so layout and copy stayed (seen 1x: wcm-20261027-131249-changed-v1.png)
+## Service post, project cargo with four icon pillars (centred)
+- Centred stack: logo, red spaced-caps eyebrow between two thin rules ("PROJECT CARGO"), two-line black headline "When there is no ..., WCM ...", short red underline, two-line support sentence naming experience, engineering and execution (seen 1x: wcm-20261204-160830-changed-v1.png)
+- Headline sits on a pale sky fade at the top; real heavy lift photo (yellow machine slung under a red spreader beam between two ship cranes) fills the middle (seen 1x: wcm-20261204-160830-changed-v1.png)
+- Four pillars on a dark navy band, each a line icon plus a 2-line sentence-case label, thin white dividers between them (heavy lift engineering, breakbulk and charters, route and port planning, specialized equipment) (seen 1x: wcm-20261204-160830-changed-v1.png)
+- Slim red contact strip at the foot with three icons: e-mail | website | phone, regular weight white (seen 1x: wcm-20261204-160830-changed-v1.png)
+- Change job (parent cdvv): only the strip was cut slimmer, about 97 px to 64 px on the 1350 px canvas, by trimming empty red above and below; text, icons and the rest untouched (seen 1x: wcm-20261204-160830-changed-v1.png)
 
-## Service post, ocean freight FCL with stat column
-- Tracked red caps eyebrow "OCEAN FREIGHT | FCL" between thin rules at top-left (seen 1x: wcm-20261030-151113-changed-v1.png)
-- Two-sentence contrast headline ("Every Major Carrier. One FCL Partner.") with the second line in red, then a bold support line and a lighter sub line (seen 1x: wcm-20261030-151113-changed-v1.png)
-- Right-hand column: big red "97+ Countries", then two credential blocks (FMC-licensed NVOCC; backed by The Marco Polo Line Group) between thin rules; no icons (seen 1x: wcm-20261030-151113-changed-v1.png)
-- Logo bottom-left with www.wcmchs.com under it; red contact bar at the foot with e-mail and two phones, each with an icon (seen 1x: wcm-20261030-151113-changed-v1.png)
-- Change job (parent 144908); copy taken from the WCM ocean freight page on Aashish's request to change the content (seen 1x: wcm-20261030-151113-changed-v1.png)
+## Service post, ocean FCL with stat column (change job: new strip)
+- Top-left stack: red spaced-caps eyebrow "OCEAN FREIGHT | FCL" between two thin rules, two-line headline (white line, then red line, both ending in a full stop), bold support sentence, lighter one-line sentence (seen 1x: wcm-20261204-160554-changed-v1.png)
+- Right column: big red stat "97+" with label, then two thin-ruled white text blocks (licence, parent group); logo and website bottom-left (seen 1x: wcm-20261204-160554-changed-v1.png)
+- Full-bleed aerial photo of a container ship crossed by a bridge with trucks; real container colours, brand red only on text and strip (seen 1x: wcm-20261204-160554-changed-v1.png)
+- Change job (parent 20261030 post): only the bottom strip was replaced with the e-mail | website | phone strip, about 72 px tall, made directly in Python, no ChatGPT; rest unchanged (seen 1x: wcm-20261204-160554-changed-v1.png)
 
 ## Holiday / observance greeting
 - Eyebrow with the occasion name and date (seen 1x: wcm-20261104-102555-v1.png)

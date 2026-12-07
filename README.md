@@ -28,9 +28,9 @@ For a blog, choose **Thumbnail** and paste the blog link. You get 2 versions.
 
 Keep the browser open while a post is being made, and don't close the ChatGPT tabs that Studio opens.
 
-## Get updates
+## Updates
 
-Open **Settings** (the gear), then click **Get updates**. Studio restarts by itself.
+Open **Settings** (the gear). It checks for updates by itself. When it says **Update available**, click **Install update**. Studio restarts by itself. To check again, click **Check for updates**.
 
 - Your posts, thumbnails and job files stay as they are.
 - Changes you made to Studio's own files (rules, brand kits, code) are replaced.

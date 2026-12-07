@@ -6,7 +6,7 @@ How Ideal-X uses words: tone, word choice, phrasing, sentence shapes, CTAs. Line
 ## Tone and voice
 - Confident, modern, a little warmer than IGL: short declarative lines and partnership phrasing ("your cargo, our commitment", "we keep cargo moving") (seen 2x: idealx-services post.png, idealx air freight.png)
 - Professional and specific on handling: precision, secure, coordinated, compliance (seen 8x: ideal x electronics.png, ideal x electronics-2.png, idealx air freight.png, idealx FAK & HHG shipping.png, idealx-services post.png, job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)
-- No slang, no hype, no exclamation marks (seen 8x: all 5 Ideal-X posts, job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)
+- No slang, no hype, no exclamation marks (seen 9x: all 5 Ideal-X posts, idealx-20261203-162215-changed-v1.png, job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)
 
 ## Blog articles: language
 - Plain, advisory and exact: "we" for Ideal-X, "you" for the shipper or importer; states what usually happens and hedges with "generally", "usually", "commonly", "can", "may" where a rule is not absolute (seen 3x: job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)
@@ -34,6 +34,8 @@ How Ideal-X uses words: tone, word choice, phrasing, sentence shapes, CTAs. Line
 - Two-beat parallel headline: "Your X. Our Y." (seen 1x: idealx-services post.png)
 - Condition-and-promise headline: "When [time pressure], we [keep it moving]." The key word, with its comma, in the blue gradient (seen 2x: idealx air freight.png, idealx-20261026-162155-v1.png)
 - Service-name headline in caps using trade abbreviations (FAK, HHG) (seen 1x: idealx FAK & HHG shipping.png)
+- Fit-for-purpose headline: "Built for cargo that <urgent need>.", all caps, 6 words, full stop, closing phrase in the gradient (text given by Aashish) (seen 1x: idealx-20261203-162215-changed-v1.png)
+- Two-block body: all-caps 3-word service title over one 9-10 word sentence in sentence case with a full stop; "&" and "end-to-end" used (text given by Aashish) (seen 1x: idealx-20261203-162215-changed-v1.png)
 - A one-word giant mode word (AIR) can front the post with a second headline below (seen 1x: idealx air freight.png)
 
 - Blog thumbnail headline: title case, no full stop, stating the article's key point rather than its title (text given in the job) (seen 2x: semiconductor-memory-chip-shipping.jpg, international-perfume-shipping-un1266.png, jobs 20261201130558-tyrm, 20261201130558-n02c)
@@ -55,12 +57,12 @@ How Ideal-X uses words: tone, word choice, phrasing, sentence shapes, CTAs. Line
 ## CTAs
 - "Get a quote" with arrow (sentence case) on one electronics post (seen 1x: ideal x electronics-2.png)
 - Blog CTA: one soft "get a quote" in the closing Ideal-X section, saying when to ask or what to send and what that gets the reader (seen 3x: job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)
-- Otherwise the website www.idealx.us is the only call-to-action (seen 3x: ideal x electronics.png, idealx FAK & HHG shipping.png, idealx-services post.png)
+- Otherwise the website www.idealx.us is the only call-to-action (seen 4x: ideal x electronics.png, idealx FAK & HHG shipping.png, idealx-services post.png, idealx-20261203-162215-changed-v1.png)
 
 ## Recurring words and claims
-- Secure, high-value, precision, coordinated, time-sensitive, export-ready, compliance, visibility (seen 5x: ideal x electronics.png, ideal x electronics-2.png, idealx air freight.png, idealx FAK & HHG shipping.png, idealx-services post.png)
+- Secure, high-value, precision, coordinated, time-sensitive, export-ready, compliance, visibility (seen 6x: ideal x electronics.png, ideal x electronics-2.png, idealx air freight.png, idealx FAK & HHG shipping.png, idealx-services post.png, idealx-20261203-162215-changed-v1.png)
 - Service names: Ocean Freight Services, Air Freight Services, Inland Transportation, Warehousing Solutions, Global Trade Solutions (seen 1x: idealx-services post.png)
-- Air post tags: Expedited Air Freight, Global Air Coverage, Customs & Documentation, Shipment Visibility, each with a 3-5 word descriptor line below (seen 1x: idealx air freight.png)
+- Air post tags: Expedited Air Freight, Global Air Coverage, Customs & Documentation, Shipment Visibility, each with a 3-5 word descriptor line below; "Expedited Air Freight" and "Global Air Coverage" returned as block titles (seen 2x: idealx air freight.png, idealx-20261203-162215-changed-v1.png)
 - "one trusted partner" and "seamlessly managed" for the full-service umbrella (seen 1x: idealx-services post.png)
 - Commodity verticals named: electronics and tech, household goods (HHG), FAK (seen 3x: ideal x electronics.png, ideal x electronics-2.png, idealx FAK & HHG shipping.png)
 

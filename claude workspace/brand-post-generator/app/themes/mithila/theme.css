@@ -1,0 +1,74 @@
+/* name: Mithila */
+/* Madhubani painting from Mithila: rice paper, lampblack lines, vermilion fills. Studio screen only.
+   Every rule starts with [data-skin="mithila"] so Classic stays untouched. */
+:root[data-skin="mithila"] {
+  --canvas: #F7F0E1; --surface: #FFFCF4; --surface-2: #F4EBD7; --side: #EFE2C4;
+  --ink: #231A13; --ink-soft: #6A594A; --hair: rgba(74,40,20,.13); --hair-2: rgba(74,40,20,.26);
+  --accent: #B3341F; --accent-ink: #fff; --accent-soft: rgba(179,52,31,.11);
+  --ok: #2F6B2C; --ok-soft: #E2EFD6; --warn: #8A5200; --warn-soft: #FBEBC4; --bad: #A3104F; --bad-soft: #F8DFE9;
+  --bar: rgba(247,240,225,.8); --edge: rgba(255,255,255,.7); --tint: 22 50% 14%;
+  --glow1: rgba(224,161,27,.10); --grain: 0; /* the grain lies over posts too, so this theme has none */
+}
+:root[data-skin="mithila"][data-theme="dark"] {
+  --canvas: #15100C; --surface: #211913; --surface-2: #2B2119; --side: #1B140F;
+  --ink: #F4EAD5; --ink-soft: #B5A48C; --hair: rgba(244,222,180,.11); --hair-2: rgba(244,222,180,.22);
+  --accent: #EE7238; --accent-ink: #1B0E06; --accent-soft: rgba(238,114,56,.17);
+  --ok: #7BC86C; --ok-soft: rgba(123,200,108,.16); --warn: #F0B840; --warn-soft: rgba(240,184,64,.15); --bad: #FF6F9C; --bad-soft: rgba(255,111,156,.15);
+  --bar: rgba(21,16,12,.8); --edge: rgba(255,235,200,.05); --tint: 22 40% 2%;
+  --glow1: rgba(238,114,56,.08);
+}
+
+/* The Studio mark keeps its Classic look in every theme. */
+:root[data-skin="mithila"] .mark { color: #111216; }
+:root[data-skin="mithila"] .mark i { background: #2563EB; }
+:root[data-skin="mithila"][data-theme="dark"] .mark { color: #F2F2F4; }
+:root[data-skin="mithila"][data-theme="dark"] .mark i { background: #3B82F6; }
+
+/* Painted border down the sidebar. */
+:root[data-skin="mithila"] .sidebar { padding-right: 24px; background: url(border.svg) right top / 16px 40px repeat-y, var(--side); }
+
+/* Painted band under page headings; it leaves when the company heading pins to the top. */
+:root[data-skin="mithila"] :is(.jhead, .cohead) { background-image: url(band.svg); background-repeat: repeat-x; background-position: left bottom; background-size: 24px 12px; }
+:root[data-skin="mithila"] .jhead { padding-bottom: 28px; margin-bottom: 20px; }
+:root[data-skin="mithila"] .cohead { padding-bottom: 24px; border-radius: 0; }
+:root[data-skin="mithila"] body.scrolled .cohead { background-image: none; padding-bottom: 8px; border-radius: 22px; }
+
+/* No picture behind the page (Aashish, 2026-12-07: it looked bad). Only a faint Kachni line pattern: fish, lotus, dots. */
+:root[data-skin="mithila"] body { background: url(pattern.svg) 0 0 / 160px 160px, var(--canvas); }
+:root[data-skin="mithila"][data-theme="dark"] body { background: url(pattern-dark.svg) 0 0 / 160px 160px, var(--canvas); }
+:root[data-skin="mithila"] .sidebar { box-shadow: 1px 0 0 var(--hair-2), 6px 0 24px hsl(var(--tint) / .12); }
+
+/* Kachni double line round every work panel and post. */
+:root[data-skin="mithila"] :is(.panel, .post, .hrows, .notes, .prog, .copy, .newform) { border: 1px solid var(--hair-2); outline: 1px solid var(--hair-2); outline-offset: 3px; }
+
+/* Buttons: Bharni vermilion fill, cream inner line, ink outline, a row of turmeric dots along the foot (Aashish likes it). */
+:root[data-skin="mithila"] .btn { box-shadow: inset 0 0 0 1px var(--hair-2); }
+:root[data-skin="mithila"] .btn.primary { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px rgba(255,243,214,.85); outline: 1px solid var(--ink); outline-offset: 2px;
+  background-image: radial-gradient(circle, #F2C14E 1.1px, transparent 1.6px); background-position: 4px calc(100% - 5px); background-size: 8px 6px; background-repeat: repeat-x; }
+
+/* Finalized: turmeric fill with an ink outline, the done partner of the vermilion button (the pale green looked odd). */
+:root[data-skin="mithila"] :is(.btn.tint, .pfinal) { background: #F2C14E !important; color: #2A1608 !important; box-shadow: inset 0 0 0 2px #F2C14E, inset 0 0 0 3px rgba(42,22,8,.45); outline: 1px solid #2A1608; outline-offset: 2px; }
+:root[data-skin="mithila"][data-theme="dark"] :is(.btn.tint, .pfinal) { background: #D9A83A !important; box-shadow: inset 0 0 0 2px #D9A83A, inset 0 0 0 3px rgba(42,22,8,.45); outline-color: #D9A83A; }
+
+/* Switches (Post/Thumbnail, card size, Exact content/Idea, Settings): double-line track, vermilion dotted choice. */
+:root[data-skin="mithila"] :is(.seg, .kindsw, .vsize, .libtabs) { background-color: var(--surface); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hair-2); outline: 1px solid var(--hair-2); outline-offset: 2px; }
+:root[data-skin="mithila"] :is(.seg, .vsize) button { border-radius: 999px; }
+:root[data-skin="mithila"] :is(.seg button.on, .seg button[aria-selected="true"], .vsize button[aria-pressed="true"], .srow button[aria-pressed="true"], .libtab.on, .kpill) {
+  background-color: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 1px rgba(255,243,214,.85);
+  background-image: radial-gradient(circle, #F2C14E 1px, transparent 1.5px); background-position: 4px calc(100% - 3px); background-size: 8px 5px; background-repeat: repeat-x; }
+
+/* Sidebar "Companies": vermilion, with the painted band running out beside it. */
+:root[data-skin="mithila"] .slabel { display: flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 700; }
+:root[data-skin="mithila"] .slabel::after { content: ""; flex: 1; height: 12px; background: url(band.svg) left center / 24px 12px repeat-x; }
+
+/* Company heading: solid paper so the pattern never runs through the name, vermilion title, framed logo. */
+:root[data-skin="mithila"] body:not(.scrolled) .cohead { background-color: var(--canvas); }
+:root[data-skin="mithila"] .cohead .brandtitle { color: var(--accent); }
+:root[data-skin="mithila"] .cohead .fav.big { outline: 1px solid #8A3B22; outline-offset: 3px; box-shadow: inset 0 0 0 1px #8A3B22; }
+
+/* Create screen: a greeting from home, above the heading. */
+:root[data-skin="mithila"] .compose::before { content: "प्रणाम"; display: block; margin-bottom: 10px; font: 600 26px/1.2 "Nirmala UI", "Noto Sans Devanagari", sans-serif; color: var(--accent); }
+
+/* Empty screens. */
+:root[data-skin="mithila"] .panel.empty::before { content: ""; display: block; width: 190px; height: 190px; margin: 0 auto 18px; border-radius: 50%;
+  background: url(fish.jpg) center / cover; box-shadow: 0 0 0 1px #8A3B22, 0 0 0 4px var(--surface), 0 0 0 5px #8A3B22; }

@@ -37,7 +37,8 @@ Written by `idealx-learner` when a pattern held 3+ times. Claude reviews them an
 "Must follow"; edit nothing between the markers by hand.
 
 <!-- learned rules: start -->
-- No slang, no hype, no exclamation marks (seen 8x: all 5 Ideal-X posts, job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)
+- No hashtags or emoji on posts; website written lower case as www.idealx.us, the last text line (seen 6x: all 5 Ideal-X posts, idealx-20261203-162215-changed-v1.png)
+- No slang, no hype, no exclamation marks (seen 9x: all 5 Ideal-X posts, idealx-20261203-162215-changed-v1.png, job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)
 - Professional and specific on handling: precision, secure, coordinated, compliance (seen 8x: 5 Ideal-X posts, job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)
 - Blog language: "we" for Ideal-X, "you" for the reader; plain advice, hedged where a rule is not absolute, with short flat verdict sentences (seen 3x: job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)
 - Blog facts: figures carry their conditions or source, risks are framed by business consequence, and the text says what to confirm and with whom (seen 3x: job 20261201130559-q0s3 blog.md, job 20261201130558-tyrm blog.md, job 20261201130558-n02c blog.md)

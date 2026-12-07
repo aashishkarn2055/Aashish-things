@@ -54,4 +54,6 @@ Written by `wcm-learner` when a pattern held 3+ times. Claude reviews them and m
 - Blog thumbnails only, when headline and sub text are given: 3-5 word caps topic headline, then a sentence-case support line with no period (seen 3x: agri-dairy-export-logistics.jpg, special-project-cargo-planning.jpg, purchase-order-visibility-multi-vendor-imports.jpg)
 - Blog thumbnails only: headline and support line are the only copy; no eyebrow, pillars, website, contacts or CTA (seen 3x: agri-dairy-export-logistics.jpg, special-project-cargo-planning.jpg, purchase-order-visibility-multi-vendor-imports.jpg)
 - Blog thumbnails only: the logo appears once, large, on a white trailer or container surface in the scene, with no corner logo (seen 3x: agri-dairy-export-logistics.jpg, special-project-cargo-planning.jpg, purchase-order-visibility-multi-vendor-imports.jpg)
+- Contact-strip-only changes: make the strip yourself or in Photoshop, never through ChatGPT (Aashish asked 3x; seen 3x: job 20261204155755-0gr3, job 20261204160554-fnbd, job 20261204160620-cdvv)
+- Contact strip: keep it slim, text vertically centred with equal padding above and below, icons modest; Aashish said "remember this" and repeated it across jobs (seen 4x: job 20261204155003-duz2, job 20261204155755-0gr3, job 20261204160830-kl6c, job 20261204160852-q8bw)
 <!-- learned rules: end -->

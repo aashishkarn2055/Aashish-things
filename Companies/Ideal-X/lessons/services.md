@@ -23,6 +23,10 @@ One fact per line with its source. Nothing inferred.
 - Sea-air fallback: rapid mode switching when ocean is delayed (seen 1x: idealx-20261026-162155-v1.png)
 - Customs and compliance: full brokerage at every gateway (seen 1x: idealx-20261026-162155-v1.png)
 
+## Air freight (text Aashish gave, on a finalized post)
+- Expedited air freight: priority space allocation for time-sensitive cargo across global markets (seen 1x: idealx-20261203-162215-changed-v1.png, job 20261203162215-d2z3)
+- Global air coverage: customs and documentation support with end-to-end shipment visibility (seen 1x: idealx-20261203-162215-changed-v1.png, job 20261203162215-d2z3)
+
 ## Perfume shipping facts the article states (regulatory and carrier, not Ideal-X services; rules change, recheck before reuse)
 - Alcohol-based perfume is UN1266, perfumery products, Class 3 flammable liquid (flash point 60 C or lower, closed cup); packing group II below 23 C, III from 23 to 60 C; safety data sheet section 9 gives flash point, section 14 UN number, class and group (seen 1x: job 20261201130558-n02c blog.md)
 - Air (IATA DGR; article says confirm current edition and airline variations), per inner / per package, PG II then PG III: excepted 30 ml / 500 ml and 30 ml / 1 L; limited 0.5 L / 1 L and 2.5 L glass / 10 L (seen 1x: job 20261201130558-n02c blog.md)
