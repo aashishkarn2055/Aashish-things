@@ -79,8 +79,8 @@ function scratchImages(root, dry) {
 // Images of finished jobs whose posts are all gone from posts\ (Aashish deleted them, 2026-12-04: "only keep what is
 // essential"). A job still counts while any post it made is in the company's posts\ (or thumbnails\) folder.
 // Images are moved to assets\deletable\dead-jobs\<job>\ (cleaned on the next run); job.json, brief, plan and log stay.
-// Off in the teammates' copy: make.js sets DEAD_JOBS = false.
-const DEAD_JOBS = false; // only Aashish's PC clears old jobs' images
+// Also on in the teammates' copy (Aashish, 2026-12-07: jobs are temporary on every PC).
+const DEAD_JOBS = true;
 const IMG = /\.(png|jpe?g|webp)$/i;
 const HOME = fs.realpathSync(path.resolve(__dirname, "..", "..", "..")); // the project root this code belongs to
 function deadJobImages(root, dry) {
