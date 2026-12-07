@@ -71,7 +71,6 @@ function resume(companyDir, { agentsDir, claudeBin }) {
 const idle = (companyDir) => { const q = queues.get(companyDir); return !q || (!q.busy && !q.waiting.length); };
 
 function queueLearn(task) {
-  return; // teammates' Studio doesn't learn: the lessons come from Aashish's updates
   if (!has(task.companyDir)) return;
   const q = queues.get(task.companyDir) || { busy: false, current: null, waiting: [] };
   queues.set(task.companyDir, q);

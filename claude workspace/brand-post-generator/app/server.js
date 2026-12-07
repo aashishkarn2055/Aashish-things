@@ -204,7 +204,7 @@ const voice = require("./voice");
 const learn = require("./learn");
 const notion = require("./notion-week");
 // Company files (CLAUDE.md, lessons\) come from app/company-setup.js; agents live beside Companies\ in .claude\agents.
-const AGENTS = path.resolve(process.env.BPS_AGENTS || path.join(JOBS, "..", ".claude", "agents"));
+const AGENTS = path.join(__dirname, "instructions", "learners"); // learner instructions shipped as plain files
 const companyDir = (slug) => path.join(JOBS, companyFolder(slug));
 const bin = () => { try { return claudeBin(); } catch { return "claude-not-found"; } }; // the learner run logs the error
 // Finalized toggle: records the mark and starts a learner run (learn / unlearn) for that post.

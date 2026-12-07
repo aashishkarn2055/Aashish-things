@@ -1,5 +1,6 @@
 // Teammates' Studio only: the browser choice and the update check ("Update available" / "Check for updates") in Settings. Updates come from Aashish through GitHub.
-// Everything he shares becomes his version; posts, job files and .env are not in the repo, so an update never touches them.
+// Everything he shares becomes his version, except the company files their own Studio has learned into; posts, job files
+// and .env are not in the repo, so an update never touches them.
 const fs = require("fs"), path = require("path"), { execFile, spawn } = require("child_process");
 const BPG = path.join(__dirname, ".."), ROOT = path.join(BPG, "..", "..");
 const FILE = path.join(BPG, "studio-config.json");
@@ -21,7 +22,11 @@ async function check() {
 async function update(busy = () => false) {
   const changed = await check();
   if (busy()) throw bad(BUSY); // one may have started during the download
+  // Their own lessons stay: every company file their Studio changed (lessons, learned rules in CLAUDE.md) is put back after the reset.
+  const mine = (await git("diff", "--name-only", "-z", "HEAD", "--", "Companies")).split("\0").filter(Boolean)
+    .map((f) => [path.join(ROOT, f), fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f)) : null]).filter(([, b]) => b);
   await git("reset", "-q", "--hard", "FETCH_HEAD");
+  for (const [p, b] of mine) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, b); }
   write({ last: new Date().toISOString() });
   return changed;
 }
