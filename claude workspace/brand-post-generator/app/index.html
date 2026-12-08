@@ -294,6 +294,9 @@
   dialog.sheet .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
   dialog.sheet .row .grow { flex: 1; }
   dialog.sheet.wide { width: min(760px, calc(100vw - 32px)); }
+  dialog.sheet .wkopts { display: grid; gap: 6px; margin-top: 12px; max-height: 300px; overflow: auto; }
+  dialog.sheet .wkopts label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm, 8px); cursor: pointer; }
+  dialog.sheet .wkopts label:hover { background: var(--hover, rgba(0,0,0,.05)); }
   .nbtn { width: 42px; padding: 0; flex: none; } .nbtn svg { width: 22px; height: 22px; }
   .nweeks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0; }
   .nlist h3 { margin: 16px 0 6px; font-size: 14px; } .nlist h3 small { color: var(--ink-soft); font-weight: 400; }
@@ -410,7 +413,7 @@
   @media (prefers-reduced-transparency: reduce) { .del { background: rgba(0,0,0,.75); backdrop-filter: none; } }
   /* Show in Explorer sits beside Delete; the tick box (top-left) shows in Select mode. */
   .del.rev { right: 54px; } .del.rev:hover { background: rgba(0,0,0,.7); }
-  .pick { position: absolute; top: 10px; left: 10px; z-index: 2; width: 24px; height: 24px; border-radius: 999px; border: 2px solid #fff; display: grid; place-items: center; cursor: pointer;
+  .pick { padding: 0; position: absolute; top: 10px; left: 10px; z-index: 2; width: 24px; height: 24px; border-radius: 999px; border: 2px solid #fff; display: grid; place-items: center; cursor: pointer;
     color: #fff; background: rgba(0,0,0,.6); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
   .pick { opacity: 0; transition: opacity .15s var(--ease); } .post:hover .pick, .pick:focus-visible, .selecting .pick { opacity: 1; }
   @media (hover: none) { .pick { opacity: 1; } }
@@ -615,6 +618,8 @@
   .jhead { align-items: center; row-gap: 16px; }
   .jhead .lede { margin-top: 8px; }
   .sect { margin-top: 40px; }
+  /* Run pages: the heading with the selection buttons stays in view while you scroll. */
+  .sect-head:has([data-selall]) { position: sticky; top: var(--hdr, 50px); z-index: 15; background: var(--bar); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 8px 0; }
   /* Company heading: sticky under the tab bar; large at rest, compact frosted glass once it pins. */
   .cohead { position: sticky; top: var(--hdr, 50px); z-index: 15; margin: -12px -16px 0; padding: 12px 16px; border-radius: 22px;
     transition: background .25s var(--ease), box-shadow .25s var(--ease), padding .25s var(--ease); }
@@ -879,6 +884,7 @@ const ICON = {
   thumbDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
   folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>',
@@ -1151,7 +1157,7 @@ function reportHistory(r) {
   const live = jobs.filter((j) => j.lib === "report" && j.report === r.key && ["running", "queued"].includes(j.status)), eds = editions[r.key] || [];
   const busy = new Set(live.map((j) => `${j.edition?.month} ${j.edition?.year}`)); // an edition its chat is working on shows once, as the live row
   const rows = live.map((j) => `<div class="edrow"><b>${esc(j.edition?.month ? `${j.edition.month} ${j.edition.year}` : "New report")}</b><span class="edtag">${j.status === "queued" ? "Waiting to start" : "Working on it now"}</span><span class="grow"></span><button type="button" class="btn sm" data-pjob="${j.id}">Open</button></div>`)
-    .concat(eds.map((e, i) => busy.has(`${e.month} ${e.year}`) ? "" : `<div class="edrow"><b>${esc(e.month)} ${e.year}</b><span class="edtag${e.final ? " fin" : ""}">${e.final ? "Final" : "Waiting for approval"}</span><span class="grow"></span>${[["pdf", "PDF", ICON.doc], ["indd", "InDesign", ICON.indd], ["folder", "folder", ICON.folder]].filter(([w]) => w !== "indd" || e.indd).map(([w, l, ic]) => `<button type="button" class="btn sm ico" data-edopen="${w}" data-i="${i}" title="Open ${l}" aria-label="Open ${l}">${ic}</button>`).join("")}${e.final ? "" : `<button type="button" class="btn sm pfinal" data-edfinal="${i}" title="The PDF is final: make the final images">${ICON.check}Mark final</button>`}<button type="button" class="btn sm" data-edition="${i}">Open</button></div>`));
+    .concat(eds.map((e, i) => busy.has(`${e.month} ${e.year}`) ? "" : `<div class="edrow"><b>${esc(e.month)} ${e.year}</b><span class="edtag${e.final ? " fin" : ""}">${e.final ? "Final" : "Waiting for approval"}</span><span class="grow"></span>${[["pdf", "PDF", ICON.doc], ["indd", "InDesign", ICON.indd], ["folder", "folder", ICON.folder]].filter(([w]) => w !== "indd" || e.indd).map(([w, l, ic]) => `<button type="button" class="btn sm ico" data-edopen="${w}" data-i="${i}" title="Open ${l}" aria-label="Open ${l}">${ic}</button>`).join("")}${e.final && r.key === "pulse" ? `<button type="button" class="btn sm ico" data-edup="${i}" title="Upload the final images to Drive (carousel)" aria-label="Upload to Drive">${ICON.upload}</button>` : ""}${e.final ? "" : `<button type="button" class="btn sm pfinal" data-edfinal="${i}" title="The PDF is final: make the final images">${ICON.check}Mark final</button>`}<button type="button" class="btn sm" data-edition="${i}">Open</button></div>`));
   return `<section class="sect"><div class="sect-head"><h2>Earlier reports</h2></div>
     ${rows.length ? `<div class="editions">${rows.join("")}</div>` : `<div class="panel empty">${editions[r.key] === null ? "Loading…" : "Reports you make will show here."}</div>`}</section>`;
 }
@@ -1236,6 +1242,8 @@ document.addEventListener("click", (e) => {
     .then((x) => x.ok || x.json().then((b) => toast(b.error || "Couldn't open it.")));
   if (pj) return go(pj.dataset.pjob);
   if (fin) return markEditionFinal(r, editions[r.key][+fin.dataset.edfinal], fin);
+  const up = e.target.closest("[data-edup]");
+  if (up) { const pdf = editions[r.key][+up.dataset.edup].pdf; return driveDialog((weekId, name) => sendDrive(`/api/reports/${r.key}/drive`, { pdf, weekId }, name)); }
   if (rm) { draftOf(r).files.splice(+rm.dataset.pdrop, 1); lastSig = ""; return render(); }
   if (!ed) return;
   const pdf = editions[r.key][+ed.dataset.edition].pdf, open = jobs.find((j) => j.lib === "report" && j.report === r.key && j.status !== "failed" && j.edition?.pdf?.toLowerCase() === pdf.toLowerCase());
@@ -1454,7 +1462,7 @@ const chatLink = (j, n) => j.chats?.[n] ? ` · <a class="chatlink" href="${esc(j
 function postCard({ src, alt, title, sub, chosen, editing, live, open, view, act, flags = "", chat = "", picked, finalized, disliked, now }) {
   return `<article class="post ${chosen ? "chosen" : ""} ${picked ? "picked" : ""} ${finalized ? "final" : ""}">
     <div class="frame"><img src="${src}" ${view} alt="${esc(alt)}" loading="lazy" decoding="async" onerror="if (/\/t?thumb\//.test(this.src)) this.src = this.src.replace('/tthumb/', '/thumbnails/').replace('/thumb/', '/posts/')">
-      ${picked !== undefined && !finalized ? `<button class="pick" ${act}="pick" aria-pressed="${picked}" aria-label="Select ${esc(alt)}">${ICON.check}</button>` : ""}
+      ${picked !== undefined ? `<button class="pick" ${act}="pick" aria-pressed="${picked}" aria-label="Select ${esc(alt)}">${ICON.check}</button>` : ""}
       <button class="del ${live ? "" : "rev"}" ${act}="reveal" aria-label="Show ${esc(alt)} in Explorer" title="Show in Explorer">${ICON.folder}</button>
       ${live ? "" : `<button class="del" ${act}="del" aria-label="Delete ${esc(alt)}" title="Delete (goes to the Recycle Bin)">${ICON.trash}</button>`}${flags}
       ${live ? "" : `<button class="dbtn ${disliked ? "on" : ""}" ${act}="dislike" aria-pressed="${!!disliked}" aria-label="${disliked ? "Disliked: undo" : "Dislike"} ${esc(alt)}" title="${disliked ? "Disliked. Click to undo." : "Dislike: no reason = already made, never again (you can also say why)"}">${ICON.thumbDown}</button>
@@ -1700,7 +1708,7 @@ function earlierPosts(j) {
   const page = isPage(j); // on a company page this is the whole list, not "the others"
   const what = thumbsLib(j) ? "thumbnails" : "posts";
   return goneNote(j) + `<section class="sect"><div class="sect-head ${page ? "bare" : ""}">${page ? "" : `<h2>All ${esc(brandName(j.brand))} ${what}</h2>`}${page ? "" : `<span class="meta">${items.length} more</span>`}
-      <span class="sect-btns">${selectBtn(j, page || !j.results.length || ["running", "queued"].includes(j.status))}</span></div>
+      <span class="sect-btns">${selectBtn(j, !page && (!j.results.length || ["running", "queued"].includes(j.status)))}</span></div>
     ${((cards) => page ? weekSections(j, cards) : `<div class="results lib ${thumbsLib(j) ? "wide" : ""}">${cards.map(([, h]) => h).join("")}</div>`)(items.slice(0, shown(j)).map((x, i) => [weekOf(x), postCard({
       src: xlPreview() && picked.has("f:" + x.file) ? postUrl(j, x) : prevUrl(j, x), alt: x.file, title: labelOf(j, x), sub: when(new Date(x.time).toISOString()),
       chosen: folderChosen(x), editing: t?.file === x.file, view: `data-fview="${i}"`, act: `data-fact="${i}" data-a`,
@@ -1715,12 +1723,52 @@ const isFinalKey = (j, k) => k[0] === "r" ? (j.finalized || []).includes(k.slice
 let selecting = null; const picked = new Set(); // "r:<result file>" (this run) or "f:<posts-folder file>"
 // Gallery-style: hover a post for its circle (top-left); once one is ticked, the list header shows
 // "Select all · trash N · Cancel" (extras=false where another section on the page shows them).
-const selectBtn = (j, extras = true) => !extras || selecting !== j.id ? "" :
-  `<button class="btn sm" data-selall>Select all</button>` +
-  (HIDE_BULK_DELETE ? "" : `<button class="btn sm danger delcount" data-seldel aria-label="Delete ${picked.size} selected" title="Delete ${picked.size} selected (goes to the Recycle Bin)">${ICON.trash}${picked.size}</button>`) +
-  `<button class="btn sm" data-select>Cancel</button>`;
+// Finalized posts can be ticked for Upload (to the team Drive week folder); Delete still skips them.
+const finalPicked = (j) => [...picked].filter((k) => isFinalKey(j, k));
+const selectBtn = (j, extras = true) => { if (!extras || selecting !== j.id) return "";
+  const up = finalPicked(j).length, del = picked.size - up;
+  return `<button class="btn sm" data-selall>Select all</button>` +
+  (up ? `<button class="btn sm primary delcount" data-selup aria-label="Publish ${up} finalized to Drive" title="Publish ${up} finalized to the Drive week folder">${ICON.upload}Publish ${up}</button>` : "") +
+  (HIDE_BULK_DELETE || !del ? "" : `<button class="btn sm danger delcount" data-seldel aria-label="Delete ${del} selected" title="Delete ${del} selected (goes to the Recycle Bin; finalized posts are kept)">${ICON.trash}${del}</button>`) +
+  `<button class="btn sm" data-select>Cancel</button>`; };
 const selBar = () => "";
-const pickable = (j) => [...(["running", "queued"].includes(j.status) ? [] : j.results.map((f) => "r:" + f)), ...earlierOf(j).map((x) => "f:" + x.file)].filter((k) => !isFinalKey(j, k));
+const pickable = (j) => [...(["running", "queued"].includes(j.status) ? [] : j.results.map((f) => "r:" + f)), ...earlierOf(j).map((x) => "f:" + x.file)];
+// Drive upload: a run's own result (r:) goes up under its posts-folder name.
+async function uploadPicked(j) {
+  const files = finalPicked(j).map((k) => k[0] === "r" ? j.posts?.[k.slice(2)] || k.slice(2) : k.slice(2));
+  if (files.length) driveDialog((weekId, name) => sendDrive("/api/drive/upload", { lib: libOf(j), slug: j.brand, files, weekId }, name,
+    () => { picked.clear(); selecting = null; lastSig = ""; render(); }));
+}
+async function sendDrive(url, body, name, done) {
+  toast(`Uploading to ${name}…`);
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), b = await r.json().catch(() => ({}));
+  if (!r.ok) return toast(b.error || "Upload failed.");
+  toast([`Uploaded ${b.uploaded.length} to ${name}`, b.skipped.length && `${b.skipped.length} already there`, b.failed.length && `${b.failed.length} failed: ${b.failed[0].error}`].filter(Boolean).join(", "));
+  if (!b.failed.length) done?.();
+}
+// Week picker for Drive uploads: the week folders on Drive (newest first, this ISO week ticked) + New week.
+async function driveDialog(go) {
+  let d = $("#drvdlg");
+  if (!d) { d = document.createElement("dialog"); d.id = "drvdlg"; d.className = "sheet"; d.setAttribute("aria-labelledby", "drvdlg-h"); document.body.appendChild(d); }
+  const head = `<h2 id="drvdlg-h">Publish to Drive</h2>`;
+  let weeks = [], sel = null, cur = 0;
+  const draw = () => { d.innerHTML = `${head}<p class="meta">Pick the week folder. Posts go to <b>posts</b>, thumbnails to <b>thumbnails/&lt;company&gt;</b>, Ocean Pulse to <b>carousel/&lt;company&gt;</b>. Files already there are skipped.</p>
+    <div class="wkopts" role="radiogroup" aria-label="Week">${weeks.map((w) => `<label><input type="radio" name="drvwk" value="${esc(w.id)}"${w.id === sel ? " checked" : ""}>${esc(w.name)}${w.n === cur ? ' <span class="meta">this week</span>' : ""}</label>`).join("") || '<p class="meta">No week folders yet.</p>'}</div>
+    <div class="row"><button class="btn" type="button" data-dnew>New week</button><span class="grow"></span><button class="btn" type="button" data-dclose>Cancel</button><button class="btn primary" type="button" data-dgo${sel ? "" : " disabled"}>Publish</button></div>`; };
+  d.onchange = (e) => { if (e.target.name === "drvwk") { sel = e.target.value; d.querySelector("[data-dgo]").disabled = false; } };
+  d.onclick = async (e) => { const t = e.target.closest("button");
+    if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); return; } // backdrop only
+    if (!t) return;
+    if (t.dataset.dnew !== undefined) { t.disabled = true; const r = await fetch("/api/drive/weeks", { method: "POST" }), w = await r.json().catch(() => ({}));
+      if (!r.ok) { t.disabled = false; return toast(w.error || "Couldn't make the week."); }
+      if (!weeks.some((x) => x.id === w.id)) weeks.unshift(w); sel = w.id; return draw(); }
+    if (t.dataset.dgo !== undefined && sel) { d.close(); return go(sel, weeks.find((w) => w.id === sel).name); }
+    d.close(); };
+  d.innerHTML = `${head}<p class="meta">Reading the week folders on Drive…</p>`; d.showModal();
+  const r = await fetch("/api/drive/weeks"), b = await r.json().catch(() => ({}));
+  if (!r.ok) { d.innerHTML = `${head}<p class="meta">${esc(b.error || "Couldn't reach Drive.")}</p><div class="row"><button class="btn" type="button" data-dclose>Close</button></div>`; return; }
+  weeks = b.weeks; cur = b.current; sel = weeks.find((w) => w.n === cur)?.id || null; draw(); // no folder for this week yet: nothing ticked (never last year's week 53)
+}
 function togglePick(k, j) {
   if (j && selecting !== j.id) { selecting = j.id; picked.clear(); } // first tick starts selecting on this page
   picked.has(k) ? picked.delete(k) : picked.add(k);
@@ -1879,7 +1927,7 @@ const libTabs = (j) => `<div class="libtabs" role="tablist" aria-label="Library"
 // turning into a compact frosted bar (like an iOS navigation bar) with the Posts | Thumbnails switch and New button.
 const coHead = (slug, j, b, action) => `<div class="cohead"><div class="cohead-in">
     ${favIcon(slug, brandName(slug), "fav big")}<div class="cotitle"><h1 class="display brandtitle">${esc(brandName(slug))}</h1><p class="eyebrow">${esc(b.website || "")}</p></div>
-    <div class="coright">${libTabs(j)}${action}</div></div></div>`;
+    <div class="coright">${selecting === j.id ? `<span class="sect-btns">${selectBtn(j)}</span>` : libTabs(j) + action}</div></div></div>`;
 const thumbOpen = {}; // slug -> New thumbnails form shown
 // pageLib: which library each company page shows (Posts or Thumbnails), remembered in this browser.
 const pageLib = JSON.parse(localStorage.getItem("bps-pagelib") || "{}");
@@ -2035,12 +2083,40 @@ $("#view").addEventListener("click", async (e) => {
     notionSet = j.set; showUpd(upd); toast(j.set ? "Notion key saved." : "Notion key removed.");
   } catch (err) { toast(err.message); }
 });
+// Teammates' Studio: Settings > Google Drive (app/drive-key.js).
+let drv = null, drvTimer = 0;
+const drvRow = () => {
+  if (!drv) { drvGet(); return ""; }
+  const input = (id, type, label, value = "") => `<input type="${type}" value="${value}" id="${id}" style="min-height:36px;padding:0 12px;border:1px solid var(--hair);border-radius:10px;background:var(--canvas);color:inherit;font:inherit;font-size:13px" autocomplete="off" placeholder="${label}" aria-label="${label}">`;
+  const help = drv.connected ? "Connected. Publish sends your finalized posts to the team Drive folder."
+    : drv.url ? `<a href="${esc(drv.url)}" target="_blank" rel="noopener"><b>Open Google sign-in</b></a> and click Allow. This row changes by itself.`
+    : drv.saved ? "Not signed in. Click Sign in, then allow access."
+    : "To publish posts to the team Drive, paste the Client ID and secret Aashish sent you.";
+  const act = drv.connected ? `<button type="button" class="btn sm" data-drv="remove">Disconnect</button>`
+    : drv.saved ? `<button type="button" class="btn sm" data-drv="signin">Sign in</button><button type="button" class="btn sm" data-drv="remove">Remove</button>`
+    : input("drvid", "text", "Client ID") + input("drvsecret", "password", "Client secret") + input("drvfolder", "text", "Drive folder link", "https://drive.google.com/drive/folders/127UP8X5qfQng51h5geSNW7x-a-WhJe7j") + `<button type="button" class="btn sm" data-drv="save">Connect</button>`;
+  return `<div class="srow"><div><h3>Google Drive</h3><p role="status">${help}</p></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${act}</div></div>`;
+};
+function showDrv(d) { drv = d; const el = document.querySelector("#drvrow"); if (el) el.innerHTML = drvRow(); }
+function drvGet() { fetch("/api/drive/connect").then((r) => r.json()).then((j) => { if (j.connected) clearInterval(drvTimer); showDrv({ ...j, url: j.connected ? null : drv?.url }); }, () => {}); }
+$("#view").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-drv]"); if (!btn) return;
+  const v = (id) => document.querySelector(id).value.trim();
+  const body = btn.dataset.drv === "remove" ? { remove: true } : btn.dataset.drv === "save" ? { clientId: v("#drvid"), secret: v("#drvsecret"), folder: v("#drvfolder") } : {};
+  const label = btn.textContent; btn.disabled = true; btn.textContent = body.remove ? "Removing..." : "Connecting... (first time: about 1 minute)";
+  try {
+    const r = await fetch("/api/drive/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    clearInterval(drvTimer); if (j.url) drvTimer = setInterval(drvGet, 3000);
+    showDrv(j);
+  } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = label; } // keeps what was typed
+});
 function settingsView() {
   return `<div class="jhead"><div><p class="eyebrow">Settings</p><h1 class="display">Studio settings</h1>
       <p class="lede">Saved in this browser and applied right away.</p></div></div>
     <div class="sett">${SETTINGS.map((s) => `<div class="srow"><div><h3>${s.title}</h3><p>${esc(s.help)}</p></div>
       <div class="seg" role="group" aria-label="${s.title}">${s.opts.map(([v, l]) => `<button type="button" data-set="${s.key}" data-val="${v}">${l}</button>`).join("")}</div></div>`).join("")}
-      <section class="sett" id="storage" aria-label="Storage">${storageView()}</section></div><div class="sett" id="updrows">${updRows()}</div>`;
+      <section class="sett" id="storage" aria-label="Storage">${storageView()}</section></div><div class="sett" id="updrows">${updRows()}</div><div class="sett" id="drvrow">${drvRow()}</div>`;
 }
 // ---------- Settings > Storage (GET /api/storage; the server caches it 10 min, Refresh forces a new count) ----------
 let storage = null, storageBusy = false;
@@ -2582,6 +2658,7 @@ document.addEventListener("click", async (e) => {
   if (t.dataset.select !== undefined) { selecting = selecting === j.id ? null : j.id; picked.clear(); lastSig = ""; return render(); }
   if (t.dataset.selall !== undefined) { if (selecting !== j.id) { selecting = j.id; picked.clear(); } const all = pickable(j); all.every((k) => picked.has(k)) ? picked.clear() : all.forEach((k) => picked.add(k)); lastSig = ""; return render(); }
   if (t.dataset.seldel !== undefined) return deletePicked(j);
+  if (t.dataset.selup !== undefined) return uploadPicked(j);
   if (selecting === j.id && t.dataset.view !== undefined && !["running", "queued"].includes(j.status)) return togglePick("r:" + j.results[+t.dataset.view]); // in Select mode a click on the image ticks it
   if (selecting === j.id && t.dataset.fview !== undefined) return togglePick("f:" + earlierOf(j)[+t.dataset.fview].file);
   if (t.dataset.view !== undefined) return openViewer(j.results.map((f) => fileUrl(j, f)), +t.dataset.view, j);

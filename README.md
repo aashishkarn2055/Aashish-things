@@ -62,3 +62,10 @@ Still stuck? Ask Aashish.
 ## Not included yet
 
 Fetch from Notion, voice typing, and the Ocean Pulse and Drayage Index reports.
+
+## Publish to Google Drive
+
+1. Ask Aashish for the Client ID and the Client secret.
+2. Open **Settings > Google Drive**, paste both and click **Connect**. The folder link is filled in already.
+3. Click **Open Google sign-in**, choose your own account and click **Allow**.
+4. Mark a post final, tick it and click **Publish**.

@@ -51,6 +51,7 @@ for (const c of fs.readdirSync(JOBS, { withFileTypes: true }).filter((d) => d.is
 // Monthly reports (app/reports.js, lib "report"): every file stays in the report's project, the job folders too
 // (Aashish: mandatory): <dir>\assets\studio\<id>. A test studio (BPS_HOME) gets its own folders (reports.js).
 const { REPORTS, report: reportOf, editions } = require("./reports");
+const drive = require("./drive-upload"); let driveQueue = Promise.resolve(); // Drive calls never overlap (one posts folder per week)
 const reportJobs = (r) => path.join(r.dir, "assets", "studio");
 // Live (4400) and branch (4401) share these folders: each studio lists and runs only the report jobs it made.
 for (const r of REPORTS)
@@ -1195,6 +1196,7 @@ const server = http.createServer(async (req, res) => {
     const p = decodeURIComponent(url.pathname);
     if (await require("./updates").handle(req, res, p, { json, readBody, busy: () => running.size + orphans.size + checking.size > 0 })) return;
     if (await require("./notion-key").handle(req, res, p, { json, readBody })) return;
+    if (await require("./drive-key").handle(req, res, p, { json, readBody })) return;
     if (await voice.handle(req, res, p, { readBody, json, claudeBin, brands })) return; // mic buttons: app/voice.js
     if (req.method === "GET" && p === "/") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }); // always the latest UI
@@ -1282,6 +1284,30 @@ const server = http.createServer(async (req, res) => {
         if (!known(file)) return json(res, 400, { error: "Unknown post." });
         return reveal(path.join(dir, file)) ? json(res, 200, { ok: true }) : json(res, 404, { error: "The file isn't there any more." });
       }
+    }
+    // Upload to the team Drive (gws CLI): week folders, then finalized posts/thumbnails. One drive call chain at a time.
+    if (p === "/api/drive/weeks" || p === "/api/drive/upload" || /^\/api\/reports\/\w+\/drive$/.test(p)) {
+      const root = drive.rootId();
+      if (!root) return json(res, 409, { error: "Connect Google Drive first: Settings > Google Drive.", setup: true });
+      const send = (work, code = 200) => { const t = driveQueue.then(work); driveQueue = t.catch(() => {});
+        return t.then((r) => json(res, code, r), (e) => json(res, e.setup ? 409 : 500, { error: e.message, setup: !!e.setup })); };
+      const origin = req.headers.origin; // only the Studio page itself may start Drive changes (files leave the PC)
+      if (req.method !== "GET" && origin && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return json(res, 403, { error: "Drive uploads come from the Studio page only." });
+      if (req.method === "GET" && p === "/api/drive/weeks") return send(async () => ({ weeks: await drive.listWeeks(root), current: drive.isoWeek(new Date()) }));
+      if (req.method === "POST" && p === "/api/drive/weeks") return send(() => drive.newWeek(root), 201);
+      if (req.method !== "POST") return json(res, 405, { error: "POST only." });
+      const body = await readBody(req);
+      if (!body.weekId || typeof body.weekId !== "string") return json(res, 400, { error: "Pick a week." });
+      if (p === "/api/drive/upload") {
+        const { lib, slug, files } = body, list = LIBS.includes(lib) ? folderPosts(slug, false, lib) : [];
+        if (!list.length || !Array.isArray(files) || !files.length || !files.every((f) => list.some((x) => x.file === f))) return json(res, 400, { error: "Unknown post." });
+        const fin = files.filter((f) => list.find((x) => x.file === f).finalized), sub = lib === "thumbnails" ? ["thumbnails", companyFolder(slug)] : ["posts"];
+        return send(async () => ({ ...await drive.upload({ weekId: body.weekId, items: fin.map((f) => ({ file: path.join(libDir(slug, lib), f), sub })) }), notFinal: files.filter((f) => !fin.includes(f)) }));
+      }
+      const key = /^\/api\/reports\/(\w+)\/drive$/.exec(p)[1]; // only Ocean Pulse has a carousel (design)
+      const e = key === "pulse" && editions(key).find((x) => x.pdf.toLowerCase() === String(body.pdf || "").toLowerCase());
+      if (!e || !e.final) return json(res, 400, { error: "Only a final Ocean Pulse edition can be uploaded." });
+      return send(() => drive.upload({ weekId: body.weekId, items: e.finals.map((file) => ({ file, sub: ["carousel", companyFolder(reportOf(key).brand)] })) }));
     }
     // Full images /posts|thumbnails/<slug>/<file>; previews /thumb (posts) and /tthumb (thumbnails).
     const fp = /^\/(posts|thumb|thumbnails|tthumb)\/([\w-]+)\/([\w.-]+)$/.exec(p);
