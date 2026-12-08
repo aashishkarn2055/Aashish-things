@@ -1744,7 +1744,21 @@ async function sendDrive(url, body, name, done) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), b = await r.json().catch(() => ({}));
   if (!r.ok) return toast(b.error || "Upload failed.");
   toast([`Uploaded ${b.uploaded.length} to ${name}`, b.skipped.length && `${b.skipped.length} already there`, b.failed.length && `${b.failed.length} failed: ${b.failed[0].error}`].filter(Boolean).join(", "));
-  if (!b.failed.length) done?.();
+  const after = b.failed.length ? null : done;
+  if (b.free) return renameDialog(b.free, name, (names) => sendDrive(url, { ...body, names }, name, after), after);
+  after?.();
+}
+// Names already on Drive: upload under a new name (filled in, editable), or leave the old files there.
+function renameDialog(free, week, again, keep) {
+  const d = $("#drvdlg"), files = Object.keys(free); // the week picker made it
+  d.innerHTML = `<h2 id="drvdlg-h">Already in ${esc(week)}</h2><p class="meta">${files.length === 1 ? "A file with this name is" : `${files.length} files with these names are`} on Drive. Upload with a new name, or keep only the old one. Nothing on Drive is replaced.</p>
+    ${files.map((f, i) => `<label class="meta" style="display:block;margin-top:12px">${esc(f)}<input type="text" data-i="${i}" value="${esc(free[f])}" style="display:block;width:100%;margin-top:4px;min-height:38px;padding:0 12px;border:1px solid var(--hair);border-radius:10px;background:var(--canvas);color:var(--ink);font:inherit;font-size:13px"></label>`).join("")}
+    <div class="row"><button class="btn" type="button" data-rkeep>Keep the old one</button><span class="grow"></span><button class="btn primary" type="button" data-rgo>Upload with new name</button></div>`;
+  d.onchange = null;
+  d.onclick = (e) => { const t = e.target.closest("button"); if (!t) return;
+    const names = Object.fromEntries([...d.querySelectorAll("input[data-i]")].map((x) => [files[x.dataset.i], x.value.trim()]));
+    d.close(); return t.dataset.rgo !== undefined ? again(names) : keep?.(); };
+  d.showModal();
 }
 // Week picker for Drive uploads: the week folders on Drive (newest first, this ISO week ticked) + New week.
 async function driveDialog(go) {

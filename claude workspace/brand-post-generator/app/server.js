@@ -1298,16 +1298,21 @@ const server = http.createServer(async (req, res) => {
       if (req.method !== "POST") return json(res, 405, { error: "POST only." });
       const body = await readBody(req);
       if (!body.weekId || typeof body.weekId !== "string") return json(res, 400, { error: "Pick a week." });
+      // names = { "<file>": "<name on Drive>" }: only those files go again, under the new name (never a path, same type).
+      const names = body.names;
+      if (names !== undefined && !(names && typeof names === "object" && Object.entries(names).every(([f, n]) => typeof n === "string" && n.length <= 180 && !/[\/]/.test(n) && path.extname(n).toLowerCase() === path.extname(f).toLowerCase() && n.length > path.extname(n).length)))
+        return json(res, 400, { error: "That name can't be used. Keep the file type, and use no / or \ signs." });
+      const renamed = (items) => names ? items.filter((i) => Object.hasOwn(names, path.basename(i.file))).map((i) => ({ ...i, as: names[path.basename(i.file)] })) : items;
       if (p === "/api/drive/upload") {
         const { lib, slug, files } = body, list = LIBS.includes(lib) ? folderPosts(slug, false, lib) : [];
         if (!list.length || !Array.isArray(files) || !files.length || !files.every((f) => list.some((x) => x.file === f))) return json(res, 400, { error: "Unknown post." });
         const fin = files.filter((f) => list.find((x) => x.file === f).finalized), sub = lib === "thumbnails" ? ["thumbnails", companyFolder(slug)] : ["posts"];
-        return send(async () => ({ ...await drive.upload({ weekId: body.weekId, items: fin.map((f) => ({ file: path.join(libDir(slug, lib), f), sub })) }), notFinal: files.filter((f) => !fin.includes(f)) }));
+        return send(async () => ({ ...await drive.upload({ weekId: body.weekId, items: renamed(fin.map((f) => ({ file: path.join(libDir(slug, lib), f), sub }))) }), notFinal: files.filter((f) => !fin.includes(f)) }));
       }
       const key = /^\/api\/reports\/(\w+)\/drive$/.exec(p)[1]; // only Ocean Pulse has a carousel (design)
       const e = key === "pulse" && editions(key).find((x) => x.pdf.toLowerCase() === String(body.pdf || "").toLowerCase());
       if (!e || !e.final) return json(res, 400, { error: "Only a final Ocean Pulse edition can be uploaded." });
-      return send(() => drive.upload({ weekId: body.weekId, items: e.finals.map((file) => ({ file, sub: ["carousel", companyFolder(reportOf(key).brand)] })) }));
+      return send(() => drive.upload({ weekId: body.weekId, items: renamed(e.finals.map((file) => ({ file, sub: ["carousel", companyFolder(reportOf(key).brand)] }))) }));
     }
     // Full images /posts|thumbnails/<slug>/<file>; previews /thumb (posts) and /tthumb (thumbnails).
     const fp = /^\/(posts|thumb|thumbnails|tthumb)\/([\w-]+)\/([\w.-]+)$/.exec(p);

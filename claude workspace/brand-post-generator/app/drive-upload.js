@@ -24,9 +24,9 @@ function isoWeek(date) {
 }
 
 // One gws call -> its JSON. Missing gws or no sign-in -> Error with .setup.
-function gws(args) {
+function gws(args, cwd) {
   const b = bin(), [cmd, argv] = b.endsWith(".js") ? [process.execPath, [b, ...args]] : [b, args];
-  return new Promise((ok, fail) => execFile(cmd, argv, { windowsHide: true, timeout: 120000, maxBuffer: 10 << 20 }, (err, out, errOut) => {
+  return new Promise((ok, fail) => execFile(cmd, argv, { cwd, windowsHide: true, timeout: 120000, maxBuffer: 10 << 20 }, (err, out, errOut) => {
     if (err) {
       const msg = String(errOut || "").trim();
       // Only gws's own markers mean "not signed in" (err.message holds the command line, so file names could match).
@@ -60,16 +60,21 @@ async function newWeek(root, now = new Date()) {
   const name = `week ${n}`;
   return { id: await folder(root, name), name, n };
 }
-// items: [{ file: <abs path>, sub: ["posts"] | ["thumbnails", "<Company>"] | ["carousel", "<Company>"] }]
+// The first "name (v2).png", "name (v3).png"... that is not in the folder yet.
+async function freeName(parent, name) {
+  const ext = path.extname(name), base = name.slice(0, name.length - ext.length).replace(/ [(]v[0-9]+[)]$/, "");
+  for (let n = 2; ; n++) { const next = `${base} (v${n})${ext}`; if (!(await list(parent, next, false)).length) return next; }
+}
+// items: [{ file: <abs path>, as?: <name on Drive>, sub: ["posts"] | ["thumbnails", "<Company>"] | ["carousel", "<Company>"] }]
 async function upload({ weekId, items }) {
   const res = { uploaded: [], skipped: [], failed: [] }, ids = new Map();
-  for (const { file, sub } of items) {
-    const name = path.basename(file);
+  for (const { file, sub, as } of items) {
+    const local = path.basename(file), name = as || local;
     try {
       let p = weekId;
       for (const s of sub) { const k = p + "/" + s; if (!ids.has(k)) ids.set(k, await folder(p, s)); p = ids.get(k); }
-      if ((await list(p, name, false)).length) { res.skipped.push(name); continue; }
-      await gws(["drive", "files", "create", "--params", JSON.stringify(ALL), "--json", JSON.stringify({ name, parents: [p] }), "--upload", file]);
+      if ((await list(p, name, false)).length) { res.skipped.push(name); (res.free ||= {})[local] = await freeName(p, name); continue; }
+      await gws(["drive", "files", "create", "--params", JSON.stringify(ALL), "--json", JSON.stringify({ name, parents: [p] }), "--upload", local], path.dirname(file)); // gws only uploads files inside its working folder
       res.uploaded.push(name);
     } catch (e) {
       if (e.setup) throw e;
