@@ -774,8 +774,12 @@ function collectReport(job, err, st) {
 const LEAN_PLUGINS_OFF = ["nateherk-design@nateherk", "ponytail@ponytail", "superpowers@claude-plugins-official", "pdf-viewer@synced",
   "vpai@synced", "searchfit-seo@synced", "cloudinary@synced", "brand-voice@synced", "design@synced", "marketing@synced"];
 const LEAN_ARGS = ["--strict-mcp-config", "--settings", JSON.stringify({ enabledPlugins: Object.fromEntries(LEAN_PLUGINS_OFF.map((p) => [p, false])) })];
+// Which Claude model does each step of a job: the CLI names it in its first line; kept in <job>\models.json.
+const working = new Map(); // job id -> Set of steps whose Claude is running now
+const stepOf = (log) => ({ "log-plan.jsonl": "plan", "log.jsonl": "run", "log-check.jsonl": "check" })[log] || "report";
+const readModels = (dir) => { try { return JSON.parse(fs.readFileSync(path.join(dir, "models.json"), "utf8")); } catch { return undefined; } };
 function claude(id, args, logName, done, cwd = BPG, onEvent) {
-  const dir = jobDir(id);
+  const dir = jobDir(id), step = stepOf(logName);
   let child;
   const bin = claudeBin(); // a .js CLAUDE_BIN is an offline stand-in (app/test)
   args = [...LEAN_ARGS, ...args];
@@ -792,6 +796,10 @@ function claude(id, args, logName, done, cwd = BPG, onEvent) {
       try {
         const ev = JSON.parse(line);
         onEvent?.(ev);
+        if (ev.type === "system" && ev.subtype === "init" && ev.model) {
+          fs.writeFileSync(path.join(dir, "models.json"), JSON.stringify({ ...readModels(dir), [step]: ev.model }));
+          working.set(id, (working.get(id) || new Set()).add(step)); viewCache.delete(id);
+        }
         if (ev.type === "result" && ev.is_error && ev.result) lastErr = String(ev.result); // e.g. expired login
         // Keep Claude's short progress notes for the job card.
         const texts = ev.type === "assistant" ? (ev.message?.content || []).filter((b) => b.type === "text").map((b) => b.text.trim()).filter(Boolean) : [];
@@ -800,7 +808,7 @@ function claude(id, args, logName, done, cwd = BPG, onEvent) {
     }
   });
   child.stderr.on("data", (c) => log.write(c));
-  let ended = false; const end = (err) => { if (!ended) { ended = true; if (buf) log.write(slimLine(buf)); log.end(() => done(err)); } };
+  let ended = false; const end = (err) => { if (!ended) { ended = true; working.get(id)?.delete(step); viewCache.delete(id); if (buf) log.write(slimLine(buf)); log.end(() => done(err)); } };
   child.on("error", (e) => end("Could not start Claude: " + e.message));
   child.on("close", (code) => end(code === 0 ? null : `Claude exited with code ${code}.` + (lastErr ? ` ${lastErr}` : "")));
   return child;
@@ -1107,7 +1115,7 @@ function buildPublicJob(job) {
   const vers = Object.fromEntries(kept.map((f) => { try { return [f, Math.round(fs.statSync(resultFile(job, f)).mtimeMs)]; } catch { return [f, 0]; } }));
   const liveJob = job.status === "running" || job.status === "queued";
   const fin = job.brand ? learn.finalizedSet(companyDir(job.brand)) : new Set(), dis = job.brand ? learn.dislikedSet(companyDir(job.brand)) : new Set();
-  return { ...job, inbox: job.lib === "report" ? readInbox(dir).map((m) => ({ k: m.k, reply: m.reply })) : undefined, baseResults: undefined, baseCount: (job.baseResults || []).length, results: kept, vers, finalized: kept.filter((f) => fin.has(job.posts?.[f])), disliked: kept.filter((f) => dis.has(job.posts?.[f])), progress, received, flags: readFlags(dir), chats,
+  return { ...job, inbox: job.lib === "report" ? readInbox(dir).map((m) => ({ k: m.k, reply: m.reply })) : undefined, baseResults: undefined, baseCount: (job.baseResults || []).length, models: readModels(dir), working: [...(working.get(job.id) || [])], results: kept, vers, finalized: kept.filter((f) => fin.has(job.posts?.[f])), disliked: kept.filter((f) => dis.has(job.posts?.[f])), progress, received, flags: readFlags(dir), chats,
     stages: liveJob ? versionStages(dir) : undefined, timing: liveJob ? timingStats() : undefined };
 }
 // When each version reached each step, from its own files: chat-N (prompt sent), raw-N (image in), result-N (done).

@@ -294,6 +294,24 @@
   dialog.sheet .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
   dialog.sheet .row .grow { flex: 1; }
   dialog.sheet.wide { width: min(760px, calc(100vw - 32px)); }
+  .mchip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--hair); font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
+  .mchip svg { width: 12px; height: 12px; } .mchip b { color: var(--ink); font-weight: 600; }
+  .mchip.on svg { color: var(--accent); animation: mpulse 1.6s ease-in-out infinite; }
+  @keyframes mpulse { 50% { opacity: .35; transform: scale(.8); } }
+  @media (prefers-reduced-motion: reduce) { .mchip.on svg { animation: none; } }
+  .upbox { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 6px 0 0; }
+  dialog.sheet .upbox h2 { font-size: 16px; overflow-wrap: anywhere; }
+  .upmark { width: 72px; height: 72px; fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .upmark circle { stroke-dasharray: 145; stroke-dashoffset: 105; transform-origin: center; transition: stroke-dashoffset .5s var(--ease), stroke .3s; }
+  .upbox[data-state="busy"] circle { animation: upturn .9s linear infinite; }
+  .upmark path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+  .upbox:not([data-state="busy"]) circle { stroke-dashoffset: 0; }
+  .upbox[data-state="done"] .upmark { stroke: #22a559; animation: uppop .5s .45s var(--ease); }
+  .upbox[data-state="fail"] .upmark { stroke: #e5352b; }
+  .upbox[data-state="done"] path.ok, .upbox[data-state="fail"] path.no { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .4s .35s var(--ease); }
+  @keyframes upturn { to { transform: rotate(360deg); } }
+  @keyframes uppop { 40% { transform: scale(1.14); } }
+  @media (prefers-reduced-motion: reduce) { .upmark, .upmark * { animation: none !important; transition: none !important; } }
   dialog.sheet .wkopts { display: grid; gap: 6px; margin-top: 12px; max-height: 300px; overflow: auto; }
   dialog.sheet .wkopts label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm, 8px); cursor: pointer; }
   dialog.sheet .wkopts label:hover { background: var(--hover, rgba(0,0,0,.05)); }
@@ -1494,6 +1512,17 @@ function reportNow(j) {
           <span class="meta"> · ${mins(j.started || j.created)} min</span>
           ${lines.length > 1 ? `<details class="log"><summary>Show all steps</summary><pre>${esc(lines.join("\n"))}</pre></details>` : ""}</div></div>`;
 }
+// Which Claude model is working (or did the work): server.js keeps it per step of the job.
+const modelName = (m) => { const x = /(opus|sonnet|haiku|fable)(?:-([0-9]+)(?:-([0-9]{1,2})(?![0-9]))?)?/i.exec(m || ""); return x ? x[1][0].toUpperCase() + x[1].slice(1) + (x[2] ? ` ${x[2]}${x[3] ? "." + x[3] : ""}` : "") : String(m || ""); };
+const STEP = { plan: "planning", run: "making images", check: "final check", report: "report" };
+const SPARK = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>`;
+function modelChips(j) {
+  const m = j.models || {}, steps = Object.keys(STEP).filter((s) => m[s]), now = steps.filter((s) => (j.working || []).includes(s));
+  if (!steps.length) return "";
+  const tip = esc(["Claude model for each step", ...steps.map((s) => `${STEP[s]}: ${modelName(m[s])}`)].join(String.fromCharCode(10)));
+  if (now.length) return now.map((s) => `<span class="mchip on" title="${tip}">${SPARK}<b>${esc(modelName(m[s]))}</b>${s === "run" && j.status === "done" ? "open for changes" : STEP[s]}</span>`).join("");
+  return `<span class="mchip" title="${tip}">${SPARK}${esc([...new Set(steps.map((s) => modelName(m[s])))].join(" + "))}</span>`;
+}
 function reportView(j) {
   const live = j.status === "queued" || j.status === "running", ed = j.edition || {}, name = reportName(j);
   const base = (f) => String(f || "").split(/[\\/]/).pop();
@@ -1504,7 +1533,7 @@ function reportView(j) {
       <div><p class="eyebrow">${esc(name)} · ${esc(brandName(j.brand))} · ${esc(when(j.created))}</p>
         <h1 class="display">${ed.month ? `${esc(name)} ${esc(ed.month)} ${ed.year}` : `${esc(name)} report`}</h1></div>
       <div class="actions">${ed.pdf ? open("pdf", "PDF", base(ed.pdf)) + (ed.indd ? open("indd", "InDesign") : "") + open("folder", "Folder") : ""}
-        <span class="pill p-${j.status}"><span class="dot ${j.status}"></span>${live ? RSTAGE[j.turn?.kind] || STATUS[j.status] : STATUS[j.status] || j.status}</span>
+        ${modelChips(j)}<span class="pill p-${j.status}"><span class="dot ${j.status}"></span>${live ? RSTAGE[j.turn?.kind] || STATUS[j.status] : STATUS[j.status] || j.status}</span>
         ${live ? `<button class="btn" data-cancel>Cancel</button>` : ""}
         ${["failed", "cancelled"].includes(j.status) ? `<button class="btn primary" data-rretry>Try again</button>` : ""}</div>
     </div>
@@ -1569,7 +1598,7 @@ function jobView(j) {
       <div><p class="eyebrow">${esc(kind)} · ${esc(when(j.created))}</p>
         <h1 class="display">${esc(j.brand ? brandName(j.brand) : j.kind === "change" ? "Changes" : "Finding the company")}</h1>
         ${j.summary && !live ? `<p class="lede">${esc(j.summary)}</p>` : ""}</div>
-      <div class="actions"><span class="pill p-${j.status}"><span class="dot ${j.status}"></span>${STATUS[j.status] || j.status}</span>
+      <div class="actions">${modelChips(j)}<span class="pill p-${j.status}"><span class="dot ${j.status}"></span>${STATUS[j.status] || j.status}</span>
         ${live ? `<button class="btn" data-cancel>Cancel</button>` : ""}
         ${j.status === "failed" || j.status === "cancelled" ? `<button class="btn primary" data-retry>Try again</button>` : ""}
         ${j.kind !== "change" && !thumbsLib(j) ? `<button class="btn" data-reuse title="Open these inputs in Create">${ICON.again}Use again</button>` : ""}</div>
@@ -1740,13 +1769,34 @@ async function uploadPicked(j) {
     () => { picked.clear(); selecting = null; lastSig = ""; render(); }));
 }
 async function sendDrive(url, body, name, done) {
-  toast(`Uploading to ${name}…`);
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }), b = await r.json().catch(() => ({}));
-  if (!r.ok) return toast(b.error || "Upload failed.");
-  toast([`Uploaded ${b.uploaded.length} to ${name}`, b.skipped.length && `${b.skipped.length} already there`, b.failed.length && `${b.failed.length} failed: ${b.failed[0].error}`].filter(Boolean).join(", "));
+  driveState("busy", `Uploading to ${name}…`);
+  let r, b;
+  try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); b = await r.json().catch(() => ({})); }
+  catch { b = { error: "The Studio did not answer. Check that it is running." }; }
+  if (!r?.ok) return driveState("fail", b.error || "Upload failed.");
+  const msg = [b.uploaded.length && `Uploaded ${b.uploaded.length} to ${name}`, b.skipped.length && `${b.skipped.length} already there`, b.failed.length && `${b.failed.length} failed: ${b.failed[0].error}`].filter(Boolean).join(", ") || "Nothing to upload.";
   const after = b.failed.length ? null : done;
-  if (b.free) return renameDialog(b.free, name, (names) => sendDrive(url, { ...body, names }, name, after), after);
+  if (b.free) { if (b.uploaded.length || b.failed.length) toast(msg); return renameDialog(b.free, name, (names) => sendDrive(url, { ...body, names }, name, after), after); }
+  driveState(b.failed.length ? "fail" : "done", msg);
   after?.();
+}
+// The upload pop-up: a turning ring while uploading, which closes into a tick (or a cross) when it ends.
+let drvTimer2 = 0;
+function driveState(state, text) {
+  const d = $("#drvdlg"); // the week picker made it
+  clearTimeout(drvTimer2);
+  if (state === "busy") delete d.dataset.hidden;
+  else if (d.dataset.hidden) return toast(text); // closed while uploading: don't jump back in the way
+  if (!d.querySelector(".upbox")) d.innerHTML = `<div class="upbox"><svg class="upmark" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path class="ok" pathLength="1" d="M15 27l8 8 15-17"/><path class="no" pathLength="1" d="M18 18l16 16M34 18L18 34"/></svg>
+    <h2 id="drvdlg-h" role="status"></h2><button class="btn" type="button" data-uclose></button></div>`;
+  d.onchange = null;
+  d.onclick = (e) => { if (e.target.closest("[data-uclose]")) { d.dataset.hidden = "1"; d.close(); } };
+  if (!d.open) d.showModal();
+  void d.offsetWidth; // let the ring paint first, so the change to a tick animates
+  d.querySelector(".upbox").dataset.state = state;
+  d.querySelector("h2").textContent = text;
+  d.querySelector("[data-uclose]").textContent = state === "busy" ? "Hide" : "Close";
+  if (state === "done") drvTimer2 = setTimeout(() => d.querySelector(".upbox") && d.close(), 2200);
 }
 // Names already on Drive: upload under a new name (filled in, editable), or leave the old files there.
 function renameDialog(free, week, again, keep) {
@@ -2450,7 +2500,7 @@ function render() {
   }
   if ($("#chg")) changeDraft[j.id] = $("#chg").value;
   // Redraw only when something changed, so images and typing don't flicker.
-  const sig = JSON.stringify([j.status, j.open, j.openUntil, j.results, j.vers, j.received, j.flags, earlierOf(j).map((x) => x.file + x.time), sameBrandChosen(j), j.chosen, j.progress, j.error, changeImgs.map((i) => i.role + i.data.length), j.stages, selecting, [...picked],
+  const sig = JSON.stringify([j.status, j.models, j.working, j.open, j.openUntil, j.results, j.vers, j.received, j.flags, earlierOf(j).map((x) => x.file + x.time), sameBrandChosen(j), j.chosen, j.progress, j.error, changeImgs.map((i) => i.role + i.data.length), j.stages, selecting, [...picked],
     Math.floor(Date.now() / (["running", "queued"].includes(j.status) ? 3000 : 60000))]); // live %s move with time
   if (sig === lastSig) return;
   lastSig = sig;

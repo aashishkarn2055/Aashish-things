@@ -60,6 +60,8 @@ Double-click **`Brand Post Studio.cmd`** (or `node app/server.js`), it opens htt
   deletes it (preview to Leftovers); its lessons stay until unmarked from the "Finalized but deleted in Explorer" line.
   Bulk delete, "Delete all" and the viewer's Delete are back, but never touch finalized posts: they can be ticked (for Upload) but bulk Delete skips them, and only their own trash icon deletes them (`isFinalKey` in index.html).
 - **Publish to Drive**: connect once in Settings > Google Drive, then tick finalized posts > **Publish** > pick the week.
+- **Model badge** (2026-12-08): a job's header shows the Claude model and step now running, and after it the models used
+  (`models.json` in the job folder, written by `claude()` in server.js; `modelChips` in index.html).
 - **Blog thumbnails** (2026-11-27): sidebar **Create** has a **Post | Thumbnail** switch that morphs the form (`draft.kind`); company pages have **Posts | Thumbnails** tabs. Paste a blog link or its content,
   *Make thumbnails*: a job (`lib: "thumbnails"`) runs the `/blog-thumbnail` skill (`D:\Aashish-things\.claude\skills\blog-thumbnail`,
   strict `lessons.md`) in one session (no plan/check step), 2 versions, 1920x1080, saved to `Companies\<Company>\thumbnails\`
