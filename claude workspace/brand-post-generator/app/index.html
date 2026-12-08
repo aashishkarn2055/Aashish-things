@@ -1465,7 +1465,7 @@ function progressPanel(j, expected, lines) {
   const open = vs.filter((v) => v.pct < 100), left = open.length ? Math.max(...open.map((v) => v.left || 0)) : 0; // versions run side by side
   const t = j.timing || {}, over = open.filter((v) => v.left === null).length;
   const head = j.status === "queued" ? "Waiting for a free slot"
-    : `${done} of ${vs.length} done · ${vs.length - done} left · ${over ? `${over === 1 ? "one version is" : `${over} versions are`} taking longer than usual` : `${fmtMin(left)} to go`}`;
+    : j.working?.includes("plan") ? "Step 1: Claude writes the plan. Your browser opens ChatGPT after this step. This takes a few minutes." : `${done} of ${vs.length} done · ${vs.length - done} left · ${over ? `${over === 1 ? "one version is" : `${over} versions are`} taking longer than usual` : `${fmtMin(left)} to go`}`;
   return `<section class="prog" aria-label="Progress">
     <div class="prog-head"><span>${head}</span><span class="prog-right"><button class="btn sm" data-flag="0" title="Ask what's happening or suggest an idea">Message Claude</button><b>${pct}%</b></span></div>
     <div class="prog-bar" role="progressbar" aria-label="All versions" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
