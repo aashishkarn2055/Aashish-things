@@ -11,6 +11,27 @@ const path = require("path");
 const TEST = /^bps-/;
 const BIG = 20000; // screenshots are 100 KB+; ordinary text and tool output stay below this
 const DAY = 24 * 3600e3;
+// Aashish's bin (assets\deletable): what the clean moves there gets the move time and waits BIN_WAIT before a clean
+// deletes it, even when Clean now runs twice (Aashish, 2026-12-10). Files he puts there himself keep their own date.
+const BIN_WAIT = 6 * DAY;
+function toBin(from, to) {
+  fs.mkdirSync(path.dirname(to), { recursive: true }); fs.renameSync(from, to);
+  const now = new Date(), stamp = (p) => { if (fs.statSync(p).isDirectory()) for (const n of fs.readdirSync(p)) stamp(path.join(p, n)); fs.utimesSync(p, now, now); };
+  stamp(to);
+}
+// Empties a bin: files at least BIN_WAIT old go (an empty folder too); newer ones wait for a later clean.
+function emptyBin(bin, root, items, dry) {
+  for (const n of fs.existsSync(bin) ? fs.readdirSync(bin) : []) {
+    const top = path.join(bin, n), old = []; let files = 0;
+    const walk = (p) => { const st = fs.statSync(p); if (st.isDirectory()) fs.readdirSync(p).forEach((x) => walk(path.join(p, x))); else { files++; if (Date.now() - st.mtimeMs >= BIN_WAIT) old.push([p, st.size]); } };
+    walk(top);
+    if (files && !old.length) continue;
+    items.push({ root, what: `assets\\deletable\\${n}${old.length < files ? ` (${old.length} of ${files} files; the rest are under 6 days in the bin)` : ""}`, bytes: old.reduce((t, [, b]) => t + b, 0) });
+    if (dry) continue;
+    for (const [p] of old) fs.rmSync(p, { force: true });
+    if (fs.existsSync(top) && fs.statSync(top).isDirectory()) { dropEmpty(top); if (!fs.readdirSync(top).length) fs.rmdirSync(top); }
+  }
+}
 
 function strip(o) {
   if (!o || typeof o !== "object") return o;
@@ -126,7 +147,7 @@ function deadJobImages(root, dry) {
       out.n++; out.bytes += fs.statSync(path.join(job, f)).size;
       if (dry) continue;
       const to = path.join(root, "assets", "deletable", "dead-jobs", path.basename(job));
-      fs.mkdirSync(to, { recursive: true }); fs.renameSync(path.join(job, f), path.join(to, f));
+      toBin(path.join(job, f), path.join(to, f));
     }
   }
   return out;
@@ -155,7 +176,7 @@ function tidyJob(dir, j, postsDir, root, dry) {
     if (dry) continue;
     if (same) { fs.rmSync(p); continue; }
     const to = path.join(root, "assets", "deletable", "dead-jobs", path.basename(dir));
-    fs.mkdirSync(to, { recursive: true }); fs.renameSync(p, path.join(to, f));
+    toBin(p, path.join(to, f));
   }
   return out;
 }
@@ -191,7 +212,7 @@ function tidyJobs(root, dry) {
   return out;
 }
 // Health check (Aashish, 2026-12-10): every kind of file the Studio keeps is listed here. Anything else is moved to
-// assets\deletable\unknown\ (gone at the next clean): agent scratch in finished jobs (helper scripts, fonts, temp
+// assets\deletable\unknown\ (kept 6 days): agent scratch in finished jobs (helper scripts, fonts, temp
 // folders) and stray files in a company folder. A new feature that saves a new kind of file MUST add it here:
 // test/clean-known-test.js fails until it does. Paths are relative, with "/".
 const JOB_KNOWN = /^(job\.json|log[^/]*\.jsonl|progress\.txt|prompt[^/]*\.txt|result\.json|chat-\d+\.txt|models\.json|[^/]+-brief\.md|blog\.md|plan\.md|check\.json|checked\.txt|flags\/flag-[^/]+|inbox\/msg-[^/]+|[^/]+\.(png|jpe?g|webp))$/i;
@@ -201,7 +222,7 @@ const filesIn = (d, rel = "") => fs.readdirSync(d, { withFileTypes: true }).flat
 const dropEmpty = (d) => { for (const s of subdirs(d)) { dropEmpty(s); if (!fs.readdirSync(s).length) fs.rmdirSync(s); } };
 function health(root, dry) {
   const out = { n: 0, bytes: 0, broken: [] }, bin = path.join(root, "assets", "deletable", "unknown");
-  const move = (from, to) => { out.n++; out.bytes += fs.statSync(from).size; if (!dry) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.renameSync(from, to); } };
+  const move = (from, to) => { out.n++; out.bytes += fs.statSync(from).size; if (!dry) toBin(from, to); };
   for (const co of subdirs(path.join(root, "Companies"))) {
     const name = path.basename(co);
     for (const rel of filesIn(co)) if (!CO_KNOWN.test(rel)) move(path.join(co, rel), path.join(bin, name, rel));
@@ -235,15 +256,12 @@ function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) =
     const sc = scratchImages(root, dry);
     if (sc.n) items.push({ root, what: `${sc.n} scratch images inside finished job folders (wiped/crop/zoom/preview copies)`, bytes: sc.bytes });
     const bin = path.join(root, "assets", "deletable");
-    for (const n of fs.existsSync(bin) ? fs.readdirSync(bin) : []) {
-      items.push({ root, what: `assets\\deletable\\${n}`, bytes: size(path.join(bin, n)) });
-      if (!dry) fs.rmSync(path.join(bin, n), { recursive: true, force: true });
-    }
+    emptyBin(bin, root, items, dry);
     const hc = health(root, dry);
-    if (hc.n) items.push({ root, what: `${hc.n} files with no clean rule (agent scratch, stray files; moved to assets\\deletable\\unknown, gone at the next clean)`, bytes: hc.bytes });
+    if (hc.n) items.push({ root, what: `${hc.n} files with no clean rule (agent scratch, stray files; moved to assets\\deletable\\unknown, kept 6 days)`, bytes: hc.bytes });
     for (const b of hc.broken) items.push({ root, what: `${b}: its job.json cannot be read (left as it is; please look)`, bytes: 0 });
     const dj = deadJobImages(root, dry);
-    if (dj.n) items.push({ root, what: `${dj.n} images of ${dj.jobs} old jobs whose posts you deleted (moved to assets\\deletable, gone at the next clean)`, bytes: dj.bytes });
+    if (dj.n) items.push({ root, what: `${dj.n} images of ${dj.jobs} old jobs whose posts you deleted (moved to assets\\deletable, kept 6 days)`, bytes: dj.bytes });
     const tj = tidyJobs(root, dry);
     if (tj.n) items.push({ root, what: `${tj.n} job images of ${tj.jobs} finished jobs: copies of posts, ChatGPT originals, deleted versions (copies deleted, the rest moved to assets\\deletable)`, bytes: tj.bytes });
     const tl = trimLogs(root, dry);
@@ -257,26 +275,20 @@ function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) =
     const r = slimLogs(path.join(d, "assets", "studio"), dry);
     if (r.n) items.push({ root: d, what: `screenshots inside ${r.n} job logs (the text and cost lines stay)`, bytes: r.before - r.after });
     const bin = path.join(d, "assets", "deletable");
-    for (const n of fs.existsSync(bin) ? fs.readdirSync(bin) : []) {
-      items.push({ root: d, what: `assets\\deletable\\${n}`, bytes: size(path.join(bin, n)) });
-      if (!dry) fs.rmSync(path.join(bin, n), { recursive: true, force: true });
-    }
+    emptyBin(bin, d, items, dry);
   }
   // The teammates' build folder (only on Aashish's PC): its bin, and installer copies older than the newest folder/zip.
   // Each copy holds his .env keys, so old ones should not stay around. Moved first, deleted at the next clean.
   if (share && fs.existsSync(share)) {
     const bin = path.join(share, "assets", "deletable");
-    for (const n of fs.existsSync(bin) ? fs.readdirSync(bin) : []) {
-      items.push({ root: share, what: `assets\\deletable\\${n}`, bytes: size(path.join(bin, n)) });
-      if (!dry) fs.rmSync(path.join(bin, n), { recursive: true, force: true });
-    }
+    emptyBin(bin, share, items, dry);
     const newest = (p) => { const s = fs.statSync(p); return s.isDirectory() ? fs.readdirSync(p).reduce((t, n) => Math.max(t, newest(path.join(p, n))), 0) : s.mtimeMs; };
     for (const zip of [false, true]) {
       const all = fs.readdirSync(share).filter((n) => /^Aashish-things installer/.test(n) && n.endsWith(".zip") === zip)
         .map((n) => ({ n, t: newest(path.join(share, n)) })).sort((a, b) => b.t - a.t).slice(1);
       for (const { n } of all) {
-        items.push({ root: share, what: `${n} (an older installer copy; moved to assets\\deletable, gone at the next clean)`, bytes: size(path.join(share, n)) });
-        if (!dry) try { fs.mkdirSync(bin, { recursive: true }); fs.renameSync(path.join(share, n), path.join(bin, n)); } catch {} // in use or a same name left in the bin: next clean
+        items.push({ root: share, what: `${n} (an older installer copy; moved to assets\\deletable, kept 6 days)`, bytes: size(path.join(share, n)) });
+        if (!dry) try { toBin(path.join(share, n), path.join(bin, n)); } catch {} // in use or a same name left in the bin: next clean
       }
     }
   }
