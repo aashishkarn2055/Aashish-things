@@ -1,6 +1,7 @@
 // Upload finalized work to the team Google Drive with the gws CLI (googleworkspace/cli).
 // Design: .claude/docs/2026-12-07-drive-upload-design.md. Root folder: DRIVE_UPLOAD_FOLDER (env, else the project .env).
-// Never moves, renames, trashes or overwrites anything on Drive: a file with the same name is skipped.
+// Never moves, renames or overwrites anything on Drive: a file with the same name is skipped.
+// It trashes only on Unpublish, and only a file it uploaded itself (by the id it got back).
 const { execFile } = require("child_process");
 const fs = require("fs");
 const path = require("path");
@@ -74,8 +75,9 @@ async function upload({ weekId, items }) {
       let p = weekId;
       for (const s of sub) { const k = p + "/" + s; if (!ids.has(k)) ids.set(k, await folder(p, s)); p = ids.get(k); }
       if ((await list(p, name, false)).length) { res.skipped.push(name); (res.free ||= {})[local] = await freeName(p, name); continue; }
-      await gws(["drive", "files", "create", "--params", JSON.stringify(ALL), "--json", JSON.stringify({ name, parents: [p] }), "--upload", local], path.dirname(file)); // gws only uploads files inside its working folder
-      res.uploaded.push(name);
+      const made = await gws(["drive", "files", "create", "--params", JSON.stringify(ALL), "--json", JSON.stringify({ name, parents: [p] }), "--upload", local], path.dirname(file)); // gws only uploads files inside its working folder
+      res.uploaded.push(name); (res.ids ||= {})[name] = made.id; // the id lets Unpublish trash exactly this file
+
     } catch (e) {
       if (e.setup) throw e;
       res.failed.push({ file: name, error: e.message });
@@ -84,4 +86,7 @@ async function upload({ weekId, items }) {
   return res;
 }
 
-module.exports = { rootId, isoWeek, listWeeks, newWeek, upload, SETUP };
+// Unpublish: move one file the Studio uploaded to the Drive trash (restorable for 30 days). Nothing is deleted forever.
+const trash = (id) => gws(["drive", "files", "update", "--params", JSON.stringify({ fileId: id, ...ALL }), "--json", JSON.stringify({ trashed: true })]);
+
+module.exports = { rootId, isoWeek, listWeeks, newWeek, upload, trash, list, gws, SETUP };

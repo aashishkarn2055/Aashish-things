@@ -147,6 +147,15 @@
   .lede { color: var(--ink-soft); font-size: 17px; margin: 10px 0 0; max-width: 60ch; }
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; margin-top: 32px; align-items: start; }
   @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } main { padding: 24px 16px 64px; } .bar { padding: 8px 16px; } .side { order: 2; } }
+  .wk { margin-top: 16px; display: grid; gap: 16px; transition: opacity .25s; } .wk.busy { opacity: .55; } .wk h3 { margin: 0 0 10px; font-size: 17px; } .wk h3 small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .wk ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; } .wk li span { color: var(--muted); font-size: 13px; margin-left: 6px; }
+  .wk .mail input, .wk .mail textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hair-2); background: var(--surface); color: var(--ink); }
+  .wk ul:has(> .wkit) { padding-left: 0; gap: 2px; } .wk li.wkit { list-style: none; display: flex; align-items: center; gap: 8px; }
+  .wk li.wkit input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; cursor: pointer; }
+  .wk li.wkit input[data-wktx] { flex: 1; min-width: 0; font: inherit; color: var(--ink); padding: 5px 8px; border-radius: 8px; border: 1px solid transparent; background: transparent; }
+  .wk li.wkit input[data-wktx]:hover, .wk li.wkit input[data-wktx]:focus { border-color: var(--hair-2); background: var(--surface); outline: none; }
+  .wk li.wkit span { flex: none; } .wk li.wkit.off input[data-wktx] { text-decoration: line-through; opacity: .45; }
+  .wk .mail textarea { min-height: 360px; margin-top: 10px; line-height: 1.5; resize: vertical; } .wk .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
   .panel { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 28px; }
   @media (max-width: 600px) { .panel { padding: 20px; } }
   .section + .section { margin-top: 26px; }
@@ -417,6 +426,7 @@
   .post:hover .nbtn, .post .nbtn:focus-visible, .post .nbtn.on { opacity: 1; }
   .post .nbtn:hover { background: color-mix(in srgb, var(--ok) 70%, rgba(15,18,25,.62)); } .post .nbtn.on { background: var(--ok); }
   .post .nbtn svg { width: 14px; height: 14px; }
+  .post .nbtn.unpub { opacity: 1; background: var(--bad); } .post .nbtn.unpub:hover { background: color-mix(in srgb, var(--bad) 75%, #000); } /* Unpublish: always shown, red like Delete */
   @media (hover: none) { .post .nbtn, .post .dbtn { opacity: 1; } }
   .post .frame { overflow: hidden; position: relative; }
   /* Delete sits on the image it removes, away from the everyday buttons; frosted, shown on hover/focus
@@ -904,6 +914,7 @@ const ICON = {
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
   folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>',
   again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16m0 5v-5h5"/></svg>',
@@ -1037,6 +1048,7 @@ function tabInfo(id) {
   if (id === "settings") return { icon: ICON.gear, label: "Settings" };
   if (id === "leftovers") return { icon: ICON.trash, label: "Leftovers" };
   if (id === "stats") return { icon: ICON.chart, label: "Stats" };
+  if (id === "weekly") return { icon: ICON.mail, label: "Weekly report" };
   if (id.startsWith("brand:")) return { icon: favIcon(id.slice(6), brandName(id.slice(6)), "fav tabfav"), label: brandName(id.slice(6)), sub: "all posts" };
   const j = jobs.find((x) => x.id === id);
   return { dot: j.status, label: j.lib === "report" ? reportName(j) + (j.edition?.month ? " " + j.edition.month : "") : (j.brand ? brandName(j.brand) : j.kind === "change" ? "Changes" : "New post") + (thumbsLib(j) ? " · thumbnails" : ""), sub: when(j.created).split(", ").pop() };
@@ -1056,7 +1068,7 @@ function renderTabs() {
       .replace(/title="([^"]*)"/, `title="$1 · ${pct}%"`); }).join("");
   $("#closeall").hidden = openTabs.length < 2;
   $(".ctab.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  $("#vsize").hidden = ["new", "history", "settings", "stats"].includes(active); // size switch only where there are post grids
+  $("#vsize").hidden = ["new", "history", "settings", "stats", "weekly"].includes(active); // size switch only where there are post grids
   renderSidebar();
 }
 const TAB_COLORS = ["#2563eb", "#16a34a", "#ea580c", "#9333ea", "#db2777", "#0891b2", "#ca8a04"];
@@ -1094,6 +1106,7 @@ async function go(tab) {
   if (slug) { await loadFolder(slug); lastSig = ""; render(); }
   if (tab === "leftovers") { await loadLeftovers(); lastSig = ""; render(); }
   if (tab === "stats") loadStats(); // loads on open and on Refresh only, no polling
+  if (tab === "weekly") loadWeekly();
   if (tab === "settings") loadStorage();
 }
 
@@ -1477,14 +1490,16 @@ function progressPanel(j, expected, lines) {
 // Link from a card to that version's ChatGPT tab (its tab title starts with "V<n> ·").
 const chatLink = (j, n) => j.chats?.[n] ? ` · <a class="chatlink" href="${esc(j.chats[n])}" target="_blank" rel="noopener" title="Its Brave tab is titled V${n} - …">Open chat ↗</a>` : "";
 // finalized: the post is marked final (it teaches the company's lessons); its own trash icon still deletes it (lessons stay until unmarked).
-function postCard({ src, alt, title, sub, chosen, editing, live, open, view, act, flags = "", chat = "", picked, finalized, disliked, now }) {
+// uploaded: the Drive week folder it was published to from the Studio; then the "Select for now" button becomes Unpublish.
+function postCard({ src, alt, title, sub, chosen, editing, live, open, view, act, flags = "", chat = "", picked, finalized, disliked, now, uploaded }) {
   return `<article class="post ${chosen ? "chosen" : ""} ${picked ? "picked" : ""} ${finalized ? "final" : ""}">
     <div class="frame"><img src="${src}" ${view} alt="${esc(alt)}" loading="lazy" decoding="async" onerror="if (/\/t?thumb\//.test(this.src)) this.src = this.src.replace('/tthumb/', '/thumbnails/').replace('/thumb/', '/posts/')">
       ${picked !== undefined ? `<button class="pick" ${act}="pick" aria-pressed="${picked}" aria-label="Select ${esc(alt)}">${ICON.check}</button>` : ""}
       <button class="del ${live ? "" : "rev"}" ${act}="reveal" aria-label="Show ${esc(alt)} in Explorer" title="Show in Explorer">${ICON.folder}</button>
       ${live ? "" : `<button class="del" ${act}="del" aria-label="Delete ${esc(alt)}" title="Delete (goes to the Recycle Bin)">${ICON.trash}</button>`}${flags}
       ${live ? "" : `<button class="dbtn ${disliked ? "on" : ""}" ${act}="dislike" aria-pressed="${!!disliked}" aria-label="${disliked ? "Disliked: undo" : "Dislike"} ${esc(alt)}" title="${disliked ? "Disliked. Click to undo." : "Dislike: no reason = already made, never again (you can also say why)"}">${ICON.thumbDown}</button>
-        <button class="nbtn ${now ? "on" : ""}" ${act}="now" aria-pressed="${!!now}" aria-label="${now ? "Selected for now: undo" : "Select for now"} ${esc(alt)}" title="${now ? "Selected for now. Click to undo." : "Select for now (only for you)"}">${ICON.check}</button>`}</div>
+        ${uploaded ? `<button class="nbtn unpub" ${act}="unpub" aria-label="Unpublish ${esc(alt)} from Drive" title="Published to Drive (${esc(uploaded)}). Click to remove it from Drive.">${ICON.upload}</button>`
+          : `<button class="nbtn ${now ? "on" : ""}" ${act}="now" aria-pressed="${!!now}" aria-label="${now ? "Selected for now: undo" : "Select for now"} ${esc(alt)}" title="${now ? "Selected for now. Click to undo." : "Select for now (only for you)"}">${ICON.check}</button>`}`}</div>
     <div class="foot">
       <div class="foot-top"><span class="vname">${title}${sub ? `<small>${esc(sub)}</small>` : ""}${chat ? `<small>${chat.replace(/^ · /, "")}</small>` : ""}</span>
         <span class="tools"><button class="btn iconbtn sm" ${act}="copy" aria-label="Copy ${esc(alt)}" title="Copy image">${ICON.copy}</button>
@@ -1583,6 +1598,7 @@ function jobView(j) {
     chosen: (j.chosen || []).includes(f), editing: target === f, view: `data-view="${i}"`, act: `data-jact="${f}" data-a`,
     flags: flagBadge(j, +vnum(f)), chat: live ? chatLink(j, +vnum(f)) : "", picked: live ? undefined : selecting === j.id && picked.has("r:" + f),
     finalized: (j.finalized || []).includes(f), disliked: (j.disliked || []).includes(f), now: !!nowSel[nowKey(j, f)],
+    uploaded: (folder[fk(j)] || []).find((x) => x.file === j.posts?.[f])?.uploaded,
   })).join("") + missingVersions(j, expected).slice(0, ghosts).map((n) => {
     const stop = stopOf(j, n);
     if (stop) return `<div class="ghost stopped"><div class="gprog"><div class="prog-head"><b class="vname">Version ${n}</b></div>
@@ -1741,7 +1757,7 @@ function earlierPosts(j) {
     ${((cards) => page ? weekSections(j, cards) : `<div class="results lib ${thumbsLib(j) ? "wide" : ""}">${cards.map(([, h]) => h).join("")}</div>`)(items.slice(0, shown(j)).map((x, i) => [weekOf(x), postCard({
       src: xlPreview() && picked.has("f:" + x.file) ? postUrl(j, x) : prevUrl(j, x), alt: x.file, title: labelOf(j, x), sub: when(new Date(x.time).toISOString()),
       chosen: folderChosen(x), editing: t?.file === x.file, view: `data-fview="${i}"`, act: `data-fact="${i}" data-a`,
-      picked: selecting === j.id && picked.has("f:" + x.file), finalized: x.finalized, disliked: x.disliked, now: !!nowSel[nowKey(j, x)],
+      picked: selecting === j.id && picked.has("f:" + x.file), finalized: x.finalized, disliked: x.disliked, now: !!nowSel[nowKey(j, x)], uploaded: x.uploaded,
     })]))}${moreMarker(j.id, items.length, shown(j))}</section>`;
 }
 // Select mode (per page): tick posts on the cards, then Delete them all at once from the bar.
@@ -1765,8 +1781,8 @@ const pickable = (j) => [...(["running", "queued"].includes(j.status) ? [] : j.r
 // Drive upload: a run's own result (r:) goes up under its posts-folder name.
 async function uploadPicked(j) {
   const files = finalPicked(j).map((k) => k[0] === "r" ? j.posts?.[k.slice(2)] || k.slice(2) : k.slice(2));
-  if (files.length) driveDialog((weekId, name) => sendDrive("/api/drive/upload", { lib: libOf(j), slug: j.brand, files, weekId }, name,
-    () => { picked.clear(); selecting = null; lastSig = ""; render(); }));
+  if (files.length) driveDialog((weekId, name) => sendDrive("/api/drive/upload", { lib: libOf(j), slug: j.brand, files, weekId, weekName: name }, name,
+    async () => { picked.clear(); selecting = null; await loadFolder(j.brand); lastSig = ""; render(); }));
 }
 async function sendDrive(url, body, name, done) {
   driveState("busy", `Uploading to ${name}…`);
@@ -2051,6 +2067,89 @@ const dayLabel = (iso) => {
   const d = new Date(iso), today = new Date(); const diff = Math.round((new Date(today.toDateString()) - new Date(d.toDateString())) / 864e5);
   return diff === 0 ? "Today" : diff === 1 ? "Yesterday" : d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
 };
+// ---------- Weekly report (GET /api/weekly, POST /api/weekly/email). Week = Saturday to Friday. Nothing is sent. ----------
+const wk = { week: "", data: null, busy: false, mail: null, mailBusy: false, mailErr: "" };
+const wkDay = (s) => new Date(s + "T12:00:00");
+const wkSat = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 1) % 7); return x.toLocaleDateString("en-CA"); };
+const wkLabel = (sat) => { const a = wkDay(sat), b = new Date(a.getTime() + 6 * 864e5), f = (d, y) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(y && { year: "numeric" }) }); return f(a) + " – " + f(b, 1); };
+async function loadWeekly(force) {
+  wk.week ||= wkSat(new Date()); wk.busy = true; render();
+  const me = wk.week;
+  try { const r = await fetch(`/api/weekly?week=${me}${force ? "&force" : ""}`), got = await r.json(); if (me === wk.week) wk.data = r.ok ? got : { error: got.error || "The report is not available." }; }
+  catch { if (me === wk.week) wk.data = { error: "The Studio is not answering." }; }
+  wk.dataN = (wk.dataN || 0) + 1;
+  if (me === wk.week) { wk.busy = false; render(); }
+}
+async function makeMail(again) {
+  const prev = again ? $("#wkbody textarea")?.value : "";
+  wk.mailBusy = true; wk.mailErr = ""; render();
+  try {
+    const r = await fetch("/api/weekly/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ week: wk.week, previous: prev, report: wkPicked() }) }), got = await r.json();
+    if (r.ok) { wk.mail = got; wk.mailN = (wk.mailN || 0) + 1; } else wk.mailErr = got.error || "Claude could not write the email.";
+  } catch { wk.mailErr = "The Studio is not answering."; }
+  wk.mailBusy = false; render();
+}
+function weeklyHead() {
+  const now = wkSat(new Date()), weeks = Array.from({ length: 12 }, (_, i) => wkSat(new Date(wkDay(now).getTime() - i * 7 * 864e5)));
+  return `<div class="jhead"><div><p class="eyebrow">Weekly report</p><h1 class="display">What we published</h1></div></div>
+    <div class="stools"><select id="wkweek" aria-label="Week">${weeks.map((w, i) => `<option value="${w}" ${w === (wk.week || now) ? "selected" : ""}>${wkLabel(w)}${i ? "" : " (this week)"}</option>`).join("")}</select>
+      <button type="button" class="btn sm" data-wkref>${ICON.again}Refresh</button></div>`;
+}
+function weeklyBody() {
+  const d = wk.data;
+  if (!d || d.error) return `<div class="panel empty" style="margin-top:16px">${esc(d?.error || "Reading the team Drive...")}</div>`;
+  const when = (iso) => new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  // Each line: a tick (in the email or not) and its text, which Aashish can change before Make email.
+  const row = (k, x, text, meta) => `<li class="wkit${x.off ? " off" : ""}"><input type="checkbox" data-wkon="${k}" ${x.off ? "" : "checked"} aria-label="Put in the email"><input data-wktx="${k}" value="${esc(text)}" aria-label="Line text"><span>${meta}</span></li>`;
+  const list = (s, items, work) => `<ul>${items.map((i, n) => row(`${s}.items.${n}`, i, i.name, `${i.modified ? `<b>week ${i.modified} modified</b> · ` : ""}${esc(i.folder)} · ${when(i.created)}`)).join("")}${work.map((x, n) => row(`${s}.work.${n}`, x, x.text, `work · ${esc(x.date)}`)).join("")}</ul>`;
+  const n = d.companies.reduce((a, c) => a + c.items.length, 0) + d.other.items.length;
+  const sect = (s, title, items, work) => `<section class="panel"><h3>${esc(title)}<small>${items.length} published${work.length ? `, ${work.length} work` : ""}</small></h3>${list(s, items, work)}</section>`;
+  const m = wk.mail, busy = wk.mailBusy;
+  const add = `<section class="panel mail"><h3>Add work done outside the Studio</h3><div class="row">
+    <select id="wkaddco" aria-label="Company" style="width:auto"><option value="other">Other</option>${brands.map((b) => `<option value="${b.slug}">${esc(b.company)}</option>`).join("")}</select>
+    <input id="wkaddtx" placeholder="For example: 1 brochure, 2 LinkedIn posts" aria-label="Work" style="flex:1;width:auto;min-width:200px">
+    <button type="button" class="btn" data-wkadd>Add</button></div></section>`;
+  const mail = add + `<section class="panel mail"><h3>Email to RV</h3>${m ? `<input id="wksubj" value="${esc(m.subject)}" aria-label="Subject"><textarea id="wktext" aria-label="Email" spellcheck="true">${esc(m.body)}</textarea>` : ""}
+    <div class="row">${m ? `<button type="button" class="btn primary" data-wkcopy>Copy email</button><button type="button" class="btn" data-wkcopys>Copy subject</button><button type="button" class="btn" data-wkagain ${busy ? "disabled" : ""}>${ICON.again}${busy ? "Writing..." : "Refresh"}</button>`
+      : `<button type="button" class="btn primary" data-wkmail ${busy ? "disabled" : ""}>${busy ? "Writing..." : "Make email"}</button>`}${wk.mailErr ? `<span>${esc(wk.mailErr)}</span>` : ""}</div></section>`;
+  return `<div class="wk${wk.busy ? " busy" : ""}"><p>${n ? `${n} item${n === 1 ? "" : "s"} published, ${d.companies.filter((c) => c.items.length).length} companies.` : "Nothing published this week."}</p>
+    ${d.companies.map((c, i) => sect("c" + i, c.company, c.items, c.work)).join("")}${d.other.items.length || d.other.work.length ? sect("o", "Other work", d.other.items, d.other.work) : ""}${mail}</div>`;
+}
+const wkLine = (k) => { const [s, l, n] = k.split("."); return { x: (s === "o" ? wk.data.other : wk.data.companies[+s.slice(1)])[l][+n], f: l === "items" ? "name" : "text" }; };
+// Only the ticked lines, with Aashish's text, go to Claude.
+const wkPicked = () => { const on = (a) => a.filter((x) => !x.off); const d = wk.data;
+  return { companies: d.companies.map((c) => ({ company: c.company, items: on(c.items), work: on(c.work) })), other: { items: on(d.other.items), work: on(d.other.work) } }; };
+// Typed edits live in wk.mail, so a redraw keeps them (the redraw signature uses wk.mailN, not the text).
+document.addEventListener("input", (e) => {
+  const k = e.target.dataset?.wktx || e.target.dataset?.wkon; if (k && wk.data?.companies) { const { x, f } = wkLine(k);
+    if (e.target.dataset.wktx) x[f] = e.target.value; else { x.off = !e.target.checked; e.target.closest("li").classList.toggle("off", x.off); } return; }
+  if (!wk.mail) return; if (e.target.id === "wksubj") wk.mail.subject = e.target.value; if (e.target.id === "wktext") wk.mail.body = e.target.value; });
+// Saved to work-notes.md (so it stays), then added to the list on screen without a reload (ticks and edits stay).
+async function addWork() {
+  const d = wk.data, co = $("#wkaddco").value, text = $("#wkaddtx").value.trim();
+  if (!text || !d?.companies) return toast("Write the work first.");
+  const today = new Date().toLocaleDateString("en-CA"), date = today >= d.start && today <= d.end ? today : d.end;
+  try {
+    const r = await fetch("/api/weekly/note", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ co, text, date }) }), got = await r.json();
+    if (!r.ok) return toast(got.error || "Not saved.");
+    const b = brands.find((x) => x.slug === co);
+    let s = b ? d.companies.find((c) => c.slug === co) : d.other;
+    if (!s) { s = { slug: co, company: b.company, items: [], work: [] }; d.companies.push(s); d.companies.sort((x, y) => brands.findIndex((z) => z.slug === x.slug) - brands.findIndex((z) => z.slug === y.slug)); }
+    s.work.push({ date: got.date, co, text: got.text });
+    wk.dataN++; render(); toast("Added");
+  } catch { toast("The Studio is not answering."); }
+}
+document.addEventListener("keydown", (e) => { if (e.target.id === "wkaddtx" && e.key === "Enter") addWork(); });
+document.addEventListener("change", (e) => { if (e.target.id === "wkweek") { wk.week = e.target.value; wk.data = null; wk.mail = null; wk.mailErr = ""; loadWeekly(); } });
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-wkref]")) loadWeekly(true);
+  if (e.target.closest("[data-wkadd]")) addWork();
+  if (e.target.closest("[data-wkmail]")) makeMail(false);
+  if (e.target.closest("[data-wkagain]")) makeMail(true);
+  const c = e.target.closest("[data-wkcopy],[data-wkcopys]");
+  if (c) navigator.clipboard.writeText(c.hasAttribute("data-wkcopy") ? $("#wkbody textarea").value : $("#wksubj").value).then(() => toast("Copied"), () => toast("Copy failed: select the text and press Ctrl+C."));
+});
+
 // ---------- Leftovers ----------
 // Small previews of posts that were deleted or changed (app\.thumbs\leftovers). Never the posts themselves.
 let leftovers = null;
@@ -2452,6 +2551,11 @@ function render() {
     return;
   }
   if (active === "settings") { if (v.dataset.job !== "settings") { v.dataset.job = "settings"; v.innerHTML = settingsView(); } return syncSettings(); }
+  if (active === "weekly") {
+    if (v.dataset.job !== "weekly" || !$("#wkbody")) { v.dataset.job = "weekly"; v.innerHTML = weeklyHead() + `<div id="wkbody"></div>`; lastSig = ""; }
+    const sig = JSON.stringify([wk.dataN, wk.busy, wk.mailN, !!wk.mail, wk.mailBusy, wk.mailErr]); /* counters, so typing never redraws */ if (sig !== lastSig) { lastSig = sig; $("#wkbody").innerHTML = weeklyBody(); }
+    return;
+  }
   if (active === "stats") {
     if (v.dataset.job !== "stats" || !$("#stbody")) { v.dataset.job = "stats"; v.innerHTML = statsHead() + `<div id="stbody"></div>`; lastSig = ""; }
     const b = $("#stbody"), sel = $("#stco"); b.classList.toggle("busy", statsBusy); // old numbers fade while new ones load
@@ -2473,9 +2577,9 @@ function render() {
     const sig = JSON.stringify([slug, j.lib, companies.find((c) => c.slug === slug)?.icon /* redraw once the icon loads */, folder[fk(j)], gone[fk(j)], sameBrandChosen(j), composerOpen[j.id], thumbOpen[slug], changeTarget[j.id], changeImgs.map((i) => i.role + i.data.length), selecting, [...picked],
       reportList.length, reportOn(slug) && [editions[reportOn(slug).key], draftOf(reportOn(slug)).files.map((f) => f.name), jobs.filter((x) => x.lib === "report").map((x) => x.id + x.status)]]);
     if (sig === lastSig) return; lastSig = sig;
-    const focused = ["chg", "tblog", "tnotes", "pchanges"].find((id) => document.activeElement?.id === id);
+    const restore = keepCaret(["chg", "tblog", "tnotes", "pchanges"]);
     v.classList.toggle("settled", v.dataset.job === j.id); v.classList.toggle("selecting", selecting === j.id); v.dataset.job = j.id; v.innerHTML = brandView(slug); watchMore();
-    if (focused) $("#" + focused)?.focus();
+    restore();
     return recheckWeeks();
   }
   const j = jobs.find((x) => x.id === active);
@@ -2504,12 +2608,19 @@ function render() {
     Math.floor(Date.now() / (["running", "queued"].includes(j.status) ? 3000 : 60000))]); // live %s move with time
   if (sig === lastSig) return;
   lastSig = sig;
-  const focused = document.activeElement?.id === "chg";
+  const restore = keepCaret(["chg"]);
   v.classList.toggle("settled", v.dataset.job === j.id); // cards fade in once per page, not on every redraw
   v.classList.toggle("selecting", selecting === j.id);
   v.dataset.job = j.id;
   v.innerHTML = jobView(j); watchMore();
-  if (focused) $("#chg")?.focus();
+  restore();
+}
+// A redraw makes new text boxes, and a bare focus() puts the cursor at the start: keep the cursor where it was.
+function keepCaret(ids) {
+  const a = document.activeElement;
+  if (!ids.includes(a?.id)) return () => {};
+  const { id, selectionStart: s, selectionEnd: e, scrollTop: top } = a;
+  return () => { const n = $("#" + id); if (!n) return; n.focus({ preventScroll: true }); n.setSelectionRange(s, e); n.scrollTop = top; };
 }
 // Scrolling within 600px of the end loads the next 30; the redraw re-arms the marker, so it keeps going while you scroll.
 const moreObs = "IntersectionObserver" in window && new IntersectionObserver((es) => es.forEach((e) => {
@@ -2565,6 +2676,21 @@ async function toggleFinal(j, f, own) {
   toast(on ? "Marked as finalized. Learning from it." : "Unmarked. Its lessons will be reviewed.");
   await loadFolder(j.brand); lastSig = ""; refresh(); // company-page cards come from the folder list, not /api/jobs
 }
+// Unpublish (client asked for changes): after a Delete-style confirm, the Drive copy goes to the Drive trash and the
+// post is unmarked as final (back to "Mark final"). The post itself stays in the Studio.
+async function unpublish(j, f, own) {
+  const file = own ? j.posts?.[f] : f.file, what = thumbsLib(j) ? "thumbnail" : "post";
+  const x = (folder[fk(j)] || []).find((y) => y.file === file);
+  if (!x?.uploaded || !confirm(`Remove this ${what} from Drive (${x.uploaded})? It goes to the Drive trash, and the ${what} goes back to "Mark final". It stays here in the Studio.`)) return;
+  const r = await fetch("/api/drive/unpublish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: libOf(j), slug: j.brand, file }) });
+  if (!r.ok) return toast((await r.json().catch(() => ({}))).error || "Couldn't remove it from Drive.");
+  if (x.finalized) {
+    const u = await fetch(`${libApi(j)}/finalize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file, on: false }) });
+    if (!u.ok) { toast(`Removed from Drive, but couldn't unmark it: ${(await u.json().catch(() => ({}))).error || "try Finalized again"}`); await loadFolder(j.brand); lastSig = ""; return refresh(); }
+  }
+  toast(`Removed from Drive. The ${what} is back to "Mark final".`);
+  await loadFolder(j.brand); lastSig = ""; refresh();
+}
 // Dislike (thumbs-down): an optional "Why?" box; any way of closing it (Skip, Save, Esc) still marks the post.
 // Every dislike teaches: no reason = "this kind was already made (this or another brand), never again" (Aashish, strict).
 // A small copy of the post is kept in lessonsdisliked, so it holds after the post is deleted. Clicking again undoes it.
@@ -2596,6 +2722,7 @@ function cardAction(j, a, f) {
   if (a === "copy") return copyPost(j, own ? j.posts?.[f] : f.file, f);
   if (a === "del") return own ? del(j, f) : delFolder(j, f);
   if (a === "final") return toggleFinal(j, f, own);
+  if (a === "unpub") return unpublish(j, f, own);
   if (a === "dislike") return toggleDislike(j, f, own);
   if (a === "now") { const k = nowKey(j, f); nowSel = { ...nowSel, [k]: !nowSel[k] }; if (!nowSel[k]) delete nowSel[k]; store.set("now", JSON.stringify(nowSel)); lastSig = ""; return render(); }
   if (a === "pick") return togglePick(own ? "r:" + f : "f:" + f.file, j);

@@ -9,7 +9,7 @@ const http = require("http");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { spawn, spawnSync } = require("child_process");
+const { spawn, spawnSync, execFile } = require("child_process");
 const { slimLine, flush, tidyJob, cleanup, report: cleanReport, ROOTS: CLEAN_ROOTS, DAY } = require("./slim-logs");
 
 const PORT = Number(process.env.PORT || 4401);
@@ -51,7 +51,18 @@ for (const c of fs.readdirSync(JOBS, { withFileTypes: true }).filter((d) => d.is
 // Monthly reports (app/reports.js, lib "report"): every file stays in the report's project, the job folders too
 // (Aashish: mandatory): <dir>\assets\studio\<id>. A test studio (BPS_HOME) gets its own folders (reports.js).
 const { REPORTS, report: reportOf, editions } = require("./reports");
+let inFlight = 0; const done1 = () => { inFlight--; }; // Drive calls and weekly emails in progress (auto-reload waits for them)
 const drive = require("./drive-upload"); let driveQueue = Promise.resolve(); // Drive calls never overlap (one posts folder per week)
+const weekly = null, weeklyCache = new Map(); // week -> { at, value }; Drive is read again after 2 min or on Refresh
+const WORK_NOTES = process.env.BPS_HOME ? path.join(process.env.BPS_HOME, "work-notes.md") : path.join(BPG, "..", "..", ".claude", "docs", "work-notes.md");
+function weeklyReport(root, day, force) {
+  const key = weekly.weekOf(day).key, hit = weeklyCache.get(key);
+  if (!force && hit && Date.now() - hit.at < 120000) return hit.value;
+  const value = weekly.report({ root, week: day, cos: brands().map((b) => ({ slug: b.slug, company: b.company, dir: companyDir(b.slug) })),
+    gws: drive.gws, notesFile: WORK_NOTES });
+  weeklyCache.set(key, { at: Date.now(), value }); value.catch(() => weeklyCache.delete(key));
+  return value;
+}
 const reportJobs = (r) => path.join(r.dir, "assets", "studio");
 // Live (4400) and branch (4401) share these folders: each studio lists and runs only the report jobs it made.
 for (const r of REPORTS)
@@ -136,6 +147,17 @@ function setWeek(slug, lib, file, week) {
   fs.writeFileSync(weeksFile(slug), JSON.stringify(w, null, 2));
   for (const o of [true, false]) folderCache.delete(slug + o + lib);
 }
+// Posts the Studio published to Drive: { "<lib>/<file>": { week, id } }. The card's button reads "Published";
+// Unpublish trashes that Drive file (by id) and drops the entry.
+const uploadedFile = (slug) => path.join(JOBS, companyFolder(slug), "uploaded.json");
+const readUploaded = (slug) => fs.existsSync(uploadedFile(slug)) ? JSON.parse(fs.readFileSync(uploadedFile(slug), "utf8")) : {}; // throws on a broken file, so it's never overwritten
+function setUploaded(slug, lib, entries) { // entries: { <file>: {week, id} | null }
+  const u = readUploaded(slug), before = JSON.stringify(u);
+  for (const [f, v] of Object.entries(entries)) { if (v) u[lib + "/" + f] = v; else delete u[lib + "/" + f]; }
+  if (JSON.stringify(u) === before) return; // nothing changed: no file write (deletes call this for every post)
+  fs.writeFileSync(uploadedFile(slug), JSON.stringify(u, null, 2));
+  for (const o of [true, false]) folderCache.delete(slug + o + lib);
+}
 const folderCache = new Map();
 function folderPosts(slug, owners = true, lib = "posts") {
   const dir = libDir(slug, lib);
@@ -150,10 +172,10 @@ function folderPosts(slug, owners = true, lib = "posts") {
 function listFolder(slug, dir, owners, lib) {
   const owner = {}, mine = path.join(JOBS, companyFolder(slug)) + path.sep; // only this company's jobs can own its posts
   if (owners) for (const [id, d] of dirs) { if (d.startsWith(mine)) try { const j = readJob(id); if ((j.lib || "posts") === lib) for (const [f, name] of Object.entries(j.posts || {})) owner[name] = { job: id, result: f, week: j.week }; } catch {} }
-  let weeks = {}; try { weeks = readWeeks(slug); } catch {}
+  let weeks = {}, up = {}; try { weeks = readWeeks(slug); } catch {} try { up = readUploaded(slug); } catch {}
   const fin = learn.finalizedSet(path.join(JOBS, companyFolder(slug))), dis = learn.dislikedSet(path.join(JOBS, companyFolder(slug)));
   return fs.readdirSync(dir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))
-    .map((f) => { const st = fs.statSync(path.join(dir, f)); return { file: f, time: st.mtimeMs, size: st.size, finalized: fin.has(f), disliked: dis.has(f), ...owner[f], ...(weeks[lib + "/" + f] && { week: weeks[lib + "/" + f] }) }; }).sort((a, b) => b.time - a.time);
+    .map((f) => { const st = fs.statSync(path.join(dir, f)); return { file: f, time: st.mtimeMs, size: st.size, finalized: fin.has(f), disliked: dis.has(f), ...owner[f], ...(weeks[lib + "/" + f] && { week: weeks[lib + "/" + f] }), ...(up[lib + "/" + f] && { uploaded: up[lib + "/" + f].week }) }; }).sort((a, b) => b.time - a.time);
 }
 // Copies each finished post into Companies\<Company>\posts\ with a readable name, e.g. infox-20261023-155809-v1.png.
 // Thumbnails go to <Company>\thumbnails\ named by the blog: <slug>-v1.jpg (all JPG, max 350 KB); the Finalized one becomes <slug>.jpg.
@@ -232,8 +254,9 @@ function finalName(slug, file, jobId) {
   renamePost(jobId, file, plain);
   return plain;
 }
-function renameWeek(slug, from, to) { // a renamed thumbnail stays in the week it was dragged to
+function renameWeek(slug, from, to) { // a renamed thumbnail stays in the week it was dragged to, and keeps its Drive mark
   try { const w = readWeeks(slug)["thumbnails/" + from]; setWeek(slug, "thumbnails", from); setWeek(slug, "thumbnails", to, w); } catch (e) { console.error("weeks:", e.message); }
+  try { const u = readUploaded(slug)["thumbnails/" + from]; if (u) setUploaded(slug, "thumbnails", { [from]: null, [to]: u }); } catch (e) { console.error("uploaded.json:", e.message); }
 }
 function renamePost(jobId, from, to) {
   if (!jobId || !dirs.has(jobId)) return;
@@ -1273,6 +1296,7 @@ const server = http.createServer(async (req, res) => {
         const gone = files.filter((f) => !fs.existsSync(path.join(dir, f)));
         retireThumbs((n) => gone.some((f) => n.startsWith(`${pkey(slug, lib)}~${f}~`)));
         for (const f of gone) try { setWeek(slug, lib, f); } catch {} // a later thumbnail may take this name
+        if (gone.length) try { setUploaded(slug, lib, Object.fromEntries(gone.map((f) => [f, null]))); } catch {} // its Drive copy stays; only the mark goes
         if (left) return json(res, 500, { error: files.length === 1 ? "Couldn't move it to the Recycle Bin." : `${left} couldn't be moved to the Recycle Bin.`, left });
         return json(res, 200, { ok: true });
       }
@@ -1294,10 +1318,10 @@ const server = http.createServer(async (req, res) => {
       }
     }
     // Upload to the team Drive (gws CLI): week folders, then finalized posts/thumbnails. One drive call chain at a time.
-    if (p === "/api/drive/weeks" || p === "/api/drive/upload" || /^\/api\/reports\/\w+\/drive$/.test(p)) {
+    if (p === "/api/drive/weeks" || p === "/api/drive/upload" || p === "/api/drive/unpublish" || /^\/api\/reports\/\w+\/drive$/.test(p)) {
       const root = drive.rootId();
       if (!root) return json(res, 409, { error: "Connect Google Drive first: Settings > Google Drive.", setup: true });
-      const send = (work, code = 200) => { const t = driveQueue.then(work); driveQueue = t.catch(() => {});
+      const send = (work, code = 200) => { const t = driveQueue.then(work); driveQueue = t.catch(() => {}); inFlight++; t.then(done1, done1);
         return t.then((r) => json(res, code, r), (e) => json(res, e.setup ? 409 : 500, { error: e.message, setup: !!e.setup })); };
       const origin = req.headers.origin; // only the Studio page itself may start Drive changes (files leave the PC)
       if (req.method !== "GET" && origin && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return json(res, 403, { error: "Drive uploads come from the Studio page only." });
@@ -1305,6 +1329,18 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST" && p === "/api/drive/weeks") return send(() => drive.newWeek(root), 201);
       if (req.method !== "POST") return json(res, 405, { error: "POST only." });
       const body = await readBody(req);
+      if (p === "/api/drive/unpublish") { // trash the Drive copy the Studio made; the post stays in the Studio
+        const { lib, slug, file } = body;
+        if (!LIBS.includes(lib) || !brands().some((b) => b.slug === slug)) return json(res, 400, { error: "Unknown post." });
+        if (!readUploaded(slug)[lib + "/" + file]?.id) return json(res, 400, { error: "This post isn't published from the Studio." });
+        return send(async () => {
+          const e = readUploaded(slug)[lib + "/" + file]; // read again in the queue: an upload just before may have changed it
+          if (!e?.id) return { ok: true };
+          // Gone from Drive for good (deleted forever, no access): nothing to trash, so the mark goes too.
+          try { await drive.trash(e.id); } catch (err) { if (!/not found|404/i.test(err.message)) throw err; }
+          setUploaded(slug, lib, { [file]: null }); return { ok: true, week: e.week };
+        });
+      }
       if (!body.weekId || typeof body.weekId !== "string") return json(res, 400, { error: "Pick a week." });
       // names = { "<file>": "<name on Drive>" }: only those files go again, under the new name (never a path, same type).
       const names = body.names;
@@ -1315,7 +1351,16 @@ const server = http.createServer(async (req, res) => {
         const { lib, slug, files } = body, list = LIBS.includes(lib) ? folderPosts(slug, false, lib) : [];
         if (!list.length || !Array.isArray(files) || !files.length || !files.every((f) => list.some((x) => x.file === f))) return json(res, 400, { error: "Unknown post." });
         const fin = files.filter((f) => list.find((x) => x.file === f).finalized), sub = lib === "thumbnails" ? ["thumbnails", companyFolder(slug)] : ["posts"];
-        return send(async () => ({ ...await drive.upload({ weekId: body.weekId, items: renamed(fin.map((f) => ({ file: path.join(libDir(slug, lib), f), sub }))) }), notFinal: files.filter((f) => !fin.includes(f)) }));
+        const items = renamed(fin.map((f) => ({ file: path.join(libDir(slug, lib), f), sub })));
+        return send(async () => {
+          const { ids = {}, ...r } = await drive.upload({ weekId: body.weekId, items });
+          // Only files the Studio uploaded itself count as Published (a same-name file on Drive may be someone else's).
+          const week = String(body.weekName || "Drive").slice(0, 40);
+          const marks = Object.fromEntries(items.filter((i) => ids[i.as || path.basename(i.file)]).map((i) => [path.basename(i.file), { week, id: ids[i.as || path.basename(i.file)] }]));
+          // The files are on Drive now: a broken uploaded.json must not turn that into an error (a retry would make copies).
+          if (Object.keys(marks).length) try { setUploaded(slug, lib, marks); } catch (e) { console.error("uploaded.json:", e.message); }
+          return { ...r, notFinal: files.filter((f) => !fin.includes(f)) };
+        });
       }
       const key = /^\/api\/reports\/(\w+)\/drive$/.exec(p)[1]; // only Ocean Pulse has a carousel (design)
       const e = key === "pulse" && editions(key).find((x) => x.pdf.toLowerCase() === String(body.pdf || "").toLowerCase());
@@ -1492,6 +1537,37 @@ const server = http.createServer(async (req, res) => {
       const tidied = false; // only Aashish tidies the CLAUDE.md files
       return json(res, 200, { ...r, text: cleanReport(r), tidy: !!tidied });
     }
+    // Weekly report page (app/weekly.js): the week's Drive uploads per company + Other work; Claude writes the email.
+    // Work done outside the Studio, added on the Weekly page: one line in work-notes.md (the report reads it).
+    if (false) {
+      if (!/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(req.headers.origin || "")) return json(res, 403, { error: "Only the Studio page can add work." });
+      const b = await readBody(req), co = String(b.co || ""), date = String(b.date || "");
+      const text = String(b.text || "").replace(/[\s|]+/g, " ").trim().slice(0, 300);
+      if (!text || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !(co === "other" || brands().some((x) => x.slug === co))) return json(res, 400, { error: "Company, date and text are needed." });
+      const old = fs.existsSync(WORK_NOTES) ? fs.readFileSync(WORK_NOTES, "utf8") : "# Work notes for the weekly report\n";
+      fs.appendFileSync(WORK_NOTES, `${old.endsWith("\n") ? "" : "\n"}- ${date} | ${co} | ${text}\n`);
+      weeklyCache.clear();
+      return json(res, 200, { date, co, text });
+    }
+    if (false) {
+      const root = drive.rootId();
+      if (!root) return json(res, 409, { error: "No DRIVE_UPLOAD_FOLDER in .env.", setup: true });
+      const body = req.method === "POST" ? await readBody(req) : {}, wk = body.week || url.searchParams.get("week") || "";
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(wk) ? new Date(+wk.slice(0, 4), +wk.slice(5, 7) - 1, +wk.slice(8, 10)) : wk ? null : new Date();
+      if (!day) return json(res, 400, { error: "week must be YYYY-MM-DD." });
+      let r;
+      try { r = await weeklyReport(root, day, url.searchParams.has("force")); }
+      catch (e) { return json(res, e.setup ? 409 : 500, { error: e.message, setup: !!e.setup }); }
+      if (p === "/api/weekly") return json(res, 200, r);
+      if (req.method !== "POST") return json(res, 405, { error: "POST only." });
+      const prompt = weekly.emailPrompt(weekly.picked(r, body.report), typeof body.previous === "string" ? body.previous.slice(0, 20000) : "");
+      const b = bin(), args = [...LEAN_ARGS, "-p", prompt, "--model", MODEL.run, "--output-format", "text", "--tools", ""];
+      const [cmd, argv] = b.endsWith(".js") ? [process.execPath, [b, ...args]] : [b, args];
+      inFlight++;
+      return execFile(cmd, argv, { cwd: BPG, windowsHide: true, timeout: 180000, maxBuffer: 4 << 20, env: { ...process.env, ENABLE_CLAUDEAI_MCP_SERVERS: "false" } },
+        (err, out, errOut) => done1() || err || !out.trim() ? json(res, 502, { error: err?.killed ? "Claude took longer than 3 minutes." : String(errOut || err?.message || "Claude gave no email.").trim().split("\n").pop() })
+          : json(res, 200, weekly.parseEmail(out)));
+    }
     // Stats page: numbers from the company folders and job logs; Storage view: bytes per company (cached 10 min).
     if (req.method === "GET" && (p === "/api/stats" || p === "/api/storage")) {
       const cos = brands().map((b) => ({ slug: b.slug, company: b.company, dir: companyDir(b.slug) }));
@@ -1533,7 +1609,30 @@ const server = http.createServer(async (req, res) => {
   }
 }).listen(PORT, "127.0.0.1", () => console.log(`Brand Post Studio on http://localhost:${PORT}  (jobs: ${JOBS})`));
 // "localhost" tries IPv6 first on Windows; without this each new connection waits ~200 ms before falling back to IPv4.
-http.createServer(server.listeners("request")[0]).on("error", () => {}).listen(PORT, "::1");
+const server6 = http.createServer(server.listeners("request")[0]).on("error", () => {}).listen(PORT, "::1");
+// Auto-reload, branch Studio (4401) only: a changed app\*.js starts the new code by itself once nothing runs: no job
+// session (incl. the 5-min open window), no queued/running job, no learner or CLAUDE.md tidy, no Drive call, no email.
+// Before, the old code kept answering until someone restarted it (lessons 2026-12-01, 2026-12-10).
+const studioIdle = () => !running.size && !orphans.size && !inFlight && !require("./claude-md-tidy").isRunning()
+  && brands().every((b) => learn.idle(companyDir(b.slug)))
+  && ![...dirs.keys()].sort().slice(-200).some((id) => { try { return ["running", "queued"].includes(readJob(id).status); } catch { return false; } });
+if ((process.env.BPS_RELOAD === "1" || PORT === 4401 && !process.env.BPS_HOME) && !process.env.BPS_NO_RELOAD) { // BPS_RELOAD=1: the reload test
+  let changed = "";
+  fs.watch(__dirname, (ev, f) => { if (f && /\.js$/.test(f)) changed = f; });
+  setInterval(() => {
+    if (!changed || !studioIdle()) return;
+    const bad = fs.readdirSync(__dirname).filter((f) => f.endsWith(".js") && spawnSync(process.execPath, ["--check", path.join(__dirname, f)], { windowsHide: true }).status !== 0);
+    if (bad.length) { console.error(`Auto-reload waits: syntax error in ${bad.join(", ")}`); changed = ""; return; } // the next save tries again
+    console.log(`Auto-reload: ${changed} changed, starting the new code.`);
+    changed = "";
+    let left = 2; const next = () => { if (--left) return;
+      // The launcher's "cmd >> studio.log" locks the file (EBUSY): then the new process writes to the same handle.
+      let log = "inherit"; try { log = fs.openSync(path.join(BPG, "studio.log"), "a"); } catch {}
+      spawn(process.execPath, [__filename], { cwd: process.cwd(), env: process.env, detached: true, windowsHide: true, stdio: ["ignore", log, log] }).unref();
+      process.exit(0); };
+    server.close(next); server6.close(next); server.closeAllConnections?.(); server6.closeAllConnections?.();
+  }, 5000).unref();
+}
 pump();
 const flushNow = () => { try { flush(JOBS); } catch (e) { console.error("flush:", e.message); } };
 setTimeout(flushNow, 60e3); setInterval(flushNow, DAY).unref(); // after start-up settles, then daily
