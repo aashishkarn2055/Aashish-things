@@ -58,8 +58,20 @@ function flush(companies) {
     const p = path.join(os.tmpdir(), name);
     try { if (Date.now() - fs.statSync(p).mtimeMs > DAY) { fs.rmSync(p, { recursive: true, force: true }); tests++; } } catch {}
   }
+  const wn = trimNotes(path.join(path.dirname(companies), ".claude", "docs", "work-notes.md"));
+  if (wn) console.log(`flush: removed ${wn} work-notes lines older than the Weekly page shows`);
   if (r.n || tests) console.log(`flush: slimmed ${r.n} logs (${(r.before / 1e6).toFixed(0)} -> ${(r.after / 1e6).toFixed(0)} MB), removed ${tests} old test folders`);
   return r;
+}
+
+// work-notes.md (Weekly page "Add work"): the page shows 12 weeks, so dated lines older than 13 weeks are never used.
+// The header and any other lines stay. Returns how many lines went.
+function trimNotes(file, now = Date.now()) {
+  let t; try { t = fs.readFileSync(file, "utf8"); } catch { return 0; }
+  const cut = new Date(now - 13 * 7 * DAY).toLocaleDateString("en-CA"), lines = t.split("\n");
+  const keep = lines.filter((l) => { const m = /^- (\d{4}-\d{2}-\d{2}) \|/.exec(l); return !m || m[1] >= cut; });
+  if (keep.length !== lines.length) fs.writeFileSync(file, keep.join("\n"));
+  return lines.length - keep.length;
 }
 
 // Scratch images a job leaves in its folder (wiped/crop/zoom/preview copies, ChatGPT downloads, test pictures).
@@ -178,6 +190,34 @@ function tidyJobs(root, dry) {
   }
   return out;
 }
+// Health check (Aashish, 2026-12-10): every kind of file the Studio keeps is listed here. Anything else is moved to
+// assets\deletable\unknown\ (gone at the next clean): agent scratch in finished jobs (helper scripts, fonts, temp
+// folders) and stray files in a company folder. A new feature that saves a new kind of file MUST add it here:
+// test/clean-known-test.js fails until it does. Paths are relative, with "/".
+const JOB_KNOWN = /^(job\.json|log[^/]*\.jsonl|progress\.txt|prompt[^/]*\.txt|result\.json|chat-\d+\.txt|models\.json|[^/]+-brief\.md|blog\.md|plan\.md|check\.json|checked\.txt|flags\/flag-[^/]+|inbox\/msg-[^/]+|[^/]+\.(png|jpe?g|webp))$/i;
+const CO_KNOWN = /^(CLAUDE\.md|\.claude\/.+|lessons\/.+|docs\/.+|posts\/.+|thumbnails\/.+|essentials\/.+|uploaded\.json|weeks\.json)$/;
+const subdirs = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(p, e.name)); } catch { return []; } };
+const filesIn = (d, rel = "") => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? filesIn(path.join(d, e.name), rel + e.name + "/") : [rel + e.name]);
+const dropEmpty = (d) => { for (const s of subdirs(d)) { dropEmpty(s); if (!fs.readdirSync(s).length) fs.rmdirSync(s); } };
+function health(root, dry) {
+  const out = { n: 0, bytes: 0, broken: [] }, bin = path.join(root, "assets", "deletable", "unknown");
+  const move = (from, to) => { out.n++; out.bytes += fs.statSync(from).size; if (!dry) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.renameSync(from, to); } };
+  for (const co of subdirs(path.join(root, "Companies"))) {
+    const name = path.basename(co);
+    for (const rel of filesIn(co)) if (!CO_KNOWN.test(rel)) move(path.join(co, rel), path.join(bin, name, rel));
+    for (const job of subdirs(path.join(co, "essentials"))) {
+      const jf = path.join(job, "job.json");
+      if (!fs.existsSync(jf)) continue; // a /brand-post skill job, not the Studio's: left as it is
+      let j; try { j = JSON.parse(fs.readFileSync(jf, "utf8")); } catch { out.broken.push(path.relative(root, job)); continue; } // never moved: Aashish looks
+      if (!["done", "failed", "cancelled"].includes(j.status) || Date.now() - Date.parse(j.finished || j.created) < DAY) continue; // running or just ended
+      let moved = false;
+      for (const rel of filesIn(job)) if (!JOB_KNOWN.test(rel)) { move(path.join(job, rel), path.join(bin, name, path.basename(job), rel)); moved = true; }
+      if (moved && !dry) dropEmpty(job);
+    }
+  }
+  return out;
+}
+
 // The full clean-up, for the project root (D:\Aashish-things). dry = preview: says what would go,
 // changes nothing. Used by Clean up.cmd, Studio's Monday prompt (/api/cleanup) and the /clean skill.
 // It removes only: screenshots inside job logs, everything in assets\deletable (Aashish's bin), test-run
@@ -185,7 +225,7 @@ function tidyJobs(root, dry) {
 // (deadJobImages), and every other image of finished jobs except their inputs (tidyJobs). Posts and every job text file stay.
 // reportDirs: the report projects (app/reports.js): their Studio job logs (assets\studio) are slimmed and their
 // assets\deletable\ emptied too. Their .claude\work\ is never touched.
-function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) => r.dir)) {
+function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) => r.dir), share = "") { // share: the teammates' build folder; only the real Studio passes it (never tests)
   const { spawnSync } = require("child_process");
   const size = (p) => { try { const s = fs.statSync(p); return s.isDirectory() ? fs.readdirSync(p).reduce((t, n) => t + size(path.join(p, n)), 0) : s.size; } catch { return 0; } };
   const items = [];
@@ -199,6 +239,9 @@ function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) =
       items.push({ root, what: `assets\\deletable\\${n}`, bytes: size(path.join(bin, n)) });
       if (!dry) fs.rmSync(path.join(bin, n), { recursive: true, force: true });
     }
+    const hc = health(root, dry);
+    if (hc.n) items.push({ root, what: `${hc.n} files with no clean rule (agent scratch, stray files; moved to assets\\deletable\\unknown, gone at the next clean)`, bytes: hc.bytes });
+    for (const b of hc.broken) items.push({ root, what: `${b}: its job.json cannot be read (left as it is; please look)`, bytes: 0 });
     const dj = deadJobImages(root, dry);
     if (dj.n) items.push({ root, what: `${dj.n} images of ${dj.jobs} old jobs whose posts you deleted (moved to assets\\deletable, gone at the next clean)`, bytes: dj.bytes });
     const tj = tidyJobs(root, dry);
@@ -219,6 +262,24 @@ function cleanup(roots, dry, reportDirs = require("./reports").REPORTS.map((r) =
       if (!dry) fs.rmSync(path.join(bin, n), { recursive: true, force: true });
     }
   }
+  // The teammates' build folder (only on Aashish's PC): its bin, and installer copies older than the newest folder/zip.
+  // Each copy holds his .env keys, so old ones should not stay around. Moved first, deleted at the next clean.
+  if (share && fs.existsSync(share)) {
+    const bin = path.join(share, "assets", "deletable");
+    for (const n of fs.existsSync(bin) ? fs.readdirSync(bin) : []) {
+      items.push({ root: share, what: `assets\\deletable\\${n}`, bytes: size(path.join(bin, n)) });
+      if (!dry) fs.rmSync(path.join(bin, n), { recursive: true, force: true });
+    }
+    const newest = (p) => { const s = fs.statSync(p); return s.isDirectory() ? fs.readdirSync(p).reduce((t, n) => Math.max(t, newest(path.join(p, n))), 0) : s.mtimeMs; };
+    for (const zip of [false, true]) {
+      const all = fs.readdirSync(share).filter((n) => /^Aashish-things installer/.test(n) && n.endsWith(".zip") === zip)
+        .map((n) => ({ n, t: newest(path.join(share, n)) })).sort((a, b) => b.t - a.t).slice(1);
+      for (const { n } of all) {
+        items.push({ root: share, what: `${n} (an older installer copy; moved to assets\\deletable, gone at the next clean)`, bytes: size(path.join(share, n)) });
+        if (!dry) try { fs.mkdirSync(bin, { recursive: true }); fs.renameSync(path.join(share, n), path.join(bin, n)); } catch {} // in use or a same name left in the bin: next clean
+      }
+    }
+  }
   const old = fs.readdirSync(os.tmpdir()).filter((n) => TEST.test(n)).map((n) => path.join(os.tmpdir(), n)).filter((p) => { try { return Date.now() - fs.statSync(p).mtimeMs > DAY; } catch { return false; } });
   if (old.length) { items.push({ root: os.tmpdir(), what: `${old.length} old Studio test folders`, bytes: old.reduce((t, p) => t + size(p), 0) }); if (!dry) old.forEach((p) => fs.rmSync(p, { recursive: true, force: true })); }
   return { items, bytes: items.reduce((t, i) => t + i.bytes, 0), done: !dry };
@@ -235,4 +296,4 @@ if (require.main === module) {
   console.log(`slimmed ${r.n} logs: ${(r.before / 1e6).toFixed(0)} MB -> ${(r.after / 1e6).toFixed(0)} MB`);
 }
 
-module.exports = { slimLine, slimLogs, scratchImages, deadJobImages, tidyJob, tidyJobs, trimLogs, flush, cleanup, report, ROOTS, DAY };
+module.exports = { slimLine, slimLogs, trimNotes, health, JOB_KNOWN, CO_KNOWN, scratchImages, deadJobImages, tidyJob, tidyJobs, trimLogs, flush, cleanup, report, ROOTS, DAY };

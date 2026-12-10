@@ -735,7 +735,10 @@
   :root { --v1: #257de0; --v2: #f47230; --v3: #00b894; --v4: #f2a600; --v5: #ee7fac; --v6: #008a17; --v7: #6a4ce2; --v8: #8e8e93; }
   :root[data-theme="dark"] { --v1: #338ced; --v2: #e76624; --v3: #00a888; --v4: #d28e05; --v5: #e24d8b; --v6: #0aac23; --v7: #9887ef; --v8: #8e8e93; }
   .stools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
-  #storage.sett { margin-top: 0; } .stools .seg { margin: 0; } .stools .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  #health.sett, #storage.sett { margin-top: 0; } #health .row { display: flex; gap: 8px; }
+  .hbar { height: 10px; border-radius: 99px; background: var(--hair-2); overflow: hidden; } .hbar i { display: block; height: 100%; border-radius: inherit; transition: width .5s; }
+  .hlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--ink-soft); }
+  .hlist li { display: flex; justify-content: space-between; gap: 12px; } .hlist span { color: var(--muted); white-space: nowrap; } .stools .seg { margin: 0; } .stools .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
   .stools select { width: auto; min-height: 36px; border-radius: 999px; border: 1px solid var(--hair-2); padding: 0 40px 0 14px; font-size: 14px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; }
   .kpi { background: var(--surface); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 14px 16px; }
@@ -1107,7 +1110,7 @@ async function go(tab) {
   if (tab === "leftovers") { await loadLeftovers(); lastSig = ""; render(); }
   if (tab === "stats") loadStats(); // loads on open and on Refresh only, no polling
   if (tab === "weekly") loadWeekly();
-  if (tab === "settings") loadStorage();
+  if (tab === "settings") { loadStorage(); loadHealth(); }
 }
 
 // ---------- New post ----------
@@ -2277,9 +2280,31 @@ $("#view").addEventListener("click", async (e) => {
 function settingsView() {
   return `<div class="jhead"><div><p class="eyebrow">Settings</p><h1 class="display">Studio settings</h1>
       <p class="lede">Saved in this browser and applied right away.</p></div></div>
-    <div class="sett">${SETTINGS.map((s) => `<div class="srow"><div><h3>${s.title}</h3><p>${esc(s.help)}</p></div>
+    <div class="sett"><section class="sett" id="health" aria-label="System health">${healthView()}</section>
+      ${SETTINGS.map((s) => `<div class="srow"><div><h3>${s.title}</h3><p>${esc(s.help)}</p></div>
       <div class="seg" role="group" aria-label="${s.title}">${s.opts.map(([v, l]) => `<button type="button" data-set="${s.key}" data-val="${v}">${l}</button>`).join("")}</div></div>`).join("")}
       <section class="sett" id="storage" aria-label="Storage">${storageView()}</section></div><div class="sett" id="updrows">${updRows()}</div><div class="sett" id="drvrow">${drvRow()}</div>`;
+}
+// ---------- Settings > System health (GET /api/cleanup = the clean preview; POST = Clean now, same as the Monday card) ----------
+// Score: 100 = nothing to clean. Each 20 MB waiting costs 1 point (1 GB = 50), at least 5; a broken job caps it at 40.
+let health = null, healthBusy = false;
+const drawHealth = () => { const el = $("#health"); if (el) el.innerHTML = healthView(); };
+async function loadHealth(clean) {
+  healthBusy = true; drawHealth();
+  try { const r = await fetch("/api/cleanup", clean ? { method: "POST" } : {}); health = r.ok ? await r.json() : { error: "The health check is not available." };
+    if (clean && r.ok) { toast(health.text.split("\n").pop()); const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); store.set("bps-clean-week", d.toDateString()); return loadHealth(); } }
+  catch { health = { error: "The Studio is not answering." }; }
+  healthBusy = false; drawHealth();
+}
+function healthView() {
+  const h = health, items = h?.items || [], show = store.get("bps-health-details") === "1", broken = items.filter((i) => /cannot be read/.test(i.what)).length;
+  const score = !h || h.error ? null : Math.min(broken ? 40 : 100, Math.max(items.length ? 5 : 100, Math.round(100 - h.bytes / 2e7)));
+  const word = score == null ? "" : broken ? "Needs a look" : score >= 80 ? "Good" : score >= 50 ? "Needs a clean soon" : "Needs a clean";
+  const col = broken || score < 50 ? "#d6453d" : score < 80 ? "#e0a020" : "#2fa35a"; // red / amber / green, same as the word
+  const bar = score == null ? "" : `<div class="hbar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}" aria-label="System health"><i style="width:${score}%;background:${col}"></i></div>`;
+  return `<div class="srow"><div><h3>System health${word ? `: <span style="color:${col}">${word} (${score}%)</span>` : ""}</h3><p>${healthBusy ? "Checking every folder..." : h?.error ? esc(h.error) : h ? (items.length ? `${bytes(h.bytes)} can go: old copies, scratch files and files with no clean rule.` : "Nothing extra. Every file has a reason to be here.") : ""}</p></div>
+      <div class="row">${items.length ? `<button type="button" class="btn sm" data-healthshow aria-expanded="${show}">${show ? "Hide details" : "Details"}</button>` : ""}<button type="button" class="btn sm" data-healthref ${healthBusy ? "disabled" : ""}>${ICON.again}Check again</button>${items.length ? `<button type="button" class="btn sm primary" data-healthgo ${healthBusy ? "disabled" : ""}>Clean now</button>` : ""}</div></div>
+    ${bar}${items.length && show ? `<ul class="hlist">${items.map((i) => `<li>${/-share$/i.test(i.root || "") ? "Teammates' build folder: " : ""}${esc(i.what)}<span>${bytes(i.bytes)}</span></li>`).join("")}</ul>` : ""}`;
 }
 // ---------- Settings > Storage (GET /api/storage; the server caches it 10 min, Refresh forces a new count) ----------
 let storage = null, storageBusy = false;
@@ -2488,6 +2513,9 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-stref]")) loadStats();
   const b = e.target.closest("[data-stco]"); if (b) { statsQ.co = b.dataset.stco; loadStats(); }
   if (e.target.closest("[data-storef]")) loadStorage(true);
+  if (e.target.closest("[data-healthshow]")) { store.set("bps-health-details", store.get("bps-health-details") === "1" ? "0" : "1"); drawHealth(); } // details hidden unless asked; remembered
+  if (e.target.closest("[data-healthref]")) loadHealth();
+  if (e.target.closest("[data-healthgo]")) loadHealth(true);
 });
 // Marks the current choice on every size/settings button (top bar and the Settings page).
 function syncSettings() {

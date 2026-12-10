@@ -1532,7 +1532,7 @@ const server = http.createServer(async (req, res) => {
     }
     // Clean-up (Monday prompt): GET = what would be removed, POST = remove it. A test BPS_HOME cleans only its own root.
     if (p === "/api/cleanup" && (req.method === "GET" || req.method === "POST")) {
-      const r = cleanup(process.env.BPS_HOME ? [JOBS] : CLEAN_ROOTS, req.method === "GET", REPORTS.map((r) => r.dir));
+      const r = cleanup(process.env.BPS_HOME ? [JOBS] : CLEAN_ROOTS, req.method === "GET", REPORTS.map((r) => r.dir), process.env.BPS_HOME ? "" : "D:\\Aashish-things-share");
       // Clean now also tidies every CLAUDE.md in the background (app/claude-md-tidy.js); a test BPS_HOME never does.
       const tidied = false; // only Aashish tidies the CLAUDE.md files
       return json(res, 200, { ...r, text: cleanReport(r), tidy: !!tidied });
