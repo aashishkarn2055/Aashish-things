@@ -72,9 +72,9 @@ Fetch from Notion, voice typing, and the Ocean Pulse and Drayage Index reports.
 
 ## Studio on your phone (optional)
 
-Use **your own** Tailscale account, never Aashish's. Your phone then reaches only your PC.
+Sign in to Tailscale with **your own Gmail** account, never Aashish's Gmail. Your phone then reaches only your PC.
 
-1. Install Tailscale (tailscale.com) on your PC and your phone. Sign in to both with your own account.
+1. Install Tailscale (tailscale.com) on your PC and your phone. On both, choose **Sign in with Google** and use your own Gmail.
 2. On the PC, open a terminal and run: `tailscale serve --bg 4401`. It shows your address, for example `https://your-pc.tail1234.ts.net`.
 3. Open `D:\Aashish-things\.env` in Notepad (make the file if it is not there). Add this line with your address:
    `STUDIO_PHONE_ORIGIN=https://your-pc.tail1234.ts.net`
