@@ -76,6 +76,7 @@ Sign in to Tailscale with **your own Gmail** account, never Aashish's Gmail. You
 
 1. Install Tailscale (tailscale.com) on your PC and your phone. On both, choose **Sign in with Google** and use your own Gmail.
 2. On the PC, open a terminal and run: `tailscale serve --bg 4401`. It shows your address, for example `https://your-pc.tail1234.ts.net`.
+   If it says Serve is not enabled: open the link it shows, sign in with your Gmail, click **Enable**, and run the command again.
 3. Open `D:\Aashish-things\.env` in Notepad (make the file if it is not there). Add this line with your address:
    `STUDIO_PHONE_ORIGIN=https://your-pc.tail1234.ts.net`
 4. Open that address on your phone. The PC must be on (locked is fine).
