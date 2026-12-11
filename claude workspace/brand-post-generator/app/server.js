@@ -54,7 +54,7 @@ const { REPORTS, report: reportOf, editions } = require("./reports");
 let inFlight = 0; const done1 = () => { inFlight--; }; // Drive calls and weekly emails in progress (auto-reload waits for them)
 const drive = require("./drive-upload"); let driveQueue = Promise.resolve(); // Drive calls never overlap (one posts folder per week)
 const weekly = null, weeklyCache = new Map(); // week -> { at, value }; Drive is read again after 2 min or on Refresh
-// The Studio page's own origin: this PC, or the phone through "tailscale serve" (STUDIO_PHONE_ORIGIN in <project>\.env,
+// The Studio page's own origin: this PC, or a phone address (STUDIO_PHONE_ORIGIN in <project>\.env,
 // e.g. https://pc.tail1234.ts.net). Read per request so a new .env line works without a restart.
 const phoneOrigin = () => { if (process.env.STUDIO_PHONE_ORIGIN) return process.env.STUDIO_PHONE_ORIGIN; try { return (/^STUDIO_PHONE_ORIGIN=(.*)$/m.exec(fs.readFileSync(path.join(__dirname, "..", "..", "..", ".env"), "utf8")) || [])[1]?.trim().replace(/\/$/, "") || null; } catch { return null; } };
 const studioOrigin = (o) => /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o || "") || (!!o && o === phoneOrigin());
