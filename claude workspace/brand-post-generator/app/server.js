@@ -54,6 +54,10 @@ const { REPORTS, report: reportOf, editions } = require("./reports");
 let inFlight = 0; const done1 = () => { inFlight--; }; // Drive calls and weekly emails in progress (auto-reload waits for them)
 const drive = require("./drive-upload"); let driveQueue = Promise.resolve(); // Drive calls never overlap (one posts folder per week)
 const weekly = null, weeklyCache = new Map(); // week -> { at, value }; Drive is read again after 2 min or on Refresh
+// The Studio page's own origin: this PC, or the phone through "tailscale serve" (STUDIO_PHONE_ORIGIN in <project>\.env,
+// e.g. https://pc.tail1234.ts.net). Read per request so a new .env line works without a restart.
+const phoneOrigin = () => { if (process.env.STUDIO_PHONE_ORIGIN) return process.env.STUDIO_PHONE_ORIGIN; try { return (/^STUDIO_PHONE_ORIGIN=(.*)$/m.exec(fs.readFileSync(path.join(__dirname, "..", "..", "..", ".env"), "utf8")) || [])[1]?.trim().replace(/\/$/, "") || null; } catch { return null; } };
+const studioOrigin = (o) => /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o || "") || (!!o && o === phoneOrigin());
 const WORK_NOTES = process.env.BPS_HOME ? path.join(process.env.BPS_HOME, "work-notes.md") : path.join(BPG, "..", "..", ".claude", "docs", "work-notes.md");
 function weeklyReport(root, day, force) {
   const key = weekly.weekOf(day).key, hit = weeklyCache.get(key);
@@ -1200,7 +1204,7 @@ function saveUpload(req, res, id, name) {
   if (!job || job.status === "cancelled" || (!["running", "queued"].includes(job.status) && !running.has(id))) return bad("That job is not running."); // "done" with its session open: a redone image
   if (!/^raw-\d+\.(png|jpg|jpeg|webp)$/.test(name)) return bad("Name must be raw-N.png/jpg/webp.");
   const host = req.headers.origin;
-  if (host && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(host)) return bad("Uploads come from the app's receiver window only.");
+  if (host && !studioOrigin(host)) return bad("Uploads come from the app's receiver window only.");
   const chunks = []; let size = 0;
   req.on("data", (c) => { size += c.length; if (size <= 40 * 1024 * 1024) chunks.push(c); });
   req.on("end", () => {
@@ -1324,7 +1328,7 @@ const server = http.createServer(async (req, res) => {
       const send = (work, code = 200) => { const t = driveQueue.then(work); driveQueue = t.catch(() => {}); inFlight++; t.then(done1, done1);
         return t.then((r) => json(res, code, r), (e) => json(res, e.setup ? 409 : 500, { error: e.message, setup: !!e.setup })); };
       const origin = req.headers.origin; // only the Studio page itself may start Drive changes (files leave the PC)
-      if (req.method !== "GET" && origin && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return json(res, 403, { error: "Drive uploads come from the Studio page only." });
+      if (req.method !== "GET" && origin && !studioOrigin(origin)) return json(res, 403, { error: "Drive uploads come from the Studio page only." });
       if (req.method === "GET" && p === "/api/drive/weeks") return send(async () => ({ weeks: await drive.listWeeks(root), current: drive.isoWeek(new Date()) }));
       if (req.method === "POST" && p === "/api/drive/weeks") return send(() => drive.newWeek(root), 201);
       if (req.method !== "POST") return json(res, 405, { error: "POST only." });
@@ -1540,7 +1544,7 @@ const server = http.createServer(async (req, res) => {
     // Weekly report page (app/weekly.js): the week's Drive uploads per company + Other work; Claude writes the email.
     // Work done outside the Studio, added on the Weekly page: one line in work-notes.md (the report reads it).
     if (false) {
-      if (!/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(req.headers.origin || "")) return json(res, 403, { error: "Only the Studio page can add work." });
+      if (!studioOrigin(req.headers.origin)) return json(res, 403, { error: "Only the Studio page can add work." });
       const b = await readBody(req), co = String(b.co || ""), date = String(b.date || "");
       const text = String(b.text || "").replace(/[\s|]+/g, " ").trim().slice(0, 300);
       if (!text || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !(co === "other" || brands().some((x) => x.slug === co))) return json(res, 400, { error: "Company, date and text are needed." });
@@ -1569,6 +1573,7 @@ const server = http.createServer(async (req, res) => {
           : json(res, 200, weekly.parseEmail(out)));
     }
     // Stats page: numbers from the company folders and job logs; Storage view: bytes per company (cached 10 min).
+    if (req.method === "GET" && p === "/api/usage") return json(res, 200, await require("./usage").usage({ force: url.searchParams.has("force") }));
     if (req.method === "GET" && (p === "/api/stats" || p === "/api/storage")) {
       const cos = brands().map((b) => ({ slug: b.slug, company: b.company, dir: companyDir(b.slug) }));
       if (p === "/api/storage") return json(res, 200, await require("./stats").storage({ companies: cos, force: url.searchParams.has("force"),
@@ -1609,8 +1614,7 @@ const server = http.createServer(async (req, res) => {
   }
 }).listen(PORT, "127.0.0.1", () => console.log(`Brand Post Studio on http://localhost:${PORT}  (jobs: ${JOBS})`));
 // "localhost" tries IPv6 first on Windows; without this each new connection waits ~200 ms before falling back to IPv4.
-const server6 = http.createServer(server.listeners("request")[0]).on("error", () => {}).listen(PORT, "::1");
-// Auto-reload, branch Studio (4401) only: a changed app\*.js starts the new code by itself once nothing runs: no job
+const server6 = http.createServer(server.listeners("request")[0]).on("error", () => {}).listen(PORT, "::1");// Auto-reload, branch Studio (4401) only: a changed app\*.js starts the new code by itself once nothing runs: no job
 // session (incl. the 5-min open window), no queued/running job, no learner or CLAUDE.md tidy, no Drive call, no email.
 // Before, the old code kept answering until someone restarted it (lessons 2026-12-01, 2026-12-10).
 const studioIdle = () => !running.size && !orphans.size && !inFlight && !require("./claude-md-tidy").isRunning()

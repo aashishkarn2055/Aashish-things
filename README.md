@@ -67,5 +67,20 @@ Fetch from Notion, voice typing, and the Ocean Pulse and Drayage Index reports.
 
 1. Ask Aashish for the Client ID and the Client secret.
 2. Open **Settings > Google Drive**, paste both and click **Connect**. The folder link is filled in already.
-3. Click **Open Google sign-in**, choose your own account and click **Allow**.
+3. Click **Open Google sign-in**, choose **your own** Gmail account and click **Allow**. Never use Aashish's account.
 4. Mark a post final, tick it and click **Publish**.
+
+## Studio on your phone (optional)
+
+Use **your own** Tailscale account, never Aashish's. Your phone then reaches only your PC.
+
+1. Install Tailscale (tailscale.com) on your PC and your phone. Sign in to both with your own account.
+2. On the PC, open a terminal and run: `tailscale serve --bg 4401`. It shows your address, for example `https://your-pc.tail1234.ts.net`.
+3. Open `D:\Aashish-things\.env` in Notepad (make the file if it is not there). Add this line with your address:
+   `STUDIO_PHONE_ORIGIN=https://your-pc.tail1234.ts.net`
+4. Open that address on your phone. The PC must be on (locked is fine).
+
+## Claude usage
+
+**Settings > Claude usage** shows your own Claude plan: the 5-hour session and this week, with the reset times.
+It reads the Claude sign-in on your PC. Nothing is shared with Aashish.

@@ -668,6 +668,8 @@
   body.scrolled .cohead .fav.big { width: 32px; height: 32px; border-radius: 9px; } body.scrolled .cohead .fav.big img { width: 22px; height: 22px; }
   body.scrolled .cohead .fav.big.wide { width: 72px; }
   @media (max-width: 720px) { .cohead-in { flex-wrap: wrap; } .coright { width: 100%; justify-content: space-between; } }
+  /* Phone (Aashish via Tailscale, 2026-12-10): nothing wider than the screen, else the whole page crops on the right. */
+  @media (max-width: 600px) { .coright { flex-wrap: wrap; } .libtabs { display: flex; width: 100%; } .libtab { flex: 1 1 auto; padding: 8px 10px; white-space: nowrap; } .coright > .btn.primary { width: 100%; justify-content: center; } .edrow { flex-wrap: wrap; } .edrow .grow { flex-basis: 100%; height: 0; } .newform .nrow { gap: 8px; } .newform .nrow select { flex-basis: 100%; } .newform .nrow .seg { flex: 1 1 0; min-width: 0; } .newform .nrow .seg button { flex: 1; padding-inline: 6px; white-space: nowrap; } }
   @media (prefers-reduced-motion: reduce) { .cohead, .cohead * { transition: none !important; } }
   @media (prefers-reduced-transparency: reduce) { body.scrolled .cohead { background: var(--canvas); backdrop-filter: none; } }
   .sect .results { margin-top: 16px; gap: 20px; }
@@ -725,6 +727,19 @@
   .more { height: 1px; }
   .bar > .vsize { margin: 0 6px 8px auto; align-self: flex-end; flex: none; }
   .vsize button { padding: 5px 10px; min-height: 30px; font-size: 12.5px; }
+  #vsizesel { display: none; }
+  .ubar { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 4px 20px; font-size: 14px; } .ubar span { color: var(--ink-soft); } .ubar .hbar { grid-column: 1 / -1; margin: 0; }
+  /* Phone: the S/M/L/XL pill becomes a small dropdown so the tab strip keeps the width. */
+  @media (max-width: 600px) {
+    .bar > .vsize { padding: 0 !important; background: none !important; box-shadow: none !important; outline: 0 !important; margin-bottom: 6px; }
+    .vsize button { display: none; }
+    #vsizesel { display: block; width: auto; height: 34px; min-height: 34px; padding: 0 28px 0 12px; font-size: 13px; border-radius: 999px; }
+    /* Phone cards: thumbnails one per row, smaller overlay buttons so they don't cover the image. */
+    .results.wide { grid-template-columns: 1fr !important; }
+    .del { width: 30px; height: 30px; top: 8px; right: 8px; } .del svg { width: 15px; height: 15px; } .del.rev { right: 44px; }
+    .post .dbtn, .post .nbtn { width: 26px; height: 26px; bottom: 8px; } .post .dbtn { left: 8px; } .post .nbtn { left: 40px; }
+    .pick { top: 8px; left: 8px; width: 22px; height: 22px; }
+  }
   :is(.vsize, .srow) button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
   .sett { margin-top: 28px; display: grid; gap: 16px; max-width: 720px; }
   .srow { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -880,7 +895,7 @@
 </aside>
 <div class="scrim" id="scrim" hidden></div>
 <div class="maincol">
-<header><div class="bar"><button class="sbtoggle" id="sbtoggle" type="button" aria-label="Show companies" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="hback" id="hback" type="button" hidden></button><nav class="tabs" id="tabs" aria-label="Open tabs"></nav><div class="seg vsize" id="vsize" role="group" aria-label="Post size"><button type="button" data-size="s" title="Small">S</button><button type="button" data-size="m" title="Medium">M</button><button type="button" data-size="l" title="Large">L</button><button type="button" data-size="xl" title="Extra large">XL</button></div><button class="tall" id="closeall" type="button" hidden title="Close every tab (posts stay saved)">Close all</button></div></header>
+<header><div class="bar"><button class="sbtoggle" id="sbtoggle" type="button" aria-label="Show companies" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="hback" id="hback" type="button" hidden></button><nav class="tabs" id="tabs" aria-label="Open tabs"></nav><div class="seg vsize" id="vsize" role="group" aria-label="Post size"><button type="button" data-size="s" title="Small">S</button><button type="button" data-size="m" title="Medium">M</button><button type="button" data-size="l" title="Large">L</button><button type="button" data-size="xl" title="Extra large">XL</button><select id="vsizesel" aria-label="Post size"><option value="s">S</option><option value="m">M</option><option value="l">L</option><option value="xl">XL</option></select></div><button class="tall" id="closeall" type="button" hidden title="Close every tab (posts stay saved)">Close all</button></div></header>
 <main id="view"></main>
 </div>
 </div>
@@ -1110,7 +1125,7 @@ async function go(tab) {
   if (tab === "leftovers") { await loadLeftovers(); lastSig = ""; render(); }
   if (tab === "stats") loadStats(); // loads on open and on Refresh only, no polling
   if (tab === "weekly") loadWeekly();
-  if (tab === "settings") { loadStorage(); loadHealth(); }
+  if (tab === "settings") { loadStorage(); loadHealth(); loadUsage(); }
 }
 
 // ---------- New post ----------
@@ -1660,7 +1675,7 @@ function composer(j) {
   const what = t?.file ? `${labelOf(j, t)} · ${when(new Date(t.time).toISOString())}` : t ? `Version ${vnum(t)}` : "every post in this run";
   return `<section class="panel change" id="chgpanel"><div class="sect-head"><h2>Changes to ${esc(what)}</h2>
       <button class="btn iconbtn sm" data-closechg aria-label="Close changes">&times;</button></div>
-    <textarea id="chg" aria-label="Describe the changes" style="min-height:84px" placeholder="Move the logo top-left, use a darker photo, bigger headline">${esc(changeDraft[j.id] || "")}</textarea>
+    <textarea id="chg" data-fill aria-label="Describe the changes" style="min-height:84px" placeholder="Move the logo top-left, use a darker photo, bigger headline">${esc(changeDraft[j.id] || "")}</textarea>
     <div style="margin-top:12px">${dropZone()}${imageList(changeImgs, "change", CHANGE_ROLES)}</div>
     <div class="row"><button class="btn primary" data-change>Make the changes</button><span class="meta">Opens as a new post; this one stays as it is.</span><span class="err" id="chgerr" role="alert" style="margin:0"></span></div></section>`;
 }
@@ -2280,11 +2295,29 @@ $("#view").addEventListener("click", async (e) => {
 function settingsView() {
   return `<div class="jhead"><div><p class="eyebrow">Settings</p><h1 class="display">Studio settings</h1>
       <p class="lede">Saved in this browser and applied right away.</p></div></div>
-    <div class="sett"><section class="sett" id="health" aria-label="System health">${healthView()}</section>
+    <div class="sett"><section class="sett" id="usage" aria-label="Claude usage">${usageView()}</section><section class="sett" id="health" aria-label="System health">${healthView()}</section>
       ${SETTINGS.map((s) => `<div class="srow"><div><h3>${s.title}</h3><p>${esc(s.help)}</p></div>
       <div class="seg" role="group" aria-label="${s.title}">${s.opts.map(([v, l]) => `<button type="button" data-set="${s.key}" data-val="${v}">${l}</button>`).join("")}</div></div>`).join("")}
       <section class="sett" id="storage" aria-label="Storage">${storageView()}</section></div><div class="sett" id="updrows">${updRows()}</div><div class="sett" id="drvrow">${drvRow()}</div>`;
 }
+// ---------- Settings > Claude usage (GET /api/usage: 5-hour session + this week, from the Claude sign-in on this PC) ----------
+let usage = null, usageBusy = false;
+const drawUsage = () => { const el = $("#usage"); if (el) el.innerHTML = usageView(); };
+async function loadUsage(force) {
+  usageBusy = true; drawUsage();
+  try { const r = await fetch("/api/usage" + (force ? "?force=1" : "")); usage = r.ok ? await r.json() : { error: "Usage is not available. Restart the Studio once when no job runs." }; }
+  catch { usage = { error: "The Studio is not answering." }; }
+  usageBusy = false; drawUsage();
+}
+function usageView() {
+  const u = usage, at = (t) => new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+  const row = (name, x) => !x ? "" : `<div class="ubar"><b>${name}</b><span>${x.pct}% used${x.resets ? ` · resets ${at(x.resets)}` : ""}</span>
+    <div class="hbar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x.pct}" aria-label="${name}"><i style="width:${Math.min(100, x.pct)}%;background:${x.pct >= 90 ? "#d6453d" : x.pct >= 70 ? "#e0a020" : "#2f7de1"}"></i></div></div>`;
+  return `<div class="srow"><div><h3>Claude usage</h3><p>${usageBusy && !u ? "Checking..." : u?.error ? esc(u.error) : "Your Claude plan limits. Updates every 2 minutes."}</p></div>
+      <div class="row"><button type="button" class="btn sm" data-usageref ${usageBusy ? "disabled" : ""}>${ICON.again}Check again</button></div></div>
+    ${u && !u.error ? row("Current session (5 hours)", u.session) + row("This week", u.week) : ""}`;
+}
+setInterval(() => { if (active === "settings" && !document.hidden) loadUsage(); }, 120000);
 // ---------- Settings > System health (GET /api/cleanup = the clean preview; POST = Clean now, same as the Monday card) ----------
 // Score: 100 = nothing to clean. Each 20 MB waiting costs 1 point (1 GB = 50), at least 5; a broken job caps it at 40.
 let health = null, healthBusy = false;
@@ -2515,6 +2548,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-storef]")) loadStorage(true);
   if (e.target.closest("[data-healthshow]")) { store.set("bps-health-details", store.get("bps-health-details") === "1" ? "0" : "1"); drawHealth(); } // details hidden unless asked; remembered
   if (e.target.closest("[data-healthref]")) loadHealth();
+  if (e.target.closest("[data-usageref]")) loadUsage(true);
   if (e.target.closest("[data-healthgo]")) loadHealth(true);
 });
 // Marks the current choice on every size/settings button (top bar and the Settings page).
@@ -2522,9 +2556,11 @@ function syncSettings() {
   if (document.documentElement.dataset.size === "xl" && !canXL()) document.documentElement.dataset.size = store.get("bps-size") || "m"; // selection gone or over 10
   const xl = document.querySelector('#vsize [data-size="xl"]'); xl.disabled = !canXL(); xl.title = canXL() ? `Extra large: full-quality preview of the ${picked.size} selected` : `Extra large: select 1-${XL_MAX} posts first`;
   document.querySelectorAll("#vsize [data-size]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.size === settingNow.size()));
+  const sel = $("#vsizesel"); sel.value = settingNow.size(); sel.querySelector('[value="xl"]').disabled = !canXL();
   document.querySelectorAll("[data-set]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.val === settingNow[b.dataset.set]()));
 }
 $("#vsize").onclick = (e) => { const b = e.target.closest("[data-size]"); if (b) setSize(b.dataset.size); };
+$("#vsizesel").onchange = (e) => setSize(e.target.value);
 $("#view").addEventListener("click", (e) => { const b = e.target.closest("[data-set]"); if (b) setSetting(b.dataset.set, b.dataset.val); });
 syncSettings();
 
@@ -2938,13 +2974,18 @@ document.addEventListener("keydown", (e) => {
   if (target.id === "go") $("#form").requestSubmit(); else target.click();
 });
 
+// Empty box with data-fill: Tab (computer) or one space (phone keyboards have no Tab) writes the example text in.
+const fillHint = (t) => { t.value = t.placeholder; t.setSelectionRange(t.value.length, t.value.length); t.dispatchEvent(new Event("input", { bubbles: true })); };
+document.addEventListener("keydown", (e) => { const t = e.target; if (e.key === "Tab" && !e.shiftKey && t.matches?.("textarea[data-fill]") && !t.value) { e.preventDefault(); fillHint(t); } });
+document.addEventListener("input", (e) => { const t = e.target; if (t.matches?.("textarea[data-fill]") && t.value === " ") fillHint(t); });
+
 // ---------- viewer ----------
 let vState = { list: [], i: 0, job: null, posts: null };
 // posts: { slug, items } when browsing a company's posts folder instead of one job's results.
 function openViewer(list, i, job, posts = null) { vState = { list, i, job, posts }; drawViewer(); if (!$("#viewer").open) $("#viewer").showModal(); }
 function drawViewer() {
   const { list, i, job, posts } = vState;
-  $("#vimg").src = list[i];
+  const img = $("#vimg"); if (img.getAttribute("src") !== list[i]) { img.style.visibility = "hidden"; img.onload = img.onerror = () => { img.style.visibility = ""; }; img.removeAttribute("src"); img.src = list[i]; }
   $("#vprev").disabled = i === 0; $("#vnext").disabled = i === list.length - 1;
   $("#vprev").style.visibility = $("#vnext").style.visibility = list.length > 1 ? "visible" : "hidden";
   // Same actions as the cards: Delete (set apart, left) · Copy · Change · Choose (the one primary) · Close.
