@@ -430,6 +430,10 @@ function companyFilesLine(job) {
   return `COMPANY FILES: once you know the company, read ${path.join(JOBS, "<Company>", "CLAUDE.md")} and lessons\\lessons.md there (skip if missing). ${rules}`;
 }
 
+// One Claude account can have the extension connected on several PCs, so only a browser on this PC may be used:
+// only that one reaches this server on localhost and reads this id (GET /api/pc).
+const PC_ID = require("crypto").randomUUID();
+const browserLine = (chrome) => `BROWSER: ChatGPT must run in ${chrome ? "Google Chrome (wherever the instructions say Brave, use Chrome)" : "the BRAVE browser, never Google Chrome,"} on THIS PC. Never use a browser on another PC, even if it is the only one connected. Before any other browser step: call list_connected_browsers, then for each browser call select_browser with its deviceId, open a new tab, navigate to http://localhost:${PORT}/api/pc and run the javascript \`document.body.innerText.trim() === '${PC_ID}' && typeof navigator.brave ${chrome ? "===" : "!=="} 'undefined'\`; close that tab, and keep the browser where it is true. If it is true in none, do not touch ChatGPT: write the error "${chrome ? "Chrome" : "Brave"} on this PC is not connected to the Claude extension. Open it here and connect it." and stop.`;
 function prompt(job, stage = "run") {
   const dir = jobDir(job.id), plan = stage === "plan", thumbs = job.lib === "thumbnails"; // thumbnails never get a plan run
   const lines = [
@@ -443,8 +447,7 @@ function prompt(job, stage = "run") {
       : "Write nothing in the company's lessons\\ folder: the studio records changes there itself.",
   ];
   if (!plan) lines.push(
-    ...(require("./updates").read().browser === "chrome" ? ["BROWSER: ChatGPT must run in the user's Google Chrome browser. Wherever the instructions say Brave, use Chrome. If more than one browser is connected to the Claude extension, or a browser tool says none is selected, call list_connected_browsers and use select_browser to pick the one where `typeof navigator.brave === 'undefined'`."] : ["BROWSER: ChatGPT must run in the user's BRAVE browser, never Google Chrome. If more than one browser is connected to the Claude extension, or a browser tool says none is selected, do not stop: call list_connected_browsers, then for each browser in turn call select_browser with its deviceId, open a new tab and run the javascript `typeof navigator.brave !== 'undefined'`; keep the first one where it is true (close the test tabs you opened in the others). Write the error below only if none of them is Brave.",
-    "Before opening ChatGPT, in your first new tab run the javascript `typeof navigator.brave !== 'undefined'`; if it is not true, close your tabs and write the error \"The connected browser is not Brave. Connect the Claude extension in Brave.\" and stop."]));
+    browserLine(require("./updates").read().browser === "chrome"));
   lines.push("",
     `Job folder (inputs are here, write every output here): ${dir}`);
   if (!thumbs) lines.push(`When you run make-brief.js, add --out "${dir}" so the brief is saved in this job folder too.`);
@@ -1242,6 +1245,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": { css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp" }[th[3]], "Cache-Control": "no-cache" });
       return fs.createReadStream(path.join(THEMES, th[1], th[2])).pipe(res);
     }
+    if (req.method === "GET" && p === "/api/pc") { res.writeHead(200, { "Content-Type": "text/plain", "Cache-Control": "no-store" }); return res.end(PC_ID); }
     if (req.method === "GET" && p === "/api/jobs") { // shortcut: the 300 newest feed History; page it once there are more
       const jobs = [...dirs.keys()].sort().reverse().slice(0, 300).map((id) => { try { return publicJobById(id); } catch { return null; } }).filter(Boolean);
       return json(res, 200, jobs);
