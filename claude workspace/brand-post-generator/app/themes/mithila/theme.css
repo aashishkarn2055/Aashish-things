@@ -39,7 +39,7 @@
 :root[data-skin="mithila"] .sidebar { box-shadow: 1px 0 0 var(--hair-2), 6px 0 24px hsl(var(--tint) / .12); }
 
 /* Kachni double line round every work panel and post. */
-:root[data-skin="mithila"] :is(.panel, .post, .hrows, .notes, .prog, .copy, .newform) { border: 1px solid var(--hair-2); outline: 1px solid var(--hair-2); outline-offset: 3px; }
+:root[data-skin="mithila"] :is(.panel, .post, .hrows, .notes, .prog, .copy, .newform, .sgroup) { border: 1px solid var(--hair-2); outline: 1px solid var(--hair-2); outline-offset: 3px; }
 
 /* Buttons: Bharni vermilion fill, cream inner line, ink outline, a row of turmeric dots along the foot (Aashish likes it). */
 :root[data-skin="mithila"] .btn { box-shadow: inset 0 0 0 1px var(--hair-2); }

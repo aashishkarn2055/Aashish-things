@@ -31,7 +31,7 @@ function readUsage(logFile) {
   const lastTotal = res.map((o) => !o.model_usage_since_last_result).lastIndexOf(true);
   for (const [i, o] of res.entries()) {
     const models = o.model_usage_since_last_result || (i === lastTotal ? o.modelUsage : null) || {};
-    const run = { ms: o.duration_ms || 0, costUSD: 0, tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, model: Object.keys(models).join(",") };
+    const run = { at: o.written_at, ms: o.duration_ms || 0, costUSD: 0, tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, model: Object.keys(models).join(",") };
     for (const m of Object.values(models)) {
       run.costUSD += m.costUSD || 0;
       run.tokens.input += m.inputTokens || 0;
@@ -100,7 +100,7 @@ const readLearnerUsage = (f) => lines(f).map((l) => { try { return JSON.parse(l)
 const tryRead = (f, parse, dflt) => { try { return cached(f, parse) ?? dflt; } catch { return dflt; } };
 const ls = (d) => { try { return fs.readdirSync(d); } catch { return []; } };
 const arr = (f) => { const a = tryRead(f, readJson, []); return Array.isArray(a) ? a.filter((e) => e && typeof e === "object") : []; };
-const day = (t) => { const d = new Date(t); return t && !isNaN(d) ? d.toISOString().slice(0, 10) : ""; };
+const day = (t) => { const d = new Date(t); return t && !isNaN(d) ? d.toLocaleDateString("en-CA") : ""; }; // local, like the page's date filter
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const ratio = (a, b) => (b ? a / b : null);
 const tok = (t) => (t ? (t.input || 0) + (t.output || 0) + (t.cacheRead || 0) + (t.cacheWrite || 0) : 0);
@@ -124,7 +124,9 @@ function gitLessons(dir) { // { date: added rule lines } from lessons/*.md commi
   return value;
 }
 
-async function stats({ companies, jobDirs = new Map(), from, to, git = true }) {
+async function stats({ companies, jobDirs = new Map(), from, to, since, git = true }) {
+  // since = a rolling window (24 or 48 hours): anything timed before it falls out. Date-only lines keep the calendar day.
+  const hourly = {}, dayIn = (x) => (since && new Date(x) < new Date(since) ? "0000" : day(x));
   const inRange = (d) => (!from || d >= from) && (!to || d <= to);
   const jobs = new Map();
   const addJob = (dir) => { const j = tryRead(path.join(dir, "job.json"), readJson, null); if (j && j.id && !jobs.has(j.id)) jobs.set(j.id, { ...j, dir }); };
@@ -152,7 +154,7 @@ async function stats({ companies, jobDirs = new Map(), from, to, git = true }) {
     let roots = 0, changes = 0;
 
     for (const j of jobs.values()) {
-      if (j.brand !== slug || !inRange(day(j.created))) continue;
+      if (j.brand !== slug || !inRange(dayIn(j.created))) continue;
       await yieldOften();
       const lib = j.lib || "posts", m = mins(j.started, j.finished), wt = mins(j.created, j.started);
       c.requests++;
@@ -175,12 +177,12 @@ async function stats({ companies, jobDirs = new Map(), from, to, git = true }) {
 
     const L = lessons(dir);
     for (const e of arr(path.join(L, "finalized.json"))) {
-      if (!inRange(day(e.at))) continue;
+      if (!inRange(dayIn(e.at))) continue;
       c.finalized++;
       const j = jobs.get(e.job), h = j && j.finished ? (new Date(e.at) - new Date(j.finished)) / 3600000 : NaN;
       if (!isNaN(h)) finals.push(h);
     }
-    c.disliked = arr(path.join(L, "disliked.json")).filter((e) => inRange(day(e.at))).length;
+    c.disliked = arr(path.join(L, "disliked.json")).filter((e) => inRange(dayIn(e.at))).length;
 
     const learner = readLearnerLog(dir);
     const ok = learner.filter((r) => r.mode === "corrections" && r.result === "ok").map((r) => r.time).sort((a, b) => a - b);
@@ -198,21 +200,21 @@ async function stats({ companies, jobDirs = new Map(), from, to, git = true }) {
       if (first) delays.push((first - new Date(x.date)) / DAY); else c.openCorrections++;
     }
 
-    const runs = learner.filter((r) => inRange(day(r.time)));
+    const runs = learner.filter((r) => inRange(dayIn(r.time)));
     c.learnerRuns = runs.length;
     c.learnerFailed = runs.filter((r) => r.result !== "ok").length;
     const usage = tryRead(path.join(L, "log-learner.jsonl"), readLearnerUsage, []);
-    const used = usage.filter((u) => inRange(day(u.time)));
+    const used = usage.filter((u) => inRange(dayIn(u.time)));
     for (const u of used) {
-      const d = day(u.time), t = tok(u.tokens), usd = u.costUSD || 0;
+      const d = dayIn(u.time), t = tok(u.tokens), usd = u.costUSD || 0;
       spend(d, usd, t);
       const p = byProject.learner; p.costUSD += usd; p.tokens += t; p.minutes += (u.ms || 0) / 60000; p.runs++;
       step("learner", usd, t, u.ms);
-      if (typeof u.rulesBefore === "number" && typeof u.rulesAfter === "number") { add(row(d).lessons, slug, u.rulesAfter - u.rulesBefore); c.lessonsAdded += u.rulesAfter - u.rulesBefore; }
+      if (typeof u.rulesBefore === "number" && typeof u.rulesAfter === "number") { const h = d + " " + String(new Date(u.time).getHours()).padStart(2, "0"); add(hourly[h] ||= {}, slug, u.rulesAfter - u.rulesBefore); add(row(d).lessons, slug, u.rulesAfter - u.rulesBefore); c.lessonsAdded += u.rulesAfter - u.rulesBefore; }
     }
     T.notRecorded += Math.max(0, runs.length - used.length);
     if (git) {
-      const firstLog = usage.map((u) => day(u.time)).filter(Boolean).sort()[0];
+      const firstLog = usage.map((u) => dayIn(u.time)).filter(Boolean).sort()[0];
       for (const [d, k] of Object.entries(await gitLessons(dir))) {
         if ((firstLog && d >= firstLog) || !inRange(d)) continue;
         add(row(d).lessons, slug, k); row(d).lessonsSource = "git"; c.lessonsAdded += k;
@@ -228,7 +230,7 @@ async function stats({ companies, jobDirs = new Map(), from, to, git = true }) {
   }
   T.avgMinutes = mean(allMinutes);
   const days = Object.values(daily).filter((d) => d.date).sort((a, b) => (a.date < b.date ? -1 : 1));
-  return { totals: T, companies: out, daily: days, byProject, byStep, fixNotDoneList, skippedPairs };
+  return { totals: T, companies: out, daily: days, hourly, byProject, byStep, fixNotDoneList, skippedPairs };
 }
 
 // ---- storage(): bytes per company (Task 3) ----

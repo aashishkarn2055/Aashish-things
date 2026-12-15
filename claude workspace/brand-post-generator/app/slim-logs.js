@@ -166,8 +166,9 @@ function tidyJob(dir, j, postsDir, root, dry) {
     const p = path.join(dir, f), st = fs.statSync(p);
     if (!st.isFile()) continue;
     let same = false;
-    if (/^result-\d+\./.test(f)) {
-      const post = j.posts?.[f] && path.join(postsDir, j.posts[f]);
+    const pm = /^(?:result|export)-(\d+)\./.exec(f); // export-N: the JPG/WebP the post was made as (server.js publishPosts)
+    if (pm) {
+      const key = `result-${pm[1]}.png`, post = j.posts?.[key] && path.join(postsDir, j.posts[key]);
       if (!post) continue; // never reached posts\
       // differs: a thumbnail's post is a JPG made from it, so it goes to the bin, not deleted
       if (fs.existsSync(post)) same = fs.statSync(post).size === st.size && fs.readFileSync(post).equals(fs.readFileSync(p));
@@ -186,7 +187,8 @@ const WEEK = 7 * DAY;
 function trimLogs(root, dry) {
   const out = { n: 0, bytes: 0 }, comp = path.join(root, "Companies");
   const dirs = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(p, e.name)); } catch { return []; } };
-  for (const co of dirs(comp)) for (const job of dirs(path.join(co, "essentials"))) for (const f of fs.readdirSync(job)) {
+  const logDirs = [...dirs(comp).flatMap((co) => dirs(path.join(co, "essentials"))), ...dirs(path.join(root, ASSIST, "threads"))]; // + assistant threads
+  for (const job of logDirs) for (const f of fs.readdirSync(job)) {
     if (!/^log.*\.jsonl$/.test(f)) continue;
     const p = path.join(job, f), st = fs.statSync(p);
     if (Date.now() - st.mtimeMs < WEEK) continue;
@@ -215,8 +217,16 @@ function tidyJobs(root, dry) {
 // assets\deletable\unknown\ (kept 6 days): agent scratch in finished jobs (helper scripts, fonts, temp
 // folders) and stray files in a company folder. A new feature that saves a new kind of file MUST add it here:
 // test/clean-known-test.js fails until it does. Paths are relative, with "/".
-const JOB_KNOWN = /^(job\.json|log[^/]*\.jsonl|progress\.txt|prompt[^/]*\.txt|result\.json|chat-\d+\.txt|models\.json|[^/]+-brief\.md|blog\.md|plan\.md|check\.json|checked\.txt|flags\/flag-[^/]+|inbox\/msg-[^/]+|[^/]+\.(png|jpe?g|webp))$/i;
+const JOB_KNOWN = /^(job\.json|log[^/]*\.jsonl|progress\.txt|prompt[^/]*\.txt|result\.json|chat-\d+\.txt|handoff-\d+\.txt|models\.json|[^/]+-brief\.md|blog\.md|plan\.md|check\.json|checked\.txt|flags\/flag-[^/]+|inbox\/msg-[^/]+|[^/]+\.(png|jpe?g|webp))$/i;
 const CO_KNOWN = /^(CLAUDE\.md|\.claude\/.+|lessons\/.+|docs\/.+|posts\/.+|thumbnails\/.+|essentials\/.+|uploaded\.json|weeks\.json)$/;
+// In-app assistant (app/assistant.js, server.js, browser-lock.js), relative to its folder. browser.lock and
+// browser-wait.txt are live while a turn runs: known, so a Clean never moves them. push.json = phone alert keys + devices.
+const ASSIST_KNOWN = /^(threads\/t-[^/]+\/(thread\.json|messages\.jsonl|log-\d+\.jsonl|models\.json|progress\.txt|handoff-\d+\.txt|browser-wait\.txt|uploads\/.+|approvals\/approval-\d+\.json)|assets\/.+|browser\.lock|push\.json)$/;
+const ASSIST = path.join("claude workspace", "brand-post-generator", "assistant"); // under the project root
+// The threads under <root>\...\assistant\threads that no turn is using (a readable thread.json, status not "running").
+const idleThreads = (root) => subdirs(path.join(root, ASSIST, "threads")).filter((d) => {
+  try { return JSON.parse(fs.readFileSync(path.join(d, "thread.json"), "utf8")).status !== "running"; } catch { return false; }
+});
 const subdirs = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(p, e.name)); } catch { return []; } };
 const filesIn = (d, rel = "") => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? filesIn(path.join(d, e.name), rel + e.name + "/") : [rel + e.name]);
 const dropEmpty = (d) => { for (const s of subdirs(d)) { dropEmpty(s); if (!fs.readdirSync(s).length) fs.rmdirSync(s); } };
@@ -236,6 +246,14 @@ function health(root, dry) {
       if (moved && !dry) dropEmpty(job);
     }
   }
+  // The assistant folder: threads with a turn on (or not made yet) are never touched, like running jobs.
+  const as = path.join(root, ASSIST), idle = new Set(idleThreads(root).map((d) => path.basename(d)));
+  for (const rel of fs.existsSync(as) ? filesIn(as) : []) {
+    const t = /^threads\/([^/]+)\//.exec(rel);
+    if ((t && !idle.has(t[1])) || ASSIST_KNOWN.test(rel)) continue;
+    move(path.join(as, rel), path.join(bin, "assistant", rel));
+  }
+  if (!dry) for (const id of idle) dropEmpty(path.join(as, "threads", id));
   return out;
 }
 
@@ -301,11 +319,11 @@ const mb = (b) => (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + " MB";
 function report(r) { return r.items.length ? r.items.map((i) => `- ${i.root}: ${i.what} (${mb(i.bytes)})`).join("\n") + `\n${r.done ? "Freed" : "Total"}: ${mb(r.bytes)}` : "Nothing to clean."; }
 
 // node app/slim-logs.js --preview | --all      (Clean up.cmd shows the preview, asks, then runs --all)
-if (require.main === module && /^--(all|preview)$/.test(process.argv[2] || "")) { console.log(report(cleanup(ROOTS, process.argv[2] === "--preview"))); return; }
+if (require.main === module && /^--(all|preview)$/.test(process.argv[2] || "")) { console.log(report(cleanup(ROOTS, process.argv[2] === "--preview", undefined, "D:\\Aashish-things-share"))); return; }
 if (require.main === module) {
   if (!process.argv[2] || !fs.existsSync(process.argv[2])) { console.error("usage: node app/slim-logs.js --preview | --all | <Companies folder>"); process.exit(1); }
   const r = slimLogs(path.resolve(process.argv[2]));
   console.log(`slimmed ${r.n} logs: ${(r.before / 1e6).toFixed(0)} MB -> ${(r.after / 1e6).toFixed(0)} MB`);
 }
 
-module.exports = { slimLine, slimLogs, trimNotes, health, JOB_KNOWN, CO_KNOWN, scratchImages, deadJobImages, tidyJob, tidyJobs, trimLogs, flush, cleanup, report, ROOTS, DAY };
+module.exports = { slimLine, slimLogs, trimNotes, health, JOB_KNOWN, CO_KNOWN, ASSIST_KNOWN, scratchImages, deadJobImages, tidyJob, tidyJobs, trimLogs, flush, cleanup, report, ROOTS, DAY };

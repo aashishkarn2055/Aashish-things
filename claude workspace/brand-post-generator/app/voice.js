@@ -1,10 +1,13 @@
 // Voice input for the studio's text boxes: local speech-to-text (app/voice/stt.py, faster-whisper on this PC),
 // the user's learned corrections ("CPZ" -> "Shipez"), and Claude's grammar tidy.
 //   POST /api/voice          {audio: base64}       -> {raw, text}   (text = raw, instantly cleaned, learned fixes applied)
+//   POST /api/voice          {load: true}          -> {}            (voice mode opened: start the engine)
 //   POST /api/voice/clean    {text}                -> {text}        (instant clean-up on this PC, app/voice/cleanup.py)
 //   POST /api/voice/learn    {heard, correct}      -> {fixes}
 //   POST /api/voice/forget   {heard}               -> {fixes}
 //   GET  /api/voice/words                          -> {fixes, hints}
+//   POST /api/voice/say      {text}                -> {wav: base64} (one sentence read aloud, app/voice/tts.py)
+//   POST /api/voice/say      {load: true}          -> {}            (the chat page opened: start the engine, it needs about 20 s)
 //   POST /api/voice/tidy     {text}                -> {text}        (Claude polish: slower, optional)
 // Learned words live in app/voice/words.json (plain JSON the user can open and edit).
 const fs = require("fs");
@@ -14,6 +17,7 @@ const { spawn } = require("child_process");
 const DIR = path.join(__dirname, "voice");
 const WORDS = path.join(DIR, "words.json");
 const PY = path.join(DIR, "venv", "Scripts", "python.exe");
+const SAY_PY = path.join(process.env.APPDATA || "", "VoiceStudio", "runtime", "project", ".venv", "Scripts", "python.exe");
 // Always listened for: the product and freight words the user says most (company names come from the brand kits).
 const BASE = ["Shipez", "Shipez.ai", "LCL", "FCL", "Ro-Ro", "drayage", "NVOCC", "BCO", "reefer", "3c", "eyebrow", "subheading", "ChatGPT"];
 
@@ -32,13 +36,14 @@ function applyFixes(text) {
     .reduce((t, h) => t.replace(new RegExp(`(^|[^\\w])${escRe(h)}(?![\\w])`, "gi"), (_, pre) => pre + fixes[h]), text);
 }
 
-// One long-lived worker, so the model loads once (about 2 s) instead of on every recording.
+// One long-lived worker per engine, so its model loads once (a few seconds) instead of on every call.
+const engine = (py, script, missing) => {
 let worker = null, seq = 0;
 const waiting = new Map();
-function stt(msg) {
-  if (!fs.existsSync(PY)) return Promise.reject(new Error("Voice isn't installed (app/voice/venv missing)."));
+return (msg) => {
+  if (!fs.existsSync(py)) return Promise.reject(new Error(missing));
   if (!worker) {
-    worker = spawn(PY, [path.join(DIR, "stt.py")], { cwd: DIR, windowsHide: true });
+    worker = spawn(py, [path.join(DIR, script)], { cwd: DIR, windowsHide: true });
     let buf = "";
     worker.stdout.on("data", (d) => {
       buf += d; let i;
@@ -50,6 +55,7 @@ function stt(msg) {
     worker.stderr.on("data", () => {}); // model download / symlink warnings
     worker.on("exit", () => { worker = null; for (const w of waiting.values()) w.fail(new Error("The speech engine stopped. Try again.")); waiting.clear(); });
   }
+  if (!msg) return Promise.resolve(); // only start it
   const id = ++seq;
   return new Promise((ok, fail) => {
     // A hung worker would fail every later call too: kill its whole tree (venv python.exe is a launcher with a child) so the next call starts fresh.
@@ -57,7 +63,10 @@ function stt(msg) {
     waiting.set(id, { ok: (v) => { clearTimeout(t); ok(v); }, fail: (e) => { clearTimeout(t); fail(e); } });
     worker.stdin.write(JSON.stringify({ id, ...msg }) + "\n");
   });
-}
+};
+};
+const stt = engine(PY, "stt.py", "Voice isn't installed (app/voice/venv missing).");
+const tts = engine(SAY_PY, "tts.py", "The reading voice needs VoiceStudio on this PC.");
 
 function tidy(text, claudeBin, brands) {
   const bin = claudeBin();
@@ -88,6 +97,7 @@ async function handle(req, res, p, { readBody, json, claudeBin, brands }) {
   if (req.method !== "POST") return false;
   const b = await readBody(req);
   if (p === "/api/voice") {
+    if (b.load) return await stt().catch(() => {}), json(res, 200, {}), true;
     if (typeof b.audio !== "string" || !b.audio) return json(res, 400, { error: "No recording." }), true;
     const r = await stt({ audio: b.audio, hints: hints(brands()) });
     return json(res, 200, { raw: r.raw, text: applyFixes(r.text) }), true;
@@ -95,6 +105,12 @@ async function handle(req, res, p, { readBody, json, claudeBin, brands }) {
   if (p === "/api/voice/clean") {
     const text = String(b.text || "").slice(0, 4000);
     return json(res, 200, { text: text.trim() ? applyFixes((await stt({ clean: text })).text) : text }), true;
+  }
+  if (p === "/api/voice/say") {
+    if (b.load) return await tts().catch(() => {}), json(res, 200, {}), true; // not installed: the page uses the browser's voice
+    const say = String(b.text || "").slice(0, 1000).trim();
+    if (!say) return json(res, 400, { error: "Nothing to say." }), true;
+    return json(res, 200, { wav: (await tts({ say })).wav }), true;
   }
   if (p === "/api/voice/learn") {
     const heard = String(b.heard || "").trim().toLowerCase(), correct = String(b.correct || "").trim();

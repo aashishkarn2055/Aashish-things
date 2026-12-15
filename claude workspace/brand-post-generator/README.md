@@ -103,7 +103,8 @@ Double-click **`Brand Post Studio.cmd`** (or `node app/server.js`), it opens htt
 - `logos/<slug>/`: original logos to upload to ChatGPT; `fonts/`: brand fonts
 - `render-service/`: local HTML-to-PNG helper, used to fit images to exactly 1080 x 1350
 - `workflow/build-workflow.js`: generates `workflow/brand-post-generator.n8n.json` (the brief code; rebuilt automatically)
-- `workflow/make-brief.js`, `identify.js`, `fit-post.js`, `font-sample.js`: used by Studio jobs
+- `workflow/make-brief.js`, `identify.js`, `fit-post.js` (`--size WxH`), `export-post.js` (JPG/WebP under a max KB), `font-sample.js`: used by Studio jobs.
+  Output chip (Create > Post): the job's `output` {w,h,format,maxKB}; a JPG/WebP post is published to posts\ as that file, the PNG master is tidied away.
 
 ## Run it
 

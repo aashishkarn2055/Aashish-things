@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Design with Aashish</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
@@ -26,6 +26,7 @@
     window.setSkin = (s) => { try { localStorage.setItem("bps-skin", s); } catch {} document.documentElement.dataset.skin = s; };
     // Card size (like Explorer's View > Small / Medium / Large / Extra large icons), set before paint so nothing jumps.
     try { document.documentElement.dataset.size = ({ s: 1, m: 1, l: 1 })[localStorage.getItem("bps-size")] ? localStorage.getItem("bps-size") : "m"; } catch { document.documentElement.dataset.size = "m"; }
+    try { document.documentElement.classList.toggle("nosb", localStorage.getItem("bps-nosb") === "1"); } catch {} // sidebar hidden with its button
     sys.addEventListener("change", (e) => { if (!saved()) apply(e.matches ? "dark" : "light"); });
     addEventListener("DOMContentLoaded", () => {
       const b = document.getElementById("theme");
@@ -227,6 +228,9 @@
   .vbox .vbtn:hover { background: var(--hair); }
   .vbox .vbtn svg { width: 16px; height: 16px; }
   .vbox .vmic.on { background: var(--bad); }
+  /* Chat boxes start one line high: no free space at the bottom, so the icon sits beside the text and the message gets its own line below it. */
+  :is(.asbox, .rbox) .vbox { display: flex; flex-wrap: wrap; align-items: flex-end; } :is(.asbox, .rbox) .vbox > textarea { flex: 1 1 0; min-width: 0; }
+  :is(.asbox, .rbox) .vbar { display: contents; } :is(.asbox, .rbox) .vmsg { order: 1; flex: 1 0 100%; } :is(.asbox, .rbox) .vmsg:empty { display: none; }
   .vmic { width: 34px; height: 34px; display: grid; place-items: center; } .vmic svg { width: 17px; height: 17px; }
   .vmic.on { background: var(--bad); color: #fff; animation: vpulse 1.4s ease-in-out infinite; }
   @keyframes vpulse { 50% { box-shadow: 0 0 0 6px var(--bad-soft); } }
@@ -361,8 +365,8 @@
   .rbox .fimgs { padding: 12px 14px 0; }
   .rbox .fimgs img { width: 52px; height: 52px; border-radius: 12px; }
   .pcard .rbox textarea, .pcard .rbox textarea:focus { border: 0; box-shadow: none; background: transparent; width: 100%;
-    min-height: 26px; max-height: 40vh; padding: 12px 84px 2px 16px; resize: none; line-height: 1.45; field-sizing: content; }
-  .rbox .vbox > .vbar { bottom: 0; }
+    min-height: 26px; max-height: 40vh; padding: 12px 8px 2px 16px; resize: none; line-height: 1.45; field-sizing: content; }
+  .rbox .vmsg { padding: 4px 16px 0; } .rbox .vfix { margin-right: 8px; }
   .rfoot { display: flex; align-items: center; gap: 8px; padding: 4px 8px 8px; }
   .rfoot .meter { font-size: 12px; letter-spacing: .01em; }
   .ricon, .rsend { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
@@ -456,6 +460,10 @@
   :is(.selbar, .sect-btns, .jhead) .btn.danger { background: #e5352b; color: #fff; } :is(.selbar, .sect-btns, .jhead) .btn.danger:disabled { opacity: .45; cursor: default; }
   .vbar .btn.vdel { margin-right: auto; } .vbar .btn.vdel:hover { background: #e5352b; }
   .wide .post img, .results.wide .ghost { aspect-ratio: 16/9 !important; } /* blog thumbnails */
+  /* Every card is the same size: the picture sits whole inside the frame (banner, A4, story...), never cropped, never a taller or shorter card. */
+  .post:not(.asasset) .frame { aspect-ratio: 4/5; background: var(--surface-2); }
+  .wide .post:not(.asasset) .frame { aspect-ratio: 16/9; }
+  .post:not(.asasset) .frame img { height: 100%; aspect-ratio: auto; object-fit: contain; }
   .post img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; cursor: zoom-in; background: var(--surface-2); transition: transform .6s var(--ease); }
   .post:hover img { transform: scale(1.025); }
   .post .foot { display: grid; gap: 12px; padding: 14px 14px 16px; }
@@ -500,16 +508,224 @@
   .vbar .btn { background: rgba(255,255,255,.16); color: #fff; } .vbar .btn.primary { background: var(--accent); }
   @media (max-width: 600px) { .vwrap { grid-template-columns: 1fr; } .vnav { display: none; } .vimg { max-width: 94vw; } }
 
-  .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: var(--canvas); padding: 11px 18px; border-radius: 999px; font-size: 14px; font-weight: 550; transition: opacity .25s var(--ease), transform .25s var(--ease); pointer-events: none; z-index: 80; max-width: 92vw; }
-  .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  .cleanup { position: fixed; right: 20px; bottom: 20px; z-index: 70; width: min(440px, calc(100vw - 40px)); background: var(--surface); color: var(--ink); border: 1px solid var(--hair-2); border-radius: var(--r-md); padding: 16px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.18); font-size: 14px; }
-  .cleanup h3 { margin: 0 0 6px; font-size: 15px; } .cleanup pre { white-space: pre-wrap; font: 12.5px/1.5 inherit; color: var(--ink-soft); max-height: 220px; overflow: auto; margin: 0 0 12px; }
-  .cleanup .row { display: flex; gap: 8px; justify-content: flex-end; }
-  /* Filled accent so it stands out from the white/grey page (Aashish: "same color, unnoticeable"). */
-  .cleanup { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 14px 44px rgba(0,0,0,.35); }
-  .cleanup pre { color: rgba(255,255,255,.9); }
-  .cleanup .btn { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); }
-  .cleanup .btn.primary { background: #fff; color: var(--accent); border-color: #fff; font-weight: 600; }
+  /* Short message after an action. A popover, so it also shows above an open dialog. toast() sets --tb (above the bottom bar) and
+     --tl/--tr (centred over that bar, or over the page beside the sidebar). Centred with margins: left 50% halved the width and folded the text. */
+  .toast { position: fixed; inset: auto var(--tr, 0) var(--tb, 28px) var(--tl, 0); margin: 0 auto; width: fit-content; max-width: min(440px, calc(100vw - 32px)); overflow: visible;
+    align-items: flex-start; gap: 10px; padding: 11px 16px 11px 12px; border: 0; border-radius: 14px; background: var(--surface); color: var(--ink);
+    box-shadow: 0 0 0 1px var(--hair-2), var(--shadow-lift); font-size: 14px; line-height: 20px; font-weight: 550; text-align: left; overflow-wrap: anywhere; text-wrap: pretty; pointer-events: none;
+    opacity: 0; transform: translateY(8px); transition: opacity .16s var(--ease), transform .16s var(--ease), display .16s allow-discrete, overlay .16s allow-discrete; }
+  .toast:popover-open { display: flex; opacity: 1; transform: none; transition-duration: .26s; }
+  @starting-style { .toast:popover-open { opacity: 0; transform: translateY(8px); } }
+  .toast svg { flex: none; width: 20px; height: 20px; padding: 4px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); } .toast.bad svg { background: var(--bad-soft); color: var(--bad); }
+  /* Weekly clean-up: a card in the page itself, under the tab bar, so it never covers anything (Aashish, 2026-12-12). */
+  .cleanup { --pad: clamp(16px, 3.2vw, 56px); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; margin: 14px auto 0; width: calc(100% - 2 * var(--pad)); max-width: 1448px;
+    padding: 14px 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), var(--shadow); font-size: 14px; }
+  .cleanup[hidden], body:has(#asroot) .cleanup { display: none; } /* the chat keeps all its room; the card waits on the other pages */
+  .clic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); } .clic svg { width: 18px; height: 18px; }
+  .cltext b { display: block; font-size: 15px; font-weight: 650; letter-spacing: -.01em; } .cltext span { color: var(--ink-soft); font-size: 13.5px; }
+  .clrow { display: flex; gap: 12px; }
+  .clmore { grid-column: 2 / -1; font-size: 13px; color: var(--ink-soft); } .clmore summary { cursor: pointer; width: fit-content; padding: 4px 0; color: var(--accent); font-weight: 600; }
+  .clmore ul { margin: 4px 0 0; padding: 0; list-style: none; max-height: 40vh; overflow: auto; } .clmore li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--hair); overflow-wrap: anywhere; } .clmore li b { flex: none; font-weight: 600; color: var(--ink); }
+  @media (max-width: 600px) { .cleanup { grid-template-columns: auto minmax(0, 1fr); } .clrow { grid-column: 1 / -1; margin-top: 8px; } .clrow .btn { flex: 1; min-height: 42px; justify-content: center; } .clmore { grid-column: 1 / -1; } }
+
+  /* Assistant page (Stats > chat icon). Apple-style: a quiet glass sidebar, one reading column, a floating composer.
+     Colours come only from the theme variables, so every Studio theme and dark mode still fit. */
+  /* One slim row (back, name, New chat, Chat/Assets); the chat fills the rest of the window, so the page itself does not scroll. */
+  body:has(#asroot) .maincol { height: max(100dvh, 560px); }
+  body:has(#asroot) #view { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 8px; padding-bottom: 14px; }
+  body:has(#asroot) #view .jhead { flex: none; flex-wrap: nowrap; margin: 0; padding-bottom: 0; background: none; }
+  .ashead { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; } .ashead .hback { align-self: center; margin: 0; } .ashead + .seg { flex: none; margin: 0; }
+  .ashead .display { margin: 0; font-size: 20px; letter-spacing: -.02em; white-space: nowrap; }
+  .as { --as-h: 100%; --as-col: max(20px, calc((100% - 820px) / 2)); flex: 1; min-height: 0;
+    display: grid; grid-template: minmax(0, 1fr) / 248px minmax(0, 1fr); margin-top: 12px; overflow: hidden;
+    border-radius: 22px; background: var(--surface); box-shadow: 0 0 0 1px var(--hair), var(--shadow); } /* one surface: chats left, the chat right */
+  .asside { display: grid; grid-template-rows: minmax(0, 1fr); padding: 12px; background: color-mix(in srgb, var(--canvas) 45%, transparent); box-shadow: inset -1px 0 0 var(--hair); }
+  .asnew { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 0; border-radius: 12px;
+    background: var(--hair); color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: -.01em; cursor: pointer;
+    transition: background .2s var(--ease), transform .12s var(--ease); }
+  .asnew svg { width: 16px; height: 16px; } .asnew:hover { background: var(--hair-2); }
+  .asnew:active, .asthb:active, .assend:active, .asplus:active, .asstart:active { transform: scale(.96); }
+  #aslist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; overflow: auto; align-content: start; margin: 0 -4px; padding: 0 4px; overscroll-behavior: contain; }
+  .asth { display: flex; align-items: center; border-radius: 10px; transition: background .18s var(--ease); }
+  .asth:hover { background: var(--hair); } .asth.on { background: var(--accent-soft); } .asth.on .asthb { color: var(--accent); font-weight: 600; }
+  .asth > button { border: 0; background: none; color: var(--ink); cursor: pointer; font: inherit; min-height: 36px; transition: transform .12s var(--ease); }
+  .asthb { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 10px; text-align: left; font-size: 14px; letter-spacing: -.005em; }
+  .asthb span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aspin { width: 30px; display: grid; place-items: center; opacity: 0; transition: opacity .18s var(--ease); }
+  .asth:hover .aspin, .aspin:focus-visible { opacity: .55; } .aspin.on { opacity: 1; color: var(--accent); } .aspin svg { width: 14px; height: 14px; }
+  @media (hover: hover) { .asth:not(:hover, :focus-within) .aspin:not(.on) { width: 0; padding: 0; overflow: hidden; } } /* the name gets the room until you point at the row */
+  @media (hover: none) { .aspin { opacity: .4; } }
+  .asmain { min-width: 0; height: var(--as-h); } #asassets { max-height: 100%; overflow: auto; align-content: start; border: 0; outline: 0; border-radius: 0; background: none; box-shadow: none; padding: 20px; }
+  .aschat { display: flex; flex-direction: column; height: var(--as-h); }
+  .aschat[hidden] { display: none; }
+  .asmsgs { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 20px; padding: 28px var(--as-col) 30px; overscroll-behavior: contain;
+    --fade: linear-gradient(transparent, #000 22px, #000 calc(100% - 28px), transparent); -webkit-mask-image: var(--fade); mask-image: var(--fade); } /* text fades at both ends instead of a hard cut */
+  /* Finished steps: one quiet line; a tap opens the list. */
+  .assteps { align-self: flex-start; max-width: 100%; margin-left: -10px; font-size: 13px; color: var(--ink-soft); }
+  .assteps summary { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 32px; padding: 4px 12px 4px 10px; border-radius: 10px; font-weight: 550; list-style: none; cursor: pointer; transition: background .18s var(--ease); }
+  .assteps summary::-webkit-details-marker { display: none; } .assteps summary:hover, .assteps[open] summary { background: var(--hair); } .assteps summary:active { background: var(--hair-2); }
+  .assteps summary span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .assteps summary::after { content: ""; flex: none; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg); transition: transform .2s var(--ease); } .assteps[open] summary::after { transform: translateY(-2px) rotate(45deg); }
+  .assteps svg { flex: none; width: 14px; height: 14px; }
+  .asstep { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 8px 0 0 10px; padding-left: 14px; border-left: 1.5px solid var(--hair-2); } .asstep b { color: var(--ink); font-weight: 600; } .asstep .meta { font-size: 12px; }
+  .asstep p { flex-basis: 100%; margin: 0; font: 12px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .asdown { position: absolute; top: -46px; left: 50%; z-index: 4; width: 36px; height: 36px; margin-left: -18px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; color: var(--ink);
+    background: color-mix(in srgb, var(--surface-2) 78%, transparent); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 0 0 1px var(--hair-2), var(--shadow-lift); animation: asin .24s var(--ease); transition: transform .12s var(--ease); }
+  .asdown[hidden], body:has(#appop:not([hidden])) .asdown { display: none; } .asdown svg { width: 17px; height: 17px; transform: rotate(180deg); } .asdown:active { transform: scale(.92); }
+  .asmsgs:has(.asmsg) ~ .ascomp .ashint { display: none; } /* said once, on an empty chat */
+  .asmsg { line-height: 1.6; font-size: 15.5px; letter-spacing: -.005em; overflow-wrap: anywhere; }
+  .asmsg.me { align-self: flex-end; max-width: 78%; white-space: pre-wrap; background: color-mix(in srgb, var(--accent) 15%, var(--surface)); color: var(--ink); padding: 9px 15px; border-radius: 20px 20px 6px 20px; }
+  .asmsg.md p { margin: 0 0 .55em; } .asmsg.md > :last-child { margin-bottom: 0; }
+  .asmsg.md .ash { font-weight: 650; font-size: 1.06em; letter-spacing: -.012em; margin: .9em 0 .35em; } .asmsg.md .ash:first-child { margin-top: 0; }
+  .asmsg.md ul, .asmsg.md ol { margin: .15em 0 .7em; padding-left: 1.3em; } .asmsg.md li { margin: .25em 0; }
+  .asmsg code { font: 13.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace; background: var(--hair); padding: 1px 5px; border-radius: 6px; }
+  .asmsg pre { margin: .4em 0 .8em; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hair); overflow: auto; }
+  .asmsg pre code { background: none; padding: 0; white-space: pre; }
+  .asmsg .mono { font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre; overflow-x: auto; margin: 0; }
+  .ashear { display: grid; place-items: center; width: 32px; height: 32px; margin: 6px 0 0 -8px; border: 0; border-radius: 50%; background: none; color: var(--ink-soft); cursor: pointer; } .ashear:hover { background: var(--hair); color: var(--ink); } .ashear svg { width: 17px; height: 17px; } .ashear.on { color: var(--bad); } @media (pointer: coarse) { .ashear { width: 44px; height: 44px; margin-left: -13px; } }
+  .asmsg .chip { margin-top: 4px; } .asmsg hr { border: 0; height: 1px; background: var(--hair-2); margin: 1em 0; }
+  .asfn { opacity: .8; font-size: 12.5px; margin-top: 4px; }
+  .asdots { display: inline-flex; gap: 5px; padding: 8px 0; } .asdots i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-soft); animation: asdot 1.2s var(--ease) infinite; }
+  .asdots i:nth-child(2) { animation-delay: .15s; } .asdots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes asdot { 0%, 80%, 100% { opacity: .25; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+  @keyframes asin { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+  .ascard { border-radius: 14px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px;
+    background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hair); }
+  .ascard { overflow-wrap: anywhere; } /* a long path must not widen the phone's chat */
+  .ascard .help { flex-basis: 100%; margin: 0; }
+  .ascard.appr { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; padding: 16px; border-radius: 18px; background: var(--surface-2); box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 45%, transparent), var(--shadow); }
+  .asmsgs .appr > b { font-size: 15px; letter-spacing: -.01em; } .asmsgs .appr summary { width: fit-content; padding: 2px 0; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .asmsgs .appr .asrow { display: flex; justify-content: flex-end; gap: 8px; } .asmsgs .appr .btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
+  .apwhat code, .apwhat pre { font-size: 12.5px; } .apwhat pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; background: var(--surface); padding: 8px 10px; border-radius: 8px; }
+  .apwhat pre.old { background: var(--bad-soft); } .apwhat pre.add { background: var(--ok-soft); }
+  /* Another chat waits for Approve: a popup just above the bottom bar; it stays until decided or hidden. One plain question; an edit's code stays
+     folded (Aashish does not read it). Commands, and edits outside Approve all, show in full. apPlace() sets --p*. */
+  .ascard.appop { position: fixed; z-index: 70; inset: auto var(--pr, 0) var(--pb, 28px) var(--pl, 0); margin: 0 auto; width: min(420px, calc(100vw - 24px)); gap: 12px; padding: 14px; border-radius: 20px;
+    background: var(--surface); box-shadow: 0 0 0 1px var(--hair-2), var(--shadow-lift); animation: asin .26s var(--ease) both; }
+  .appop[hidden] { display: none !important; }
+  .appop .aptop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .appop .aptop b, .appop .aptop .meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .appop .aptop b { font-size: 15px; line-height: 20px; font-weight: 650; letter-spacing: -.01em; } .appop .aptop .meta { font-size: 13px; line-height: 18px; }
+  .appop .apx { width: 44px; height: 44px; margin: -6px -8px -6px -6px; border: 0; background: none; color: var(--ink-soft); font-size: 22px; line-height: 1; cursor: pointer; }
+  .appop .apmid { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; font-size: 13px; }
+  .appop .apmid details { display: contents; } .appop .apmid details::details-content { flex: 1 0 100%; order: 3; }
+  .appop summary, .appop .apopen { padding: 5px 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .appop .apopen { margin-left: auto; }
+  .appop .apwhat { max-height: min(180px, 24dvh); margin-top: 4px; overflow: auto; border-radius: 12px; }
+  .appop .apwhat pre { max-height: none; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); } .appop .apwhat code { color: var(--ink-soft); font-size: 12px; }
+  .appop .apwhat pre.old, .appop .apwhat pre.add { margin-top: 6px; } .appop .apwhat pre.old { background: var(--bad-soft); } .appop .apwhat pre.add { background: var(--ok-soft); }
+  .appop .apcmd { max-height: min(84px, 18dvh); margin: 0; }
+  .appop .asrow { display: flex; gap: 8px; } .appop .asrow .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; font-size: 14px; white-space: nowrap; }
+  @media (max-height: 480px) { .ascard.appop { gap: 6px; padding: 10px 12px; } .appop .apwhat { max-height: 48px; } .appop .asrow .btn { min-height: 40px; } }
+  body:has(#appop:not([hidden])) .ascomp { padding-top: calc(var(--ph, 190px) + 18px); } /* the chat makes room, so no text is covered */
+  .asnote { color: var(--ink-soft); font-size: 13px; margin: 0; }
+  #asnote { text-align: center; padding: 0 0 8px; }
+  .ascomp { position: relative; padding: 0 calc(var(--as-col) - 12px) 12px; }
+  body:has(.toast:popover-open):has(#appop[hidden]) .ascomp { padding-top: calc(var(--th, 42px) + 18px); } body:has(.toast:popover-open):has(#appop:not([hidden])) .ascomp { padding-top: calc(var(--ph, 190px) + var(--th, 42px) + 26px); } /* the chat makes room for a message, so no text is covered */
+  .asbox { display: grid; gap: 4px; padding: 8px 8px 8px 14px; border-radius: 24px; background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+    box-shadow: 0 0 0 1px var(--hair-2), 0 10px 30px rgba(0,0,0,.08); transition: box-shadow .2s var(--ease); }
+  .asbox:focus-within { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent), 0 10px 30px rgba(0,0,0,.08); }
+  #asinput { min-height: 28px; max-height: 220px; padding: 6px 2px; border: 0; border-radius: 0; background: none; box-shadow: none; resize: none; font-size: 16px; line-height: 1.5; }
+  #asinput:focus, #asinput:focus-visible { outline: none; box-shadow: none; }
+  .asbox .asrow { display: flex; align-items: center; gap: 6px; }
+  .asplus { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--hair); color: var(--ink); display: grid; place-items: center; cursor: pointer;
+    transition: background .18s var(--ease), transform .12s var(--ease); } .asplus:hover { background: var(--hair-2); } .asplus svg { width: 17px; height: 17px; }
+  div#asinput { overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; } div#asinput:empty::before { content: attr(data-ph); color: var(--ink-soft); pointer-events: none; }
+  .asbox select.asmodel { width: auto; min-height: 34px; padding: 0 30px 0 12px; border: 0; border-radius: 999px; background-color: transparent; color: var(--ink-soft); font-size: 13px; font-weight: 500; background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; }
+  .asbox select.asmodel:hover { background-color: var(--hair); } .asbox select.asmodel:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+  .assend { flex: none; margin-left: auto; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink, #fff); display: grid; place-items: center; cursor: pointer;
+    transition: transform .12s var(--ease), opacity .2s var(--ease); } .assend svg { width: 18px; height: 18px; } .assend[hidden] { display: none; } .assend:disabled { opacity: .4; cursor: default; }
+  .assend.stop { background: var(--ink); color: var(--surface); } .assend.stop svg { width: 13px; height: 13px; fill: currentColor; }
+  .ashint, .asctx { margin: 7px 0 0; text-align: center; font-size: 12px; color: var(--ink-soft); }
+  @media (max-height: 480px) { .asctx { display: none; } } /* phone keyboard open: the room goes to the chat */
+  .asfiles { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; } .asfiles:empty { display: none; } .asfiles .x { border: 0; background: none; cursor: pointer; color: inherit; font-size: 15px; }
+  .asskills { position: absolute; bottom: calc(100% + 6px); left: calc(var(--as-col) - 12px); right: calc(var(--as-col) - 12px); z-index: 5; display: grid; padding: 6px; max-height: 280px; overflow: auto;
+    border-radius: 16px; background: color-mix(in srgb, var(--surface) 88%, transparent); box-shadow: 0 0 0 1px var(--hair), var(--shadow-lift);
+    backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); transform-origin: bottom center; animation: asin .28s var(--ease) both; }
+  .asskills[hidden] { display: none; }
+  .asskills button { border: 0; background: none; color: var(--ink); text-align: left; padding: 8px 10px; border-radius: 10px; cursor: pointer; display: grid; font: inherit; }
+  .asskills button:hover, .asskills button:focus-visible { background: var(--hair); } .asskills span { color: var(--ink-soft); font-size: 12.5px; }
+  .asempty { margin: auto; padding: 24px 0; max-width: 540px; display: grid; justify-items: center; gap: 10px; text-align: center; animation: asin .5s var(--ease) both; }
+  .asorb { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); } .asorb svg { width: 28px; height: 28px; }
+  .asempty h2 { margin: 6px 0 0; font-size: 28px; line-height: 1.12; letter-spacing: -.024em; font-weight: 650; }
+  .asempty p { margin: 0; color: var(--ink-soft); }
+  .asstarts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .asstart { border: 0; border-radius: 999px; padding: 9px 15px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hair-2); color: var(--ink); font-size: 13.5px; cursor: pointer;
+    transition: background .18s var(--ease), transform .12s var(--ease); } .asstart:hover { background: var(--hair); }
+  .asassets { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; } .asassets[hidden] { display: none; }
+  .asassets { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  /* Post-style cards: whole image shown (logos and posts alike), name + time, the same corner buttons as a post */
+  .asasset .frame > a { display: block; } .asasset img, .asicon { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: var(--surface-2); }
+  .assound { padding: 60px 12px 14px; background: var(--surface-2); } .assound audio { display: block; width: 100%; } /* the corner buttons sit above the player */
+  .asicon { display: grid; place-items: center; color: var(--ink-soft); } .asicon svg { width: 36px; height: 36px; }
+  .asasset .btn.sm { text-decoration: none; } .asasset select.btn { width: 100%; cursor: pointer; text-align: center; }
+  /* Files Claude made, in the chat: the Assets cards. One file shows large in its own shape, more make a grid. */
+  .asmade { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; } .asmade.one { grid-template-columns: minmax(0, 420px); }
+  .asmade .post { box-shadow: 0 0 0 1px var(--hair-2), var(--shadow); } .asmade .post:hover { transform: none; } .asmade .del { opacity: 1; transform: none; }
+  .asmade { align-items: start; } .asmade .foot-top { flex-wrap: wrap; } .asmade .foot-top .vname { flex-basis: 100%; } .asmade .asicon { aspect-ratio: 16 / 9; }
+  .asmade.one img { height: auto; max-height: 460px; } /* starts as 4:5, the tallest it can be, so the chat only gets shorter when it loads */
+  /* While Claude makes an image or PDF: a field of dots with two soft lights that drift over it */
+  .asmaking { flex: none; width: min(100%, 320px); } .asmaking p { display: flex; justify-content: space-between; margin: 0 0 12px; font-size: 15px; color: var(--ink-soft); } .asmaking time { font-variant-numeric: tabular-nums; }
+  .asfield { position: relative; aspect-ratio: 1; --dots: radial-gradient(circle, currentColor 1.2px, transparent 1.7px) 0 0 / 16px 16px; color: var(--ink-soft); } .asfield::before, .asfield::after { content: ""; position: absolute; inset: 0; background: var(--dots); }
+  .asfield::before { opacity: .28; } .asfield::after { color: var(--accent); --m: radial-gradient(closest-side, #000, transparent) no-repeat; -webkit-mask: var(--m), var(--m); mask: var(--m), var(--m); -webkit-mask-size: 75% 75%; mask-size: 75% 75%;
+    -webkit-mask-position: 0 0, 100% 100%; mask-position: 0 0, 100% 100%; animation: asfield 7s ease-in-out infinite alternate; }
+  @keyframes asfield { 50% { -webkit-mask-position: 90% 20%, 10% 80%; mask-position: 90% 20%, 10% 80%; } to { -webkit-mask-position: 60% 100%, 40% 0; mask-position: 60% 100%, 40% 0; } }
+  @media (prefers-reduced-motion: reduce) { .asfield::after { animation: none; } }
+  @media (prefers-reduced-transparency: reduce) { .asside, .asskills, .asdown { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--surface) !important; } .asbox { background: var(--surface-2); } }
+  .asbar { display: none; }
+  .ascard.report details { flex-basis: 100%; } .ascard.report summary { width: fit-content; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 0; }
+  .asmsg.me.wait { opacity: .75; } .asunq { border: 0; background: none; padding: 4px 0 4px 8px; font: inherit; font-weight: 650; color: inherit; text-decoration: underline; cursor: pointer; }
+  .asqb { display: inline-block; white-space: nowrap; } @media (any-pointer: coarse) { .asunq { padding: 12px 8px; } }
+  .assend.stop:not([hidden]) + .assend { margin-left: 0; }
+  .asmic { margin-left: auto; } .asmic ~ .assend { margin-left: 0; } .asmic:disabled { opacity: .4; cursor: default; } .asbox .asrow, .asbox select.asmodel { min-width: 0; }
+  .asmic.on, .asmic.on:hover { background: var(--bad); color: #fff; animation: vpulse 1.4s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .asmic.on { animation: none; } }
+  #asvoice { text-align: center; padding: 0 16px 8px; }
+  /* Voice mode: the chat fills the page beside the sidebar (the Studio name stays in view). A circle on top moves with the voice; the messages, cards and Approve buttons stay below it;
+     the composer keeps only attach, microphone, Stop and End. */
+  .ascall { flex: none; display: grid; justify-items: center; gap: 18px; padding: max(28px, env(safe-area-inset-top)) 16px 10px; } .ascall[hidden] { display: none; }
+  .ascorb { --v: 0; width: min(200px, 26dvh); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, transparent); transition: background .3s var(--ease); }
+  .ascorb i { width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--accent); transform: scale(calc(1 + var(--v) * .5)); opacity: .9; transition: transform .09s linear, background .3s var(--ease); }
+  .ascorb.say i { background: var(--ok); } .ascorb.say { background: color-mix(in srgb, var(--ok) 16%, transparent); } .ascorb.work i { animation: ascwork 1.6s var(--ease) infinite; } .ascorb.off i { background: var(--ink-soft); }
+  @keyframes ascwork { 50% { transform: scale(.82); opacity: .55; } }
+  .ascall p { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; text-align: center; min-height: 1.5em; }
+  .maincol:has(.aschat.call) { position: relative; } .aschat.call { position: absolute; inset: 0; z-index: 4; height: auto; background: var(--canvas); --as-col: max(20px, calc((100% - 720px) / 2)); }
+  .aschat.call .ascomp { padding-bottom: max(18px, env(safe-area-inset-bottom)); } .aschat.call .asbox { width: fit-content; min-width: min(300px, 100%); margin: 0 auto; padding: 8px 12px; border-radius: 32px; }
+  .aschat.call :is(#asinput, .vbar, #asmodel, #asctx, .ashint, .asempty) { display: none; }
+  .aschat.call:not(.held) #assend { display: none; } .aschat.call #asvoice { flex: none; max-height: 20dvh; overflow-y: auto; } /* the words not sent yet */
+  .aschat.call .asrow { justify-content: center; gap: 12px; } .aschat.call .asrow > button:not([hidden]) { width: 48px; height: 48px; margin: 0; } .aschat.call .asrow svg { width: 21px; height: 21px; }
+  .ascallb { font: inherit; } .aschat.call .ascallb { width: auto !important; padding: 0 20px; border-radius: 999px; background: var(--bad); color: var(--canvas); font-weight: 650; } .aschat.call .asmic.on { animation: none; color: var(--canvas); }
+  .maincol:has(.aschat.call) :is(header, .jhead, .asside) { visibility: hidden; } /* nothing behind it takes the focus */
+  @media (max-height: 560px) { .ascall { grid-template-columns: auto auto; justify-content: center; align-items: center; padding-top: 10px; } .ascorb { width: 64px; } }
+  @media (max-width: 760px), (max-height: 480px) and (pointer: coarse) { .maincol:has(.aschat.call) :is(.jhead, .as.lists .asside) { visibility: visible; } .ascall { padding-top: 12px; } } /* the phone's slim bar stays */
+  @media (prefers-reduced-motion: reduce) { .ascorb i { transform: none; opacity: calc(.55 + var(--v) * .45); } .ascorb.work i { animation: none; } }
+  @media (max-width: 760px), (max-height: 480px) and (pointer: coarse) {
+    /* Phone: the chat is the whole screen, like a chat app. One slim bar (menu, chats, assets, new) replaces the tab bar, the
+       heading and the chat buttons. Only the messages (or assets) scroll, so the text box always shows, also above the keyboard. */
+    body:has(#asroot) .app { min-height: 0; } body:has(#asroot) .maincol { height: 100dvh; } body:has(#asroot) header { display: none; }
+    body:has(#asroot) #view { flex: 1; min-height: 0; max-width: none; display: flex; flex-direction: column; padding: 0; background: var(--canvas); }
+    body:has(#asroot) #view .jhead { flex: none; margin: 0; padding: 0; background: none; }
+    .ashead, .ashead + .seg { display: none; }
+    .asbar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; height: 50px; padding: 0 4px; }
+    .asbar button { flex: none; min-width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .asbar button:active { background: var(--hair); } .asbar svg { width: 20px; height: 20px; } #asbtab { padding: 0 10px; color: var(--accent); }
+    .asbar .astitle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 0 6px; font-size: 16px; } .astitle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .asbar .astitle svg { flex: none; width: 16px; height: 16px; color: var(--ink-soft); }
+    .as { --as-h: 100%; --as-col: 16px; position: relative; flex: 1; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); margin: 0; border-radius: 0; background: none; box-shadow: none; }
+    /* The chat list grows out of the title and goes back the same way. Transitions, so a quick second tap turns it round halfway. */
+    .asside { position: absolute; inset: 0 8px auto; z-index: 6; max-height: 70%; padding: 8px; border-radius: 20px; box-shadow: 0 0 0 1px var(--hair-2), var(--shadow-lift);
+      background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+      visibility: hidden; opacity: 0; transform: translateY(-12px) scale(.96); transform-origin: 50% 0; transition: transform .32s var(--ease), opacity .2s var(--ease), visibility 0s .32s; }
+    .as.lists .asside { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    .as::before { content: ""; position: absolute; inset: 0; z-index: 5; background: rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .24s var(--ease); } .as.lists::before { opacity: 1; pointer-events: auto; } /* a tap here closes the list */
+    .astitle svg { transition: transform .24s var(--ease); } body:has(.as.lists) .astitle svg { transform: rotate(180deg); }
+    .asth > button { min-height: 44px; } .aspin { width: 40px; }
+    .asmain { min-height: 0; } #asassets { padding: 16px; }
+    .assteps summary { min-height: 44px; } .asmsgs .appr .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 8px; white-space: nowrap; } .asdown { width: 44px; height: 44px; margin-left: -22px; top: -54px; }
+    .asmsgs { gap: 16px; padding-top: 20px; padding-bottom: 26px; } .asmsg.me { max-width: 88%; } .ascomp { padding: 0 8px 8px; } .asskills { left: 8px; right: 8px; max-height: 30dvh; } .ashint { display: none; }
+    #asinput { max-height: 25dvh; } .assend, .asplus { width: 40px; height: 40px; }
+    /* Stop and Send together: the room around the buttons shrinks, not the buttons, so the model name stays whole. */
+    .ascomp { padding: 0 6px 8px; } .asbox { padding: 8px 6px; } #asinput { padding-inline: 8px; } .asbox .asrow { gap: 2px; }
+    .asbox select.asmodel { padding: 0 14px 0 2px; background-position: calc(100% - 9px) 52%, calc(100% - 4px) 52%; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
@@ -567,6 +783,7 @@
   .snav { display: grid; gap: 2px; }
   .sitem, .sco { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 9px; background: none;
     color: var(--ink); font-size: 14px; font-weight: 520; text-align: left; cursor: pointer; transition: background .15s var(--ease), color .15s var(--ease); }
+  .sitem.asnav { display: none; } @media (max-width: 760px), (max-height: 480px) and (pointer: coarse) { .sitem.asnav { display: flex; } } /* phone only: on the desktop the assistant opens from Stats */
   .sitem:hover, .sco:hover { background: var(--hair); }
   .sitem:active, .sco:active { transform: scale(.985); }
   .sitem[aria-current="page"], .sco[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
@@ -636,10 +853,22 @@
     .app { grid-template-columns: minmax(0, 1fr); }
     .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: min(290px, 84vw); transform: translateX(-102%); transition: transform .32s var(--ease); background: var(--side); box-shadow: var(--e3); }
     body.sb-open .sidebar { transform: none; }
+    .sidebar { height: 100dvh; padding-bottom: 0; } /* dvh: 100vh runs on behind the phone browser's own bar */
+    .sidebar { padding-top: 6px; } .sco { padding-block: 4px; } .slabel { margin-top: 10px; } /* all 11 companies fit under the Assistant row */
+    .sfoot { position: sticky; bottom: 0; z-index: 3; padding: 8px 4px; background: var(--side); } /* Stats and the other icons always show; the companies scroll behind */
     .scrim { position: fixed; inset: 0; z-index: 25; background: hsl(var(--tint) / .35); }
     .sbtoggle { display: grid; }
     .bar { padding: 8px 12px 0; }
     main { padding: 24px 16px 90px; }
+  }
+  /* Desktop: the panel button hides the sidebar. The name at its top and the button stay, at the left of the tab bar. */
+  .sbhide { display: none; }
+  @media (min-width: 901px) and (not ((max-height: 480px) and (pointer: coarse))) {
+    .sbhide { position: absolute; top: 14px; right: 24px; width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--ink-soft); cursor: pointer; }
+    .sbhide svg { width: 19px; height: 19px; } .sbhide:hover { background: var(--hair); color: var(--ink); }
+    .nosb .app { grid-template-columns: minmax(0, 1fr); } .nosb .bar { padding-left: 248px; }
+    .nosb #sidebar { position: fixed; left: 0; width: 240px; height: 50px; padding-bottom: 0; overflow: hidden; background: none; box-shadow: none; }
+    .nosb #sidebar > :is(.snav, #sRunning, .slabel, .scos, .sfoot) { display: none; } .nosb .sbhide { right: 6px; }
   }
   /* Spacing with intent (4px scale): tight inside a group (8-12), clear between groups (20-24), a deliberate pause
      between page sections (40). Nothing floats on its own; every gap says what belongs together. */
@@ -728,7 +957,22 @@
   .bar > .vsize { margin: 0 6px 8px auto; align-self: flex-end; flex: none; }
   .vsize button { padding: 5px 10px; min-height: 30px; font-size: 12.5px; }
   #vsizesel { display: none; }
-  .ubar { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; padding: 4px 20px; font-size: 14px; } .ubar span { color: var(--ink-soft); } .ubar .hbar { grid-column: 1 / -1; margin: 0; }
+  .ubar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 0 18px 14px; font-size: 13px; } .ubar b { font-weight: 550; } .ubar span { color: var(--ink-soft); font-variant-numeric: tabular-nums; } .ubar .hbar { flex-basis: 100%; }
+  #usage .ubar { border: 0; } #health > .hbar { margin: 0 18px 16px; border: 0; } #health > .hlist { padding: 12px 18px 16px; }
+  .legend.slegend { margin: 0; padding: 0 18px 8px; border: 0; }
+  .space { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: 32px; margin: 0; padding: 0 18px 14px; list-style: none; font-size: 13px; border: 0; }
+  .space li { display: flex; flex-wrap: wrap; align-content: start; justify-content: space-between; gap: 4px 12px; padding: 7px 0; }
+  .space b { font-weight: 550; font-variant-numeric: tabular-nums; }
+  .space em { flex-basis: 100%; display: flex; gap: 2px; height: 6px; } .space i { min-width: 2px; border-radius: 3px; }
+  /* Phone: the control gets the full width under its words; every target is 44px. */
+  @media (max-width: 600px) {
+    .srow { padding: 14px 16px; } .space { grid-template-columns: minmax(0, 1fr); }
+    .stabs { max-width: none; } .srow > div:first-child { flex-basis: 100%; }
+    .srow .seg, .srow .sbtns, .srow > .btn, .srow > div:last-child:not(:first-child) { width: 100%; }
+    .srow .sbtns .btn, .srow > div:last-child:not(:first-child) .btn { flex: 1; }
+    .srow .seg button, .stabs button, .srow .btn { min-height: 44px; justify-content: center; }
+    .ubar, .space, .legend.slegend { padding-inline: 16px; } #health > .hbar { margin-inline: 16px; } #health > .hlist { padding-inline: 16px; }
+  }
   /* Phone: the S/M/L/XL pill becomes a small dropdown so the tab strip keeps the width. */
   @media (max-width: 600px) {
     .bar > .vsize { padding: 0 !important; background: none !important; box-shadow: none !important; outline: 0 !important; margin-bottom: 6px; }
@@ -741,17 +985,30 @@
     .pick { top: 8px; left: 8px; width: 22px; height: 22px; }
   }
   :is(.vsize, .srow) button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
-  .sett { margin-top: 28px; display: grid; gap: 16px; max-width: 720px; }
-  .srow { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .srow h3 { margin: 0; font-size: 15px; } .srow p { margin: 4px 0 0; font-size: 13px; color: var(--ink-soft); }
-  .srow .seg { margin: 0; }
+  /* Settings: one centred column (header, tabs, cards and the clean-up card share its width). Every row is the same:
+     words left, control right, and all controls end on one line with one width. */
+  body:has(.sett) #view { max-width: 760px; margin-inline: auto; }
+  body:has(.sett) .cleanup { max-width: 672px; }
+  body:has(.sett) .jhead { justify-content: center; text-align: center; }
+  body:has(.sett) .jhead > div { flex: 1; }
+  .sett { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .stabs { display: flex; width: 100%; max-width: 420px; justify-self: center; margin: 0; } .stabs button { flex: 1; justify-content: center; min-height: 38px; }
+  .sgroup { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); min-width: 0; }
+  .sgroup[hidden] { display: none; }
+  .sgroup > * + * { border-top: 1px solid var(--hair); }
+  #storage > * { border: 0; }
+  .srow { padding: 16px 20px; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; }
+  .srow > div:first-child { flex: 1 1 240px; min-width: 0; }
+  .srow h3 { margin: 0; font-size: 15px; font-weight: 600; } .srow p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+  .srow .seg { margin: 0; flex: none; width: 240px; } .srow .seg button { flex: 1; justify-content: center; padding-inline: 6px; white-space: nowrap; }
+  .srow .sbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .srow .btn.sm { min-width: 132px; justify-content: center; }
   /* Stats page + Settings > Storage. Series colours: the dataviz palette, checked for colour-blind safety on the light and dark
      surfaces (v8 = "Other"). Text, grid and surfaces use the theme's own inks. */
   :root { --v1: #257de0; --v2: #f47230; --v3: #00b894; --v4: #f2a600; --v5: #ee7fac; --v6: #008a17; --v7: #6a4ce2; --v8: #8e8e93; }
   :root[data-theme="dark"] { --v1: #338ced; --v2: #e76624; --v3: #00a888; --v4: #d28e05; --v5: #e24d8b; --v6: #0aac23; --v7: #9887ef; --v8: #8e8e93; }
   .stools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
-  #health.sett, #storage.sett { margin-top: 0; } #health .row { display: flex; gap: 8px; }
-  .hbar { height: 10px; border-radius: 99px; background: var(--hair-2); overflow: hidden; } .hbar i { display: block; height: 100%; border-radius: inherit; transition: width .5s; }
+  .hbar { height: 8px; border-radius: 99px; background: var(--hair-2); overflow: hidden; } .hbar i { display: block; height: 100%; border-radius: inherit; transition: width .5s; }
   .hlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--ink-soft); }
   .hlist li { display: flex; justify-content: space-between; gap: 12px; } .hlist span { color: var(--muted); white-space: nowrap; } .stools .seg { margin: 0; } .stools .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
   .stools select { width: auto; min-height: 36px; border-radius: 999px; border: 1px solid var(--hair-2); padding: 0 40px 0 14px; font-size: 14px; }
@@ -767,36 +1024,39 @@
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .snote { font-size: 12.5px; color: var(--ink-soft); margin: 8px 0 0; }
   .slist { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; } .slist li { padding: 8px 0; border-top: 1px solid var(--hair); } .slist small { color: var(--ink-soft); }
-  .simple { display: grid; gap: 20px; margin-top: 28px; }
-  .bigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
-  .stile { background: var(--surface); border: 0; border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; transition: box-shadow .2s var(--ease), transform .2s var(--ease); }
-  .stile:hover { transform: translateY(-1px); } .stile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .stile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
-  .stile b { font-size: 40px; line-height: 1.05; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .stile span { font-size: 15px; color: var(--ink-soft); }
-  .swhat { margin: -6px 0 16px; font-size: 15px; color: var(--ink-soft); max-width: 70ch; } .swhat b { color: var(--ink); }
-  .stwice { margin: 20px 0 8px; font-size: 15px; }
-  .sslide { display: inline-flex; align-items: center; gap: 12px; padding: 4px 14px; border-radius: 999px; background: var(--hair); min-height: 38px; }
-  .sslide output { min-width: 8.5em; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .sslide input { --p: 0%; width: 260px; height: 22px; margin: 0; background: none; cursor: grab; -webkit-appearance: none; appearance: none; touch-action: none; }
-  .sslide input:active { cursor: grabbing; }
-  .sslide input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent) var(--p), var(--line, rgba(127,127,127,.35)) var(--p)); }
-  .sslide input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line, rgba(127,127,127,.35)); }
-  .sslide input::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
-  .sslide input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.35); transition: transform .15s var(--ease); }
-  .sslide input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.35); transition: transform .15s var(--ease); }
-  .sslide input:hover::-webkit-slider-thumb { transform: scale(1.15); } .sslide input:active::-webkit-slider-thumb { transform: scale(1.3); }
-  .sslide input:hover::-moz-range-thumb { transform: scale(1.15); } .sslide input:active::-moz-range-thumb { transform: scale(1.3); }
-  .sslide input:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+  .srange { margin-top: 20px; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); padding: 18px 24px 12px; }
+  .srange output { display: block; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .srange input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: grab; touch-action: none; }
+  .srange input:active { cursor: grabbing; } .srange input:focus-visible { outline: 2px solid var(--accent); border-radius: 12px; }
+  .srange input::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--accent) var(--p), var(--hair) var(--p)); }
+  .srange input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.08); transition: transform .15s var(--ease); }
+  .srange input:active::-webkit-slider-thumb { transform: scale(1.15); }
+  .srange input::-moz-range-track { height: 10px; border-radius: 5px; background: var(--hair); } .srange input::-moz-range-progress { height: 10px; border-radius: 5px; background: var(--accent); }
+  .srange input::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .sticks { display: flex; justify-content: space-between; margin: 0 3px; }
+  .sticks button { border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 12px; font-weight: 600; width: 24px; padding: 6px 0; display: flex; justify-content: center; cursor: pointer; white-space: nowrap; }
+  .sxmini { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; } .sxmini b { display: block; font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .sxco { border: 0; background: none; color: inherit; font: inherit; padding: 6px 0; cursor: pointer; text-align: left; }
+  .sx { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-top: 24px; }
+  .sxcard { background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); padding: 22px 24px; min-width: 0; }
+  .sxwide { grid-column: 1 / -1; }
+  .sx h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+  .sx p, .sx small, .sx summary { margin: 0; font-size: 14px; color: var(--ink-soft); }
+  .sxhero strong { display: block; font-size: 72px; line-height: 1.02; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+  .sxlim + .sxlim { margin-top: 16px; }
+  .sx .sxlim p { display: flex; justify-content: space-between; color: var(--ink); } .sxlim b { font-variant-numeric: tabular-nums; }
+  .sxbar { height: 8px; border-radius: 4px; background: var(--hair); margin: 8px 0 6px; overflow: hidden; }
+  .sxbar i { display: block; height: 100%; background: var(--accent); } .sxbar i.mid { background: #e0a020; } .sxbar i.low { background: #d6453d; }
+  .sx ul { list-style: none; margin: 0; padding: 0; }
+  .sx li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--hair); font-size: 15px; overflow-wrap: anywhere; }
+  .sx li b { font-variant-numeric: tabular-nums; }
+  .sx summary { cursor: pointer; padding-top: 12px; }
+  .sxless > strong { display: block; font-size: 56px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px; }
+  .sxless details:not(.sxmore) > summary { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--hair); color: var(--ink); font-size: 15px; }
+  .sxless details:not(.sxmore) > summary::before { content: "›"; color: var(--ink-soft); } .sxless details[open]:not(.sxmore) > summary::before { content: "⌄"; }
+  .sxless summary b { margin-left: auto; font-variant-numeric: tabular-nums; } .sxless details ul { padding-left: 22px; }
   #stbody { transition: opacity .25s var(--ease); } #stbody.busy { opacity: .55; transition-delay: .25s; } /* fast loads never blink */
-  @media (prefers-reduced-motion: reduce) { .stile, #stbody, .sslide input::-webkit-slider-thumb { transition: none; } .stile:hover { transform: none; } }
-  .spanel { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 22px 24px; }
-  .spanel h2 { margin: 0 0 14px; font-size: 19px; letter-spacing: -0.01em; }
-  .sbars { display: grid; gap: 2px; }
-  .sbars button { display: grid; grid-template-columns: minmax(120px, 200px) 1fr 3.5em; align-items: center; gap: 14px; padding: 7px 10px; margin: 0 -10px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-  .sbars button:hover { background: var(--hair); } .sbars span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sbars em { display: block; } .sbars i { display: block; height: 12px; min-width: 3px; border-radius: 6px; background: var(--accent); }
-  .sbars b { justify-self: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .stile, #stbody { transition: none; } .stile:hover { transform: none; } }
   .sfix { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 15px; } .sfix li::marker { color: var(--ink-soft); }
   .sgood { margin: 0; font-size: 15px; color: var(--ok); }
   .smore { margin-top: 28px; } .smore > summary { cursor: pointer; width: max-content; padding: 8px 16px; border-radius: 999px; background: var(--hair); font-size: 14px; font-weight: 600; color: var(--ink); }
@@ -853,6 +1113,33 @@
   .newform .nrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .newform .nrow select { flex: 1 1 240px; width: auto; min-width: 0; max-width: 100%; }
   .newform .nrow .seg { margin: 0; flex: none; }
+  .otag { font-variant-numeric: tabular-nums; }
+  /* Options bar (Create + change box): Size, File type, Max file size, Images, Temperature as quiet native dropdowns */
+  .obar { margin-top: 14px; container-type: inline-size; }
+  .ogrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+  .ogrid .ofield:first-child { grid-column: 1 / -1; } /* phone: Size on its own row, then two pairs */
+  .ofield { display: grid; gap: 5px; min-width: 0; margin: 0; }
+  .ocap { font-size: 11.5px; font-weight: 500; color: var(--ink-soft); padding-left: 2px; }
+  .osel { position: relative; display: block; }
+  .osel::after { content: ""; position: absolute; right: 14px; top: 50%; width: 5px; height: 5px; margin-top: -4px; border-right: 1.6px solid var(--ink-soft); border-bottom: 1.6px solid var(--ink-soft); transform: rotate(45deg); pointer-events: none; }
+  .obar select { appearance: none; -webkit-appearance: none; width: 100%; min-height: 36px; padding: 0 26px 0 10px; border: 1px solid var(--hair); border-radius: 10px; background: var(--surface-2); color: var(--ink); font-size: 13px; text-overflow: ellipsis; cursor: pointer; font-variant-numeric: tabular-nums; transition: background-color .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease); }
+  .obar select:hover:not(:disabled) { background: var(--hair); }
+  .obar select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .obar select:disabled { opacity: .5; cursor: default; }
+  .omorph { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .45s cubic-bezier(.32,.72,0,1), opacity .3s cubic-bezier(.32,.72,0,1), visibility 0s .45s; }
+  .omorph.open { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
+  .omorph > div { min-height: 0; overflow: hidden; }
+  .ocustom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 2px 2px; }
+  .ocustom .og { display: inline-flex; align-items: center; gap: 8px; }
+  .ocustom .og[hidden] { display: none; }
+  .ocustom input { width: 96px; min-height: 40px; padding: 0 10px; border: 1px solid var(--hair); border-radius: 10px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .ocustom input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .ocustom input[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--warn); }
+  .ohint { margin: 8px 0 0; font-size: 12px; color: var(--ink-soft); }
+  .compose[data-kind="thumb"] .obar .post-only { display: none; }
+  @container (min-width: 620px) { .ogrid { grid-template-columns: 1.6fr 1fr 1.1fr .8fr 1.4fr; } .ogrid .ofield:first-child { grid-column: auto; } .compose[data-kind="thumb"] .ogrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* one row on desktop */
+  @media (max-width: 600px) { .obar select, .ocustom input { min-height: 44px; font-size: 16px; } } /* 16px stops iOS zoom on focus */
+  @media (prefers-reduced-motion: reduce) { .omorph, .obar select { transition: none; } }
   .newform .section + .section, .newform .nrow + .section { margin-top: 20px; }
   .newform #text { min-height: 168px; }
   .newform .detect:empty { display: none; }
@@ -881,6 +1168,7 @@
 <div class="app">
 <aside class="sidebar" id="sidebar" aria-label="Library">
   <div class="mark"><i></i><span>Design with Aashish</span></div>
+  <button type="button" class="sbhide" id="sbhide" aria-label="Sidebar" title="Hide or show the sidebar" aria-controls="sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
   <nav class="snav" aria-label="Main">
     <button type="button" class="sitem" data-nav="new"><span class="sic">+</span>Create</button>
     <button type="button" class="sitem" data-nav="history"><span class="sic" data-icon="clock"></span>History</button>
@@ -896,6 +1184,9 @@
 <div class="scrim" id="scrim" hidden></div>
 <div class="maincol">
 <header><div class="bar"><button class="sbtoggle" id="sbtoggle" type="button" aria-label="Show companies" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="hback" id="hback" type="button" hidden></button><nav class="tabs" id="tabs" aria-label="Open tabs"></nav><div class="seg vsize" id="vsize" role="group" aria-label="Post size"><button type="button" data-size="s" title="Small">S</button><button type="button" data-size="m" title="Medium">M</button><button type="button" data-size="l" title="Large">L</button><button type="button" data-size="xl" title="Extra large">XL</button><select id="vsizesel" aria-label="Post size"><option value="s">S</option><option value="m">M</option><option value="l">L</option><option value="xl">XL</option></select></div><button class="tall" id="closeall" type="button" hidden title="Close every tab (posts stay saved)">Close all</button></div></header>
+<section class="cleanup" id="cleanup" aria-labelledby="cleanup-h" hidden><span class="clic" data-icon="trash"></span><div class="cltext"><b id="cleanup-h">Weekly clean-up</b><span id="cleanup-sum"></span></div>
+  <div class="clrow"><button class="btn sm" id="cleanup-later" type="button">Tomorrow</button><button class="btn sm primary" id="cleanup-go" type="button">Clean now</button></div>
+  <details class="clmore"><summary>See what goes</summary><ul id="cleanup-list"></ul></details></section>
 <main id="view"></main>
 </div>
 </div>
@@ -904,8 +1195,7 @@
   <div class="vwrap"><button class="vnav" id="vprev" aria-label="Previous">&#8249;</button><img class="vimg" id="vimg" alt=""><button class="vnav" id="vnext" aria-label="Next">&#8250;</button></div>
   <div class="vbar" id="vbar"></div>
 </dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="cleanup" id="cleanup" role="dialog" aria-labelledby="cleanup-h" hidden><h3 id="cleanup-h">Monday clean-up</h3><pre id="cleanup-list"></pre><div class="row"><button class="btn" id="cleanup-later" type="button">1 day later</button><button class="btn primary" id="cleanup-go" type="button">Clean now</button></div></div>
+<div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 
 <script src="/identify.js"></script><!-- identifyCompany(): the one company-matching code (workflow/identify.js) -->
 <script>
@@ -923,17 +1213,24 @@ const ICON = {
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>',
+  micoff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5V6a3 3 0 0 1 6 0v5M14.5 13.2A3 3 0 0 1 9 11V9M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.5 2.6M12 18v3M4 3l16 18"/></svg>',
+  speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
   flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   thumbDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4v10M12 20h.01"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
   folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 7 4 3v2H6v-2l4-3z"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>',
   again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16m0 5v-5h5"/></svg>',
 };
@@ -946,15 +1243,35 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 let nowSel = (() => { try { return JSON.parse(store.get("now") || "{}"); } catch { return {}; } })();
 const nowKey = (j, f) => `${j.brand}:${libOf(j)}:${typeof f === "string" ? j.posts?.[f] || j.id + "/" + f : f.file}`;
 let brands = [], jobs = [], active = "new", lastSig = "";
-let draft = { mode: "content", brand: "auto", text: "", changes: "", images: [] };
+let draft = { mode: "content", brand: "auto", text: "", changes: "", images: [], output: { w: 1080, h: 1350, format: "png", maxKB: 0 } };
 let changeImgs = []; // images attached to a change request in the current job tab
 try { Object.assign(draft, JSON.parse(store.get("draft") || "{}")); } catch {}
+draft.output = { w: 1080, h: 1350, format: "png", maxKB: 0, ...draft.output }; // an older saved draft has none
+draft.counts = { post: 3, thumb: 2, ...draft.counts }; // how many images per kind (Post 3, Thumbnail 2 as before)
+draft.temp = typeof draft.temp === "number" && draft.temp >= 0 && draft.temp <= 1 ? draft.temp : 0.5; // 0 subtle .. 1 bold; 0.5 = as before
+const keepOpts = () => ({ output: draft.output, counts: draft.counts, temp: draft.temp }); // a new draft after a submit keeps size, count and temperature
 const saveDraft = () => store.set("draft", JSON.stringify(draft)); // images included; skipped if too big for storage
 const notified = new Set(JSON.parse(store.get("notified") || "[]"));
 const brandName = (s) => (brands.find((b) => b.slug === s) || {}).company || (s ? s.toUpperCase() : "");
 const when = (iso) => new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const mins = (iso) => Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2800); }
+// bad = something went wrong or must be done first: red mark, and it stays longer.
+// Just above the bottom bar and centred over it, else over the page beside the sidebar: shared by toast() and apPlace().
+function overBar(dlg) {
+  const bar = [...document.querySelectorAll(dlg ? "#vbar" : ".asbox, .selbar, .gobar, .rcompose")].map((b) => b.getBoundingClientRect())
+    .filter((r) => r.height && r.top > innerHeight * .4 && r.top < innerHeight).sort((a, b) => a.top - b.top)[0];
+  const mid = dlg ? null : bar || $(".maincol").getBoundingClientRect();
+  return { b: bar ? innerHeight - bar.top + 10 : 28, l: mid ? mid.left : 0, r: mid ? document.documentElement.clientWidth - mid.right : 0 };
+}
+function toast(msg, bad) {
+  const t = $("#toast"), dlg = document.querySelector("dialog[open]"), root = document.documentElement.style;
+  const p = overBar(dlg), pop = $("#appop"), up = dlg || pop.hidden ? 0 : pop.offsetHeight + 8; // above an open approval popup
+  root.setProperty("--tb", p.b + up + "px"); root.setProperty("--tl", p.l + "px"); root.setProperty("--tr", p.r + "px");
+  if (t.matches(":popover-open")) t.hidePopover(); // again, so it lands above a dialog opened since
+  t.classList.toggle("bad", !!bad); t.showPopover(); t.innerHTML = `${bad ? ICON.alert : ICON.check}<span>${esc(msg)}</span>`;
+  root.setProperty("--th", t.offsetHeight + "px");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.hidePopover(), Math.min(9000, (bad ? 4000 : 2200) + String(msg).length * 40));
+}
 
 // Uses identifyCompany() from workflow/identify.js (loaded from /identify.js): the same code the server, the briefs and
 // n8n use, so the chip here always agrees with the company the job gets. Returns the matching brands, with .via.
@@ -985,14 +1302,14 @@ function detectView() {
   const hits = detect(draft.text);
   if (hits.length === 1) return `<span class="chip ok">${esc(hits[0].company)}</span> found from its ${hits.via === "name" ? "name" : "website"}`;
   if (hits.length > 1) return `<span class="chip warn">${hits.map((h) => esc(h.company)).join(" + ")}</span> two companies. Choose one above.`;
-  if (draft.images.some((i) => i.role === "post" || i.role === "photo")) return `No website in the text yet. I'll read it from your image.`;
+  if (draft.images.some((i) => i.role === "post" || i.role === "photo")) return "";
   return draft.text.trim() ? `<span class="chip warn">No company website found</span> add it, or choose the company above` : "";
 }
 
 // ---------- images: paste, drop, choose ----------
 function readImages(files, target) {
   const list = [...files].filter((f) => /^image\/(png|jpe?g|webp)$/.test(f.type));
-  if (!list.length && files.length) toast("Only PNG, JPG and WEBP images");
+  if (!list.length && files.length) toast("Only PNG, JPG and WEBP images", true);
   return Promise.all(list.map((f) => new Promise((ok) => {
     const r = new FileReader();
     r.onload = () => ok({ name: f.name || "pasted image", data: r.result, role: null });
@@ -1007,7 +1324,7 @@ async function addImages(files) {
   const rj = jobs.find((j) => j.id === active && j.lib === "report"); // a report chat: images go with the next message
   if (rj) { if (await readImages(files, (reportImgs[rj.id] ||= []))) { if ($("#rmsg")) reportDraft[rj.id] = $("#rmsg").value; lastSig = ""; render(); } return; }
   const t = imageTarget();
-  if (!t) { toast("Open Create, or a finished post, to add images"); return; }
+  if (!t) { toast("Open Create, or a finished post, to add images", true); return; }
   syncDraft();
   if (await readImages(files, t)) { if (t === flagImgs) return drawFlagImgs(); if (t === draft.images) saveDraft(); lastSig = ""; render(); }
 }
@@ -1057,15 +1374,17 @@ function dropZone() {
 // and History. "New post" is the first tab and can't be closed; + also goes there.
 let openTabs = (() => { try { return JSON.parse(store.get("tabs") || "[]"); } catch { return []; } })();
 const saveTabs = () => store.set("tabs", JSON.stringify(openTabs));
+let runningChats = []; // assistant threads with a turn on: each gets a top tab like a running job (refresh() fills it)
 let hidTabs = (() => { try { return JSON.parse(store.get("hidtabs") || "[]"); } catch { return []; } })(); // running jobs whose tab was closed
 const saveHid = () => store.set("hidtabs", JSON.stringify(hidTabs));
-const validTab = (id) => id === "new" || id === "history" || id === "leftovers" || id === "settings" || id === "stats" || (id.startsWith("brand:") && brands.some((b) => "brand:" + b.slug === id)) || jobs.some((j) => j.id === id);
+const validTab = (id) => id === "new" || id === "history" || id === "leftovers" || id === "settings" || id === "stats" || id === "assistant" || (id.startsWith("brand:") && brands.some((b) => "brand:" + b.slug === id)) || jobs.some((j) => j.id === id);
 function tabInfo(id) {
   if (id === "new") return { icon: ICON.plus, label: "Create" };
   if (id === "history") return { icon: ICON.clock, label: "History" };
   if (id === "settings") return { icon: ICON.gear, label: "Settings" };
   if (id === "leftovers") return { icon: ICON.trash, label: "Leftovers" };
   if (id === "stats") return { icon: ICON.chart, label: "Stats" };
+  if (id === "assistant") return { icon: ICON.chat, label: "Assistant" };
   if (id === "weekly") return { icon: ICON.mail, label: "Weekly report" };
   if (id.startsWith("brand:")) return { icon: favIcon(id.slice(6), brandName(id.slice(6)), "fav tabfav"), label: brandName(id.slice(6)), sub: "all posts" };
   const j = jobs.find((x) => x.id === id);
@@ -1083,14 +1402,17 @@ function renderTabs() {
   // The × only hides the tab; the job keeps running (Cancel stops it). Opening the job again brings the tab back.
   $("#tabs").innerHTML = jobs.filter((j) => inProgress(j) && !hidTabs.includes(j.id)).map((j, i) => { const pct = jobPct(j);
     return tab(j.id).replace(/<button class="tx"/, `<span class="tprog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%;background:${TAB_COLORS[i % TAB_COLORS.length]}"></i></span>$&`)
-      .replace(/title="([^"]*)"/, `title="$1 · ${pct}%"`); }).join("");
+      .replace(/title="([^"]*)"/, `title="$1 · ${pct}%"`); }).join("")
+    + runningChats.map((t) => { const on = active === "assistant" && as.cur === t.id;
+      return `<div class="ctab ${on ? "on" : ""}" data-tab="assistant" data-asthread="${esc(t.id)}" role="tab" aria-selected="${on}" tabindex="0" title="Assistant · ${esc(t.title)} · working">
+        <span class="dot running"></span><span class="lbl">${esc(t.title)}</span><small>chat</small></div>`; }).join("");
   $("#closeall").hidden = openTabs.length < 2;
   $(".ctab.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  $("#vsize").hidden = ["new", "history", "settings", "stats", "weekly"].includes(active); // size switch only where there are post grids
+  $("#vsize").hidden = ["new", "history", "settings", "stats", "weekly", "assistant"].includes(active); // size switch only where there are post grids
   renderSidebar();
 }
 const TAB_COLORS = ["#2563eb", "#16a34a", "#ea580c", "#9333ea", "#db2777", "#0891b2", "#ca8a04"];
-const expectedOf = (j) => j.kind === "change" ? j.baseCount || 1 : thumbsLib(j) ? 2 : j.images.some((i) => i.role === "post") ? j.images.filter((i) => i.role === "post").length : 3;
+const expectedOf = (j) => j.kind === "change" ? (j.baseCount || 1) * (j.count || 1) : thumbsLib(j) ? j.count || 2 : j.images.some((i) => i.role === "post") ? j.images.filter((i) => i.role === "post").length * (j.count || 3) : j.count || 3;
 // The whole job's %, same as its progress panel (average of the versions not stopped); done = 100.
 function jobPct(j) {
   if (j.status === "done") return 100;
@@ -1108,10 +1430,14 @@ function closeTab(id) {
 $("#closeall").onclick = () => { openTabs = []; saveTabs(); go("new"); }; // only the tabs; every post stays in History and its folder
 $("#tabs").onclick = (e) => {
   const x = e.target.closest("[data-close]"); if (x) { e.stopPropagation(); return closeTab(x.dataset.close); }
-  const t = e.target.closest("[data-tab]"); if (t) go(t.dataset.tab);
+  const t = e.target.closest("[data-tab]"); if (t) tabGo(t);
 };
-$("#tabs").addEventListener("auxclick", (e) => { const t = e.target.closest(".ctab:not(.home)"); if (e.button === 1 && t) { e.preventDefault(); closeTab(t.dataset.tab); } }); // middle-click closes, like Chrome
-$("#tabs").addEventListener("keydown", (e) => { const t = e.target.closest(".ctab"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(t.dataset.tab); } });
+// A chat tab opens its own thread; on the Assistant page already, only the thread changes.
+function tabGo(t) {
+  go(t.dataset.tab);
+}
+$("#tabs").addEventListener("auxclick", (e) => { const t = e.target.closest(".ctab:not(.home):not([data-asthread])"); if (e.button === 1 && t) { e.preventDefault(); closeTab(t.dataset.tab); } }); // middle-click closes, like Chrome
+$("#tabs").addEventListener("keydown", (e) => { const t = e.target.closest(".ctab"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tabGo(t); } });
 $("#tabs").addEventListener("wheel", (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $("#tabs").scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 // The open tab lives in the address (#<job id> / #brand:<slug> / #history), so a refresh comes back to it.
 async function go(tab) {
@@ -1123,12 +1449,77 @@ async function go(tab) {
   const slug = tab.startsWith("brand:") ? tab.slice(6) : jobs.find((x) => x.id === tab)?.brand;
   if (slug) { await loadFolder(slug); lastSig = ""; render(); }
   if (tab === "leftovers") { await loadLeftovers(); lastSig = ""; render(); }
-  if (tab === "stats") loadStats(); // loads on open and on Refresh only, no polling
+  if (tab === "stats") loadUsage(), loadStats(); // loads on open and on Refresh only, no polling
   if (tab === "weekly") loadWeekly();
   if (tab === "settings") { loadStorage(); loadHealth(); loadUsage(); }
 }
 
 // ---------- New post ----------
+// Output: size, file type and max file size of a post (the options bar under the typing box and in the change box). Same presets as
+// app/output-size.js (output-size test checks they match).
+const OUTPUT_PRESETS = [{ key: "post", label: "Post", w: 1080, h: 1350 }, { key: "square", label: "Square", w: 1080, h: 1080 }, { key: "story", label: "Story", w: 1080, h: 1920 },
+  { key: "banner", label: "Banner", w: 1920, h: 600 }, { key: "a4", label: "A4", w: 1240, h: 1754 }, { key: "poster", label: "Poster", w: 1800, h: 2400 }];
+const OUT_KB = [0, 100, 300, 500, 1024, 2048];
+const outPreset = (o) => OUTPUT_PRESETS.find((p) => p.w === o.w && p.h === o.h);
+const kbName = (n) => (n >= 1024 && n % 1024 === 0 ? n / 1024 + " MB" : n + " KB");
+const outName = (o) => outPreset(o)?.label || "Custom"; // always says what it is: Banner, A4, Poster... or Custom
+const outRest = (o) => `${o.w} × ${o.h} · ${o.format.toUpperCase()}${o.maxKB ? " · ≤" + kbName(o.maxKB) : ""}`;
+const outLabel = (o) => `${outName(o)} ${outRest(o)}`;
+const outDefault = (o) => !o || (o.w === 1080 && o.h === 1350 && o.format === "png" && !o.maxKB);
+// Options bar: Size, File type, Max file size (post-only), Images, Temperature as native dropdowns. One function, used under the
+// typing box (ctx "c") and in each change box (ctx "ch:<job id>"); state lives where it did: draft / changeOut / changeOpt.
+const TEMPS = Array.from({ length: 11 }, (_, i) => i / 10);
+const tempLabel = (t) => (t === 0 ? "0 · Subtle" : t === 0.5 ? "0.5 · Balanced" : t === 1 ? "1 · Bold" : String(t));
+const kindNow = () => (draft.kind === "thumb" ? "thumb" : "post");
+const changeOpt = {}; // job id -> { count, temp }: the change box
+const changeOptOf = (j) => (changeOpt[j.id] ||= { count: 1, temp: 0.5 });
+const changeOut = {}; // job id -> { output }: the change box starts from the post's own size and type
+const changeOutOf = (j) => (changeOut[j.id] ||= { output: { w: 1080, h: 1350, format: "png", maxKB: 0, ...j.output } });
+const draftOut = { get output() { return draft.output; }, set output(v) { draft.output = v; } }; // draft is replaced after a submit: read it live
+const draftOpt = { get count() { return draft.counts[kindNow()]; }, set count(v) { draft.counts[kindNow()] = v; }, get temp() { return draft.temp; }, set temp(v) { draft.temp = v; } };
+const OB = {}; // bar id -> { out, opt, save, cs, ck }; cs/ck = "Custom…" chosen for size / max file size (kept across redraws)
+const obState = (h) => { const o = h.out.output, pre = outPreset(o); return { o, pre, cs: !!h.cs || !pre, ck: !!h.ck || (o.maxKB > 0 && !OUT_KB.includes(o.maxKB)) }; };
+function optBar({ ctx, out, opt, save, countLabel = "Images" }) {
+  const h = (OB[ctx] = { out, opt, save, cs: OB[ctx]?.cs, ck: OB[ctx]?.ck }), { o, pre, cs, ck } = obState(h);
+  const field = (f, cap, items, on, cls = "", at = "") => `<label class="ofield ${cls}"><span class="ocap">${cap}</span><span class="osel"><select data-of="${f}"${at}>${items.map(([v, t]) => `<option value="${v}"${String(v) === String(on) ? " selected" : ""}>${t}</option>`).join("")}</select></span></label>`;
+  return `<div class="obar" data-ob="${ctx}"><div class="ogrid">
+    ${field("size", "Size", [...OUTPUT_PRESETS.map((x) => [x.key, `${x.label} · ${x.w}×${x.h}`]), ["custom", "Custom…"]], cs ? "custom" : pre.key, "post-only")}
+    ${field("format", "File type", [["png", "PNG"], ["jpg", "JPG"], ["webp", "WebP"]], o.format, "post-only")}
+    ${field("kb", "Max file size", [...OUT_KB.map((n) => [n, n ? kbName(n) : "No limit"]), ["custom", "Custom…"]], ck ? "custom" : o.maxKB, "post-only")}
+    ${field("count", countLabel, Array.from({ length: 3 }, (_, i) => [i + 1, i + 1]), opt.count)}
+    ${field("temp", "Temperature", TEMPS.map((t) => [t, tempLabel(t)]), opt.temp)}
+  </div>
+  <div class="omorph post-only${cs || ck ? " open" : ""}"><div class="ocustom">
+    <span class="og" data-g="size"${cs ? "" : " hidden"}><input data-of="w" type="number" inputmode="numeric" min="100" max="4000" value="${o.w}" aria-label="Width in pixels"><b>×</b><input data-of="h" type="number" inputmode="numeric" min="100" max="4000" value="${o.h}" aria-label="Height in pixels"><span class="meta">px · 100 to 4000</span></span>
+    <span class="og" data-g="kb"${ck ? "" : " hidden"}><input data-of="kbn" type="number" inputmode="numeric" min="10" max="10000" value="${o.maxKB || ""}" placeholder="KB" aria-label="Max file size in KB"><span class="meta">KB · 10 to 10000</span></span></div></div>
+</div>`;
+}
+function obPaint(bar) { // sync the controls in place after a change (a redraw would drop focus)
+  const h = OB[bar.dataset.ob]; if (!h) return;
+  const { o, pre, cs, ck } = obState(h), v = (f, x) => { const e = bar.querySelector(`select[data-of="${f}"]`); if (e) e.value = String(x); };
+  v("size", cs ? "custom" : pre.key); v("format", o.format); v("kb", ck ? "custom" : o.maxKB); v("count", h.opt.count); v("temp", h.opt.temp);
+  bar.querySelector('[data-g="size"]').hidden = !cs; bar.querySelector('[data-g="kb"]').hidden = !ck; bar.querySelector(".omorph").classList.toggle("open", cs || ck);
+  for (const [f, x] of [["w", o.w], ["h", o.h], ["kbn", o.maxKB || ""]]) { const e = bar.querySelector(`input[data-of="${f}"]`); if (e && e !== document.activeElement) e.value = x; }
+}
+const paintOpts = () => { const b = $("#optrows .obar"); if (b) obPaint(b); };
+const createBar = () => optBar({ ctx: "c", out: draftOut, opt: draftOpt, save: saveDraft });
+const changeBar = (j) => optBar({ ctx: "ch:" + j.id, out: changeOutOf(j), opt: changeOptOf(j), countLabel: "Versions" });
+document.addEventListener("change", (e) => {
+  const s = e.target, bar = s.closest?.(".obar"), h = bar && OB[bar.dataset.ob]; if (!h || s.tagName !== "SELECT") return;
+  const f = s.dataset.of, o = h.out.output;
+  if (f === "size") { if (s.value === "custom") h.cs = true; else { h.cs = false; const x = OUTPUT_PRESETS.find((q) => q.key === s.value); h.out.output = { ...o, w: x.w, h: x.h }; } }
+  else if (f === "format") h.out.output = { ...o, format: s.value };
+  else if (f === "kb") { if (s.value === "custom") h.ck = true; else { h.ck = false; h.out.output = { ...o, maxKB: +s.value }; } }
+  else if (f === "count") h.opt.count = +s.value;
+  else if (f === "temp") h.opt.temp = +s.value;
+  else return;
+  h.save?.(); obPaint(bar);
+});
+document.addEventListener("input", (e) => { // typed Custom size / KB: valid numbers apply at once, bad ones are marked and ignored
+  const s = e.target, bar = s.closest?.(".obar"), h = bar && OB[bar.dataset.ob], r = h && s.tagName === "INPUT" && { w: [100, 4000, "w"], h: [100, 4000, "h"], kbn: [10, 10000, "maxKB"] }[s.dataset.of]; if (!r) return;
+  const n = Math.round(+s.value), ok = n >= r[0] && n <= r[1]; s.setAttribute("aria-invalid", String(!ok));
+  if (ok) { h.out.output = { ...h.out.output, [r[2]]: n }; h.save?.(); }
+});
 function syncDraft() {
   if (active !== "new" || !$("#text")) return;
   draft.text = $("#text").value; draft.changes = $("#changes").value; draft.brand = $("#brand").value;
@@ -1136,7 +1527,7 @@ function syncDraft() {
 // Rotating tips under the text box (like Claude's): one at a time, a soft fade-and-rise every few seconds.
 // Pauses while hovered or while the tab is hidden; reduced motion gets a plain cross-fade.
 const TIPS_ALL = ["Each post opens in its own tab, with a fresh Claude session behind it.",
-  "Layout is planned in the brand's colors, font and real logo.", "A new post gets three versions. Each \"Our post\" image gets one.",
+  "Layout is planned in the brand's colors, font and real logo.", "Pick how many images below the box. Each \"Our post\" image gets one.",
   "Keep Brave open with ChatGPT signed in. The images come straight back here.", "Pick, copy or download the one you like, 1080 × 1350.",
   "Use ← → to compare versions.", "Press Ctrl + Enter to make posts."];
 const TIPS = {
@@ -1177,7 +1568,7 @@ const isEmail = (n) => /\.(msg|eml)$/i.test(n);
 async function addReportFiles(files) {
   const r = reportOn(), d = draftOf(r), exts = r.accept.split(",");
   const add = [...files].filter((f) => exts.some((x) => f.name.toLowerCase().endsWith(x)));
-  if (!add.length) return toast(r.drop);
+  if (!add.length) return toast(r.drop, true);
   for (const f of add) {
     const data = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(f); });
     if (isEmail(f.name)) d.files = d.files.filter((x) => !isEmail(x.name)); // one email: a new one replaces the old
@@ -1228,9 +1619,9 @@ function newView() {
 
     <div class="section"><label class="label" for="text">${k === "thumb" ? KIND.thumb.label : idea ? "The idea" : "Post text"}</label>
       <textarea id="text" placeholder="${k === "thumb" ? KIND.thumb.ph : idea ? "Monsoon season delays, and how we keep cargo moving" : KIND.post.ph}">${esc(draft.text)}</textarea>
+      <div id="optrows">${createBar()}</div>
       <div class="detect" id="detect" aria-live="polite">${detectView()}</div>
-      <div class="morph post-only"><div><p class="help tips" id="tips"><b>Tip</b><span>${tipList()[tipAt % tipList().length]}</span></p></div></div>
-      <div class="morph thumb-only"><div><p class="help">2 versions, 1920 × 1080, each a different look picked from the blog. Add Headline: and Subline: lines to put that text on the image.</p></div></div></div>
+      <div class="morph thumb-only"><div><p class="help">1920 × 1080, each a different look picked from the blog. Add Headline: and Subline: lines to put that text on the image.</p></div></div></div>
 
     <div class="morph post-only"><div><div class="section"><span class="label">Images <span class="meta">optional</span></span>
       ${dropZone()}${imageList(draft.images, "draft")}</div></div></div>
@@ -1250,7 +1641,7 @@ function newView() {
       <li><span><b>Pick, copy or download</b> the one you like, 1080 × 1350.</span></li>
     </ol>
     <div class="keys"><span><kbd>Ctrl</kbd> <kbd>V</kbd></span><span>paste an image</span><span><kbd>Ctrl</kbd> <kbd>Enter</kbd></span><span>make posts</span><span><kbd>&larr;</kbd> <kbd>&rarr;</kbd></span><span>compare versions</span></div>
-    <div class="tip">Three versions for a new post. One for each "Our post" image. Keep Brave open with ChatGPT signed in.</div>
+    <div class="tip">You choose how many versions (3 as usual). One for each "Our post" image. Keep Brave open with ChatGPT signed in.</div>
   </aside></div></div>`;
 }
 // The switch: Post <-> Thumbnail morph in place (Ocean Pulse is on the APL company page).
@@ -1268,7 +1659,7 @@ async function startReport(r, body) {
   const go_ = $("#go"); if (go_) { go_.disabled = true; go_.textContent = "Starting…"; } if ($("#err")) $("#err").textContent = "";
   const res = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "report", report: r.key, ...body }) });
   const j = await res.json();
-  if (!res.ok) { if (go_) { go_.disabled = false; go_.textContent = KIND.report.go; } if ($("#err")) $("#err").textContent = j.error; else toast(j.error); return; }
+  if (!res.ok) { if (go_) { go_.disabled = false; go_.textContent = KIND.report.go; } if ($("#err")) $("#err").textContent = j.error; else toast(j.error, true); return; }
   if (body.files) repDraft[r.key] = { files: [], note: "" };
   delete editions[r.key]; jobs.unshift(j); go(j.id);
 }
@@ -1277,9 +1668,9 @@ async function markEditionFinal(r, e, btn) {
   btn.disabled = true;
   const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(async (x) => ({ ok: x.ok, d: await x.json() }));
   let j = jobs.find((x) => x.lib === "report" && x.report === r.key && x.status !== "failed" && x.edition?.pdf?.toLowerCase() === e.pdf.toLowerCase());
-  if (!j) { const c = await post("/api/jobs", { lib: "report", report: r.key, existing: e.pdf }); if (!c.ok) { btn.disabled = false; return toast(c.d.error); } j = c.d; jobs.unshift(j); }
+  if (!j) { const c = await post("/api/jobs", { lib: "report", report: r.key, existing: e.pdf }); if (!c.ok) { btn.disabled = false; return toast(c.d.error, true); } j = c.d; jobs.unshift(j); }
   const f = await post(`/api/jobs/${j.id}/report`, { action: "final" });
-  if (!f.ok) { btn.disabled = false; return toast(f.d.error); }
+  if (!f.ok) { btn.disabled = false; return toast(f.d.error, true); }
   Object.assign(j, f.d); delete editions[r.key]; go(j.id);
 }
 // Report tab on a company page: remove a dropped file, open an edition (its existing tab if there is one), make a new one.
@@ -1288,7 +1679,7 @@ document.addEventListener("click", (e) => {
   const ed = e.target.closest("[data-edition]"), rm = e.target.closest("[data-pdrop]"), pj = e.target.closest("[data-pjob]"), fin = e.target.closest("[data-edfinal]");
   const eo = e.target.closest("[data-edopen]");
   if (eo) return fetch(`/api/reports/${r.key}/open`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: eo.dataset.edopen, pdf: editions[r.key][+eo.dataset.i].pdf }) })
-    .then((x) => x.ok || x.json().then((b) => toast(b.error || "Couldn't open it.")));
+    .then((x) => x.ok || x.json().then((b) => toast(b.error || "Couldn't open it.", true)));
   if (pj) return go(pj.dataset.pjob);
   if (fin) return markEditionFinal(r, editions[r.key][+fin.dataset.edfinal], fin);
   const up = e.target.closest("[data-edup]");
@@ -1319,7 +1710,7 @@ function bindNew() {
     c.querySelectorAll(".thumb-only").forEach((el) => (el.inert = k !== "thumb"));
     $("label[for=text]").textContent = k === "thumb" ? KIND.thumb.label : draft.mode === "idea" ? "The idea" : "Post text";
     $("#text").placeholder = unent(k === "thumb" ? KIND.thumb.ph : draft.mode === "idea" ? "Monsoon season delays, and how we keep cargo moving" : KIND.post.ph);
-    $("#changes").placeholder = KIND[k].more; $("#go").textContent = KIND[k].go; $("#err").textContent = ""; $("#detect").innerHTML = detectView();
+    $("#changes").placeholder = KIND[k].more; $("#go").textContent = KIND[k].go; $("#err").textContent = ""; $("#detect").innerHTML = detectView(); paintOpts();
   };
   setKind(draft.kind === "thumb" ? "thumb" : "post");
   bindKindSwitch(setKind);
@@ -1337,14 +1728,14 @@ function bindNew() {
         for (const b of bl) {
           const brand = draft.brand !== "auto" ? draft.brand : b.slug;
           if (!brand) { left.push((b.label ? b.label + ":\n" : "") + b.text); continue; }
-          const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: b.text, changes: draft.changes }) });
+          const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: b.text, changes: draft.changes, count: draft.counts.thumb, temp: draft.temp }) });
           const j = await r.json();
-          if (!r.ok) { left.push(b.text); toast(`${brandName(brand)}: ${j.error}`); continue; }
+          if (!r.ok) { left.push(b.text); toast(`${brandName(brand)}: ${j.error}`, true); continue; }
           jobs.unshift(j); made.push(j.id);
           if (!openTabs.includes(j.id)) openTabs.push(j.id);
         }
         saveTabs();
-        draft = { ...draft, brand: "auto", text: left.join("\n\n"), images: [] }; saveDraft();
+        draft = { ...draft, brand: "auto", text: left.join("\n\n"), images: [] }; saveDraft(); // (keeps size, count, temperature)
         $("#go").disabled = false; $("#go").textContent = KIND.thumb.go;
         if (left.length) { lastSig = ""; render(); if (made.length) toast(`${made.length} thumbnail jobs started`); return fail(`${made.length} started. Not started (company not found): what's left in the box. Choose the company above, or add it.`, $("#brand")); }
         toast(`${made.length} thumbnail jobs started, one per blog`);
@@ -1353,10 +1744,10 @@ function bindNew() {
       const hits = detect(draft.text), brand = draft.brand !== "auto" ? draft.brand : hits.length === 1 ? hits[0].slug : null;
       if (!brand) return fail(hits.length > 1 ? "The blog names two companies' websites. Choose the company." : "Choose the company, or paste a link on its website.", $("#brand"));
       $("#go").disabled = true; $("#go").textContent = "Starting…";
-      const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: draft.text, changes: draft.changes }) });
+      const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: draft.text, changes: draft.changes, count: draft.counts.thumb, temp: draft.temp }) });
       const j = await r.json();
       if (!r.ok) { $("#go").disabled = false; $("#go").textContent = KIND.thumb.go; return fail(j.error); }
-      draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: "", changes: "", images: [] }; saveDraft();
+      draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: "", changes: "", images: [], ...keepOpts() }; saveDraft();
       jobs.unshift(j); return go(j.id);
     }
     if (!draft.text.trim() && !draft.images.some((i) => i.role === "post")) return fail("Add the post text or idea, or an \"Our post\" image.", $("#text"));
@@ -1370,13 +1761,13 @@ function bindNew() {
         const body = { ...draft, brand: b.slug, changes: [draft.changes, `This idea was given for several companies. Make this post for ${b.company} only.`].filter((s) => s.trim()).join("\n") };
         const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
         const j = await r.json();
-        if (!r.ok) { toast(`${b.company}: ${j.error}`); continue; }
+        if (!r.ok) { toast(`${b.company}: ${j.error}`, true); continue; }
         jobs.unshift(j); made.push(j.id);
         if (!openTabs.includes(j.id)) openTabs.push(j.id);
       }
       saveTabs();
       if (!made.length) { $("#go").disabled = false; $("#go").textContent = "Make posts"; return fail("Couldn't start the posts."); }
-      draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: "", changes: "", images: [] }; saveDraft();
+      draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: "", changes: "", images: [], ...keepOpts() }; saveDraft();
       toast(`${made.length} posts started, one per company`);
       return go(made[made.length - 1]);
     }
@@ -1388,7 +1779,7 @@ function bindNew() {
     const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
     const j = await r.json();
     if (!r.ok) { $("#go").disabled = false; $("#go").textContent = "Make posts"; return fail(j.error); }
-    draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: "", changes: "", images: [] }; saveDraft();
+    draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: "", changes: "", images: [], ...keepOpts() }; saveDraft();
     jobs.unshift(j); go(j.id);
   };
 }
@@ -1416,7 +1807,7 @@ function drawNotion() {
     <select data-nb="${w}:${i}" aria-label="Company">${opts(x.brand)}</select>
     <input type="text" data-ni="${w}:${i}" value="${esc(x.idea)}" aria-label="Idea"><small title="Card: ${esc(x.card)}">${esc(x.card)}${x.skip ? " · " + esc(x.skip) : ""}</small></div>`;
   let body;
-  if (s.loading) body = `<p>Reading Notion (read-only)… about a minute.</p>`;
+  if (s.loading) body = `<p>Reading Notion (read-only)…</p>`;
   else if (s.error) body = `<p class="err" role="alert">${esc(s.error)}</p>`;
   else if (!s.weeks.length) body = `<p>No week is In progress in Notion.</p>`;
   else body = `<div class="nweeks" role="group" aria-label="Weeks In progress">${s.weeks.map((w, k) => `<label><input type="checkbox" data-nw="${k}"${w.on ? " checked" : ""}> ${esc(w.name)}</label>`).join("")}</div>
@@ -1445,7 +1836,7 @@ function drawNotion() {
     for (const x of list) {
       const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: x.idea.trim(), brand: x.brand, mode: "idea", week: notionWeek(s.weeks.find((w) => w.items.includes(x)).name) }) });
       const j = await r.json();
-      if (!r.ok) { toast(`${x.card}: ${j.error}`); continue; }
+      if (!r.ok) { toast(`${x.card}: ${j.error}`, true); continue; }
       x.on = false; jobs.unshift(j); made.push(j.id); // started ones untick, so a second click doesn't repeat them
       if (!openTabs.includes(j.id)) openTabs.push(j.id);
     }
@@ -1509,7 +1900,7 @@ function progressPanel(j, expected, lines) {
 const chatLink = (j, n) => j.chats?.[n] ? ` · <a class="chatlink" href="${esc(j.chats[n])}" target="_blank" rel="noopener" title="Its Brave tab is titled V${n} - …">Open chat ↗</a>` : "";
 // finalized: the post is marked final (it teaches the company's lessons); its own trash icon still deletes it (lessons stay until unmarked).
 // uploaded: the Drive week folder it was published to from the Studio; then the "Select for now" button becomes Unpublish.
-function postCard({ src, alt, title, sub, chosen, editing, live, open, view, act, flags = "", chat = "", picked, finalized, disliked, now, uploaded }) {
+function postCard({ src, alt, title, sub, chosen, editing, live, open, view, act, flags = "", chat = "", picked, finalized, disliked, now, uploaded, dl, tag }) {
   return `<article class="post ${chosen ? "chosen" : ""} ${picked ? "picked" : ""} ${finalized ? "final" : ""}">
     <div class="frame"><img src="${src}" ${view} alt="${esc(alt)}" loading="lazy" decoding="async" onerror="if (/\/t?thumb\//.test(this.src)) this.src = this.src.replace('/tthumb/', '/thumbnails/').replace('/thumb/', '/posts/')">
       ${picked !== undefined ? `<button class="pick" ${act}="pick" aria-pressed="${picked}" aria-label="Select ${esc(alt)}">${ICON.check}</button>` : ""}
@@ -1519,8 +1910,9 @@ function postCard({ src, alt, title, sub, chosen, editing, live, open, view, act
         ${uploaded ? `<button class="nbtn unpub" ${act}="unpub" aria-label="Unpublish ${esc(alt)} from Drive" title="Published to Drive (${esc(uploaded)}). Click to remove it from Drive.">${ICON.upload}</button>`
           : `<button class="nbtn ${now ? "on" : ""}" ${act}="now" aria-pressed="${!!now}" aria-label="${now ? "Selected for now: undo" : "Select for now"} ${esc(alt)}" title="${now ? "Selected for now. Click to undo." : "Select for now (only for you)"}">${ICON.check}</button>`}`}</div>
     <div class="foot">
-      <div class="foot-top"><span class="vname">${title}${sub ? `<small>${esc(sub)}</small>` : ""}${chat ? `<small>${chat.replace(/^ · /, "")}</small>` : ""}</span>
+      <div class="foot-top"><span class="vname">${title}${tag ? `<small class="otag">${esc(tag)}</small>` : ""}${sub ? `<small>${esc(sub)}</small>` : ""}${chat ? `<small>${chat.replace(/^ · /, "")}</small>` : ""}</span>
         <span class="tools"><button class="btn iconbtn sm" ${act}="copy" aria-label="Copy ${esc(alt)}" title="Copy image">${ICON.copy}</button>
+        ${dl ? `<a class="btn sm" href="${dl.url}" aria-label="Download ${esc(alt)} as ${dl.ext}" title="Download as ${dl.ext}">${dl.ext}</a>` : ""}
         ${live ? `<button class="btn sm" ${act}="flag" title="Something's wrong in ChatGPT? Flag it and it gets fixed before the job ends">${ICON.flag}Flag</button>`
           : `${open ? `<button class="btn sm" ${act}="flag" title="Claude is still open: it fixes this in the same ChatGPT chat">${ICON.flag}Fix</button>` : ""}<button class="btn sm ${editing ? "on" : ""}" ${act}="edit" aria-pressed="${!!editing}" aria-label="Change ${esc(alt)}" title="Make changes to this post">${ICON.edit}<span class="blbl">Change</span></button>`}</span></div>
       ${live ? "" : `<button class="btn wide ${finalized ? "tint" : "primary"}" ${act}="final" aria-pressed="${!!finalized}" aria-label="${finalized ? "Finalized: unmark" : "Mark as final"} ${esc(alt)}" title="${finalized ? "Finalized: the company learned from it. Click to unmark." : "Mark as final: the company learns from it"}">${ICON.check}<span class="blbl">${finalized ? "Finalized" : "Mark final"}</span></button>`}</div></article>`;
@@ -1586,10 +1978,10 @@ function reportView(j) {
     </section>`;
 }
 async function reportAct(j, t) {
-  const err = (m) => { const e = $("#perr"); if (e) e.textContent = m; else toast(m); };
+  const err = (m) => { const e = $("#perr"); if (e) e.textContent = m; else toast(m, true); };
   if (t.dataset.ropen) {
     const r = await fetch(`/api/jobs/${j.id}/open`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ what: t.dataset.ropen }) });
-    if (!r.ok) toast((await r.json()).error);
+    if (!r.ok) toast((await r.json()).error, true);
     return;
   }
   const body = t.dataset.rretry !== undefined ? { action: "retry" } : t.dataset.rfinal !== undefined ? { action: "final" } : { action: "send", text: $("#rmsg").value, images: reportImgs[j.id] || [] };
@@ -1613,6 +2005,8 @@ function jobView(j) {
   const target = changeTarget[j.id];
   const cards = j.results.map((f, i) => postCard({
     src: fileUrl(j, f), alt: `Version ${vnum(f)}`, title: `Version ${vnum(f)}`, live, open: j.open,
+    tag: outDefault(j.output) ? "" : outLabel(j.output),
+    dl: j.exports?.[f] ? { url: `/files/${j.id}/${j.exports[f]}?download=${j.exports[f]}`, ext: j.exports[f].split(".").pop().toUpperCase() } : null,
     chosen: (j.chosen || []).includes(f), editing: target === f, view: `data-view="${i}"`, act: `data-jact="${f}" data-a`,
     flags: flagBadge(j, +vnum(f)), chat: live ? chatLink(j, +vnum(f)) : "", picked: live ? undefined : selecting === j.id && picked.has("r:" + f),
     finalized: (j.finalized || []).includes(f), disliked: (j.disliked || []).includes(f), now: !!nowSel[nowKey(j, f)],
@@ -1676,6 +2070,7 @@ function composer(j) {
   return `<section class="panel change" id="chgpanel"><div class="sect-head"><h2>Changes to ${esc(what)}</h2>
       <button class="btn iconbtn sm" data-closechg aria-label="Close changes">&times;</button></div>
     <textarea id="chg" data-fill aria-label="Describe the changes" style="min-height:84px" placeholder="Move the logo top-left, use a darker photo, bigger headline">${esc(changeDraft[j.id] || "")}</textarea>
+    ${thumbsLib(j) ? "" : `<div id="chgopts">${changeBar(j)}</div>`}
     <div style="margin-top:12px">${dropZone()}${imageList(changeImgs, "change", CHANGE_ROLES)}</div>
     <div class="row"><button class="btn primary" data-change>Make the changes</button><span class="meta">Opens as a new post; this one stays as it is.</span><span class="err" id="chgerr" role="alert" style="margin:0"></span></div></section>`;
 }
@@ -1701,7 +2096,7 @@ const goneNote = (j) => !j.id.startsWith("brand:") || !(gone[fk(j)] || []).lengt
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-unmark]"); if (!b) return;
   const r = await fetch(`/api/${b.dataset.lib}/${b.dataset.slug}/finalize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: b.dataset.unmark, on: false }) });
-  toast(r.ok ? "Unmarked. Its lessons will be reviewed." : (await r.json()).error || "Couldn't change it.");
+  toast(r.ok ? "Unmarked. Its lessons will be reviewed." : (await r.json()).error || "Couldn't change it.", !r.ok);
   await loadFolder(b.dataset.slug); lastSig = ""; refresh();
 });
 const sameBrandChosen = (j) => jobs.filter((o) => o.brand === j.brand).map((o) => (o.chosen || []).join());
@@ -1738,7 +2133,7 @@ function weekSections(j, cards) { // cards: [week, html]; an empty this/next wee
 async function setWeek(j, x, week) {
   if (week === weekOf(x)) return;
   const r = await fetch(`${libApi(j)}/week`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: x.file, week }) });
-  if (!r.ok) return toast((await r.json()).error || "Couldn't move it.");
+  if (!r.ok) return toast((await r.json()).error || "Couldn't move it.", true);
   x = folder[fk(j)].find((y) => y.file === x.file) || x; // the list may have reloaded during the drag
   x.week = week; lastSig = ""; render(); toast(`Moved to Week ${weekNo(week)}`);
 }
@@ -1758,7 +2153,7 @@ document.addEventListener("keydown", async (e) => { // Alt + Up/Down on a focuse
 // Thumbnails are named <blog-slug>-v<N>.<ext>: show the blog, then the version.
 const thumbLabel = (x) => `${esc(x.file.replace(/(-changed)?-v\d+\.\w+$/, "").replace(/-/g, " "))} · v${(/-v(\d+)\.\w+$/.exec(x.file) || [, "?"])[1]}${/-changed-/.test(x.file) ? " · changed" : ""}`;
 const labelOf = (j, x) => thumbsLib(j) ? thumbLabel(x) : postLabel(x);
-const postLabel = (x) => `Version ${(/-v(\d+)\.\w+$/.exec(x.file) || [, "?"])[1]}${/-changed-/.test(x.file) ? " · changed" : ""}`;
+const postLabel = (x) => `${/-v(\d+)\.\w+$/.test(x.file) ? "Version " + /-v(\d+)\.\w+$/.exec(x.file)[1] : "Post"}${/-changed-/.test(x.file) ? " · changed" : ""}`;
 const folderChosen = (x) => !!x.job && (jobs.find((o) => o.id === x.job)?.chosen || []).includes(x.result);
 // Thousands of posts: draw 30 cards, then 30 more each time you scroll near the end, so a redraw stays cheap.
 const PAGE = 30; const showCount = {}; const shown = (j) => showCount[j.id] || PAGE;
@@ -1810,7 +2205,7 @@ async function sendDrive(url, body, name, done) {
   if (!r?.ok) return driveState("fail", b.error || "Upload failed.");
   const msg = [b.uploaded.length && `Uploaded ${b.uploaded.length} to ${name}`, b.skipped.length && `${b.skipped.length} already there`, b.failed.length && `${b.failed.length} failed: ${b.failed[0].error}`].filter(Boolean).join(", ") || "Nothing to upload.";
   const after = b.failed.length ? null : done;
-  if (b.free) { if (b.uploaded.length || b.failed.length) toast(msg); return renameDialog(b.free, name, (names) => sendDrive(url, { ...body, names }, name, after), after); }
+  if (b.free) { if (b.uploaded.length || b.failed.length) toast(msg, b.failed.length); return renameDialog(b.free, name, (names) => sendDrive(url, { ...body, names }, name, after), after); }
   driveState(b.failed.length ? "fail" : "done", msg);
   after?.();
 }
@@ -1820,7 +2215,7 @@ function driveState(state, text) {
   const d = $("#drvdlg"); // the week picker made it
   clearTimeout(drvTimer2);
   if (state === "busy") delete d.dataset.hidden;
-  else if (d.dataset.hidden) return toast(text); // closed while uploading: don't jump back in the way
+  else if (d.dataset.hidden) return toast(text, state === "fail"); // closed while uploading: don't jump back in the way
   if (!d.querySelector(".upbox")) d.innerHTML = `<div class="upbox"><svg class="upmark" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path class="ok" pathLength="1" d="M15 27l8 8 15-17"/><path class="no" pathLength="1" d="M18 18l16 16M34 18L18 34"/></svg>
     <h2 id="drvdlg-h" role="status"></h2><button class="btn" type="button" data-uclose></button></div>`;
   d.onchange = null;
@@ -1858,7 +2253,7 @@ async function driveDialog(go) {
     if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); return; } // backdrop only
     if (!t) return;
     if (t.dataset.dnew !== undefined) { t.disabled = true; const r = await fetch("/api/drive/weeks", { method: "POST" }), w = await r.json().catch(() => ({}));
-      if (!r.ok) { t.disabled = false; return toast(w.error || "Couldn't make the week."); }
+      if (!r.ok) { t.disabled = false; return toast(w.error || "Couldn't make the week.", true); }
       if (!weeks.some((x) => x.id === w.id)) weeks.unshift(w); sel = w.id; return draw(); }
     if (t.dataset.dgo !== undefined && sel) { d.close(); return go(sel, weeks.find((w) => w.id === sel).name); }
     d.close(); };
@@ -1889,7 +2284,7 @@ async function deletePicked(j) {
     const r = await fetch(`/api/jobs/${j.id}/delete`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: f }) });
     if (r.ok) { picked.delete(k); if (changeTarget[j.id] === f || changeTarget[j.id]?.file === f) delete changeTarget[j.id]; } else failed++;
   }
-  toast(failed ? `${keys.length - failed} moved to the Recycle Bin, ${failed} couldn't be deleted` : `${keys.length} moved to the Recycle Bin`);
+  toast(failed ? `${keys.length - failed} moved to the Recycle Bin, ${failed} couldn't be deleted` : `${keys.length} moved to the Recycle Bin`, failed);
   if (!failed) selecting = null;
   await loadFolder(j.brand); lastSig = ""; refresh();
 }
@@ -2005,12 +2400,16 @@ $("#sCompanies").onchange = (e) => {
   const s = e.target.dataset.done; if (!s) return;
   doneBrands = { ...doneBrands, [s]: e.target.checked }; store.set("done", JSON.stringify(doneBrands));
 };
-$("#sidebar").onclick = (e) => { const n = e.target.closest("[data-nav]"); if (n) { go(n.dataset.nav); closeSidebar(); } };
+$("#sidebar").onclick = (e) => { const n = e.target.closest("[data-nav], .mark"); if (n) { go(n.dataset.nav || "new"); closeSidebar(); } }; // the mark goes home; its HTML stays as mark-guard writes it
 // Phone: the sidebar slides in over the page from the left and goes back the same way.
 const openSidebar = () => { document.body.classList.add("sb-open"); $("#scrim").hidden = false; $("#sbtoggle").setAttribute("aria-expanded", "true"); };
 const closeSidebar = () => { document.body.classList.remove("sb-open"); $("#scrim").hidden = true; $("#sbtoggle").setAttribute("aria-expanded", "false"); };
 $("#sbtoggle").onclick = () => (document.body.classList.contains("sb-open") ? closeSidebar() : openSidebar());
 $("#scrim").onclick = closeSidebar;
+// Desktop: hide or show the sidebar; this browser remembers it (the script in <head> sets it before paint).
+const sbState = () => $("#sbhide").setAttribute("aria-expanded", String(!document.documentElement.classList.contains("nosb")));
+$("#sbhide").onclick = () => { store.set("bps-nosb", document.documentElement.classList.toggle("nosb") ? "1" : ""); sbState(); };
+sbState();
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("sb-open")) closeSidebar(); });
 // The bar turns to frosted glass only once content scrolls under it (a scroll edge, not a permanent divider).
 addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 4), { passive: true });
@@ -2145,17 +2544,17 @@ document.addEventListener("input", (e) => {
 // Saved to work-notes.md (so it stays), then added to the list on screen without a reload (ticks and edits stay).
 async function addWork() {
   const d = wk.data, co = $("#wkaddco").value, text = $("#wkaddtx").value.trim();
-  if (!text || !d?.companies) return toast("Write the work first.");
+  if (!text || !d?.companies) return toast("Write the work first.", true);
   const today = new Date().toLocaleDateString("en-CA"), date = today >= d.start && today <= d.end ? today : d.end;
   try {
     const r = await fetch("/api/weekly/note", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ co, text, date }) }), got = await r.json();
-    if (!r.ok) return toast(got.error || "Not saved.");
+    if (!r.ok) return toast(got.error || "Not saved.", true);
     const b = brands.find((x) => x.slug === co);
     let s = b ? d.companies.find((c) => c.slug === co) : d.other;
     if (!s) { s = { slug: co, company: b.company, items: [], work: [] }; d.companies.push(s); d.companies.sort((x, y) => brands.findIndex((z) => z.slug === x.slug) - brands.findIndex((z) => z.slug === y.slug)); }
     s.work.push({ date: got.date, co, text: got.text });
     wk.dataN++; render(); toast("Added");
-  } catch { toast("The Studio is not answering."); }
+  } catch { toast("The Studio is not answering.", true); }
 }
 document.addEventListener("keydown", (e) => { if (e.target.id === "wkaddtx" && e.key === "Enter") addWork(); });
 document.addEventListener("change", (e) => { if (e.target.id === "wkweek") { wk.week = e.target.value; wk.data = null; wk.mail = null; wk.mailErr = ""; loadWeekly(); } });
@@ -2165,7 +2564,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-wkmail]")) makeMail(false);
   if (e.target.closest("[data-wkagain]")) makeMail(true);
   const c = e.target.closest("[data-wkcopy],[data-wkcopys]");
-  if (c) navigator.clipboard.writeText(c.hasAttribute("data-wkcopy") ? $("#wkbody textarea").value : $("#wksubj").value).then(() => toast("Copied"), () => toast("Copy failed: select the text and press Ctrl+C."));
+  if (c) navigator.clipboard.writeText(c.hasAttribute("data-wkcopy") ? $("#wkbody textarea").value : $("#wksubj").value).then(() => toast("Copied"), () => toast("Copy failed: select the text and press Ctrl+C.", true));
 });
 
 // ---------- Leftovers ----------
@@ -2191,26 +2590,38 @@ function leftoversView() {
 }
 // ---------- Settings (saved in this browser) ----------
 const SETTINGS = [
-  { key: "size", title: "Post size", help: "How big the post cards show, like Explorer's View menu. Also in the top bar, where XL previews 1-10 selected posts in full quality.", opts: [["s", "Small"], ["m", "Medium"], ["l", "Large"]] },
-  { key: "skin", title: "Theme", help: "Changes the Studio screen only, never your posts or thumbnails.", opts: [["classic", "Classic"], ...(window.THEMES || [])] },
-  { key: "theme", title: "Light or dark", help: "System follows Windows light / dark.", opts: [["system", "System"], ["light", "Light"], ["dark", "Dark"]] },
+  { key: "size", title: "Post size", help: "Size of the post cards. XL preview is in the top bar.", opts: [["s", "Small"], ["m", "Medium"], ["l", "Large"]] },
+  { key: "skin", title: "Theme", help: "Studio screen only. Posts do not change.", opts: [["classic", "Classic"], ...(window.THEMES || [])] },
+  { key: "theme", title: "Light or dark", help: "System follows Windows.", opts: [["system", "System"], ["light", "Light"], ["dark", "Dark"]] },
+  { key: "auto", title: "Studio code edits", help: "Allow: Claude edits Studio code with no popup, in every chat. Commands, Claude settings, the approval code and your mark still ask or stay locked. Also applies to the phone.", opts: [["ask", "Ask me"], ["allow", "Allow"]] },
 ];
-const settingNow = { size: () => document.documentElement.dataset.size, theme: () => themeChoice(), skin: () => document.documentElement.dataset.skin };
+let autoEdits = null; // null until the server answers: no button is marked
+async function loadAuto() { autoEdits = await fetch("/api/assistant/approvals/auto").then((r) => r.ok ? r.json() : null).then((d) => d?.on ?? null).catch(() => null); syncSettings(); }
+async function setAuto(on) {
+  const r = await asTokPost("/api/assistant/approvals/auto", { on });
+  if (!r?.ok) return toast((r && (await r.json().catch(() => ({}))).error) || "Couldn't save it. Is the Studio running?", true);
+  autoEdits = on; syncSettings(); toast(on ? "Studio code edits go through without a popup" : "Claude asks before each Studio code edit");
+}
+const settingNow = { auto: () => autoEdits === null ? "" : autoEdits ? "allow" : "ask", size: () => document.documentElement.dataset.size, theme: () => themeChoice(), skin: () => document.documentElement.dataset.skin };
 const XL_MAX = 10;
 const canXL = () => picked.size > 0 && picked.size <= XL_MAX;
 const xlPreview = () => document.documentElement.dataset.size === "xl" && canXL();
 // XL is never saved: it's a preview of the current selection, and ends with it.
 function setSize(s) {
-  if (s === "xl" && !canXL()) return toast(`Select 1-${XL_MAX} posts first, then XL shows them in full quality`);
+  if (s === "xl" && !canXL()) return toast(`Select 1-${XL_MAX} posts first, then XL shows them in full quality`, true);
   document.documentElement.dataset.size = s; if (s !== "xl") store.set("bps-size", s);
   lastSig = ""; render(); syncSettings();
 }
 function setSetting(key, val) {
   if (key === "size") return setSize(val);
+  if (key === "auto") return setAuto(val === "allow");
   if (key === "theme") setTheme(val);
   if (key === "skin") setSkin(val);
   syncSettings();
 }
+const settingRow = (key) => { const s = SETTINGS.find((x) => x.key === key); return `<div class="srow sopt"><div><h3>${s.title}</h3><p>${esc(s.help)}</p></div>
+  <div class="seg" role="group" aria-label="${s.title}">${s.opts.map(([v, l]) => `<button type="button" data-set="${s.key}" data-val="${v}">${l}</button>`).join("")}</div></div>`; };
+let stab = "look";
 // Teammates' Studio: three more rows in Settings (app/updates.js). Opening Settings checks GitHub once for an update.
 let upd = null, updCheck = null, notionSet = null; // notionSet: is a Notion key saved (app/notion-key.js) // updCheck: null = not checked yet, "busy", a number of changed files, or { error }
 const updRows = () => {
@@ -2293,16 +2704,27 @@ $("#view").addEventListener("click", async (e) => {
   } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = label; } // keeps what was typed
 });
 function settingsView() {
-  return `<div class="jhead"><div><p class="eyebrow">Settings</p><h1 class="display">Studio settings</h1>
-      <p class="lede">Saved in this browser and applied right away.</p></div></div>
-    <div class="sett"><section class="sett" id="usage" aria-label="Claude usage">${usageView()}</section><section class="sett" id="health" aria-label="System health">${healthView()}</section>
-      ${SETTINGS.map((s) => `<div class="srow"><div><h3>${s.title}</h3><p>${esc(s.help)}</p></div>
-      <div class="seg" role="group" aria-label="${s.title}">${s.opts.map(([v, l]) => `<button type="button" data-set="${s.key}" data-val="${v}">${l}</button>`).join("")}</div></div>`).join("")}
-      <section class="sett" id="storage" aria-label="Storage">${storageView()}</section></div><div class="sett" id="updrows">${updRows()}</div><div class="sett" id="drvrow">${drvRow()}</div>`;
+  const card = (id, rows) => `<section class="sgroup" data-spane="${id}"${stab === id ? "" : " hidden"}>${rows}</section>`;
+  return `<div class="jhead"><div><h1 class="display">Settings</h1><p class="lede">Changes apply right away.</p></div></div>
+    <div class="sett">
+      <div class="seg stabs" role="tablist" aria-label="Settings section">${[["look", "Look"], ["claude", "Claude"], ["pc", "Computer"]].map(([v, l]) => `<button type="button" role="tab" data-stab="${v}" aria-selected="${stab === v}">${l}</button>`).join("")}</div>
+      ${card("look", ["skin", "theme", "size"].map(settingRow).join(""))}
+      ${card("claude", `<div id="usage">${usageView()}</div>`)}
+      ${card("pc", `<div id="health">${healthView()}</div><div id="storage">${storageView()}</div>
+        <div class="srow"><div><h3>Stop all jobs</h3><p>Stops running and waiting jobs. Finished posts stay.</p></div>
+        <div class="sbtns"><button type="button" class="btn sm danger-text" data-stopall>Stop all</button></div></div>`)}
+    </div><div class="sett" id="updrows">${updRows()}</div><div class="sett" id="drvrow">${drvRow()}</div>`;
 }
+// Tabs only hide cards: every row stays in the page, so the loaders keep filling them.
+$("#view").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-stab]"); if (!b) return;
+  stab = b.dataset.stab;
+  document.querySelectorAll("[data-stab]").forEach((x) => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("[data-spane]").forEach((x) => (x.hidden = x.dataset.spane !== stab));
+});
 // ---------- Settings > Claude usage (GET /api/usage: 5-hour session + this week, from the Claude sign-in on this PC) ----------
 let usage = null, usageBusy = false;
-const drawUsage = () => { const el = $("#usage"); if (el) el.innerHTML = usageView(); };
+const drawUsage = () => { const el = $("#usage"); if (el) el.innerHTML = usageView(); if (active === "stats") render(); };
 async function loadUsage(force) {
   usageBusy = true; drawUsage();
   try { const r = await fetch("/api/usage" + (force ? "?force=1" : "")); usage = r.ok ? await r.json() : { error: "Usage is not available. Restart the Studio once when no job runs." }; }
@@ -2314,10 +2736,10 @@ function usageView() {
   const row = (name, x) => !x ? "" : `<div class="ubar"><b>${name}</b><span>${x.pct}% used${x.resets ? ` · resets ${at(x.resets)}` : ""}</span>
     <div class="hbar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x.pct}" aria-label="${name}"><i style="width:${Math.min(100, x.pct)}%;background:${x.pct >= 90 ? "#d6453d" : x.pct >= 70 ? "#e0a020" : "#2f7de1"}"></i></div></div>`;
   return `<div class="srow"><div><h3>Claude usage</h3><p>${usageBusy && !u ? "Checking..." : u?.error ? esc(u.error) : "Your Claude plan limits. Updates every 2 minutes."}</p></div>
-      <div class="row"><button type="button" class="btn sm" data-usageref ${usageBusy ? "disabled" : ""}>${ICON.again}Check again</button></div></div>
+      <div class="sbtns"><button type="button" class="btn sm" data-usageref ${usageBusy ? "disabled" : ""}>${ICON.again}Check again</button></div></div>
     ${u && !u.error ? row("Current session (5 hours)", u.session) + row("This week", u.week) : ""}`;
 }
-setInterval(() => { if (active === "settings" && !document.hidden) loadUsage(); }, 120000);
+setInterval(() => { if ((active === "settings" || active === "stats") && !document.hidden) loadUsage(); }, 120000);
 // ---------- Settings > System health (GET /api/cleanup = the clean preview; POST = Clean now, same as the Monday card) ----------
 // Score: 100 = nothing to clean. Each 20 MB waiting costs 1 point (1 GB = 50), at least 5; a broken job caps it at 40.
 let health = null, healthBusy = false;
@@ -2336,7 +2758,7 @@ function healthView() {
   const col = broken || score < 50 ? "#d6453d" : score < 80 ? "#e0a020" : "#2fa35a"; // red / amber / green, same as the word
   const bar = score == null ? "" : `<div class="hbar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}" aria-label="System health"><i style="width:${score}%;background:${col}"></i></div>`;
   return `<div class="srow"><div><h3>System health${word ? `: <span style="color:${col}">${word} (${score}%)</span>` : ""}</h3><p>${healthBusy ? "Checking every folder..." : h?.error ? esc(h.error) : h ? (items.length ? `${bytes(h.bytes)} can go: old copies, scratch files and files with no clean rule.` : "Nothing extra. Every file has a reason to be here.") : ""}</p></div>
-      <div class="row">${items.length ? `<button type="button" class="btn sm" data-healthshow aria-expanded="${show}">${show ? "Hide details" : "Details"}</button>` : ""}<button type="button" class="btn sm" data-healthref ${healthBusy ? "disabled" : ""}>${ICON.again}Check again</button>${items.length ? `<button type="button" class="btn sm primary" data-healthgo ${healthBusy ? "disabled" : ""}>Clean now</button>` : ""}</div></div>
+      <div class="sbtns">${items.length ? `<button type="button" class="btn sm" data-healthshow aria-expanded="${show}">${show ? "Hide details" : "Details"}</button>` : ""}<button type="button" class="btn sm" data-healthref ${healthBusy ? "disabled" : ""}>${ICON.again}Check again</button>${items.length ? `<button type="button" class="btn sm primary" data-healthgo ${healthBusy ? "disabled" : ""}>Clean now</button>` : ""}</div></div>
     ${bar}${items.length && show ? `<ul class="hlist">${items.map((i) => `<li>${/-share$/i.test(i.root || "") ? "Teammates' build folder: " : ""}${esc(i.what)}<span>${bytes(i.bytes)}</span></li>`).join("")}</ul>` : ""}`;
 }
 // ---------- Settings > Storage (GET /api/storage; the server caches it 10 min, Refresh forces a new count) ----------
@@ -2353,7 +2775,14 @@ function storageView() {
   const s = storage;
   return `<div class="srow"><div><h3>Storage${s?.total != null ? `: ${bytes(s.total)}` : ""}</h3><p>${storageBusy ? "Measuring the folders..." : s?.at ? `Measured at ${esc(when(s.at))}` : esc(s?.error || "")}</p></div>
       <button type="button" class="btn sm" data-storef ${storageBusy ? "disabled" : ""}>${ICON.again}Refresh</button></div>
-    ${s?.rows ? `<figure class="panel chart">${barChart({ title: "Space per company", rows: s.rows.map((r) => ({ label: r.name, parts: r.parts || { other: r.total } })), keys: ["posts", "thumbnails", "jobs", "logs", "lessons", "other"], fmt: bytes, w: 640 })}</figure>` : ""}`;
+    ${s?.rows ? spaceList(s.rows) : ""}`;
+}
+
+function spaceList(rows) {
+  const keys = ["posts", "thumbnails", "jobs", "logs", "lessons", "other"], parts = (r) => r.parts || { other: r.total };
+  const sum = (r) => keys.reduce((t, k) => t + (parts(r)[k] || 0), 0), max = Math.max(1, ...rows.map(sum));
+  return `${legend(keys).replace('class="legend"', 'class="legend slegend"')}<ul class="space">${[...rows].sort((a, b) => sum(b) - sum(a)).map((r) => `<li><span>${esc(r.name)}</span><b>${bytes(sum(r))}</b>
+    <em aria-hidden="true">${keys.map((k, i) => parts(r)[k] > 0 ? `<i style="width:${(parts(r)[k] / max * 100).toFixed(2)}%;background:${vcol(i)}" title="${nameOf(null, k)}: ${bytes(parts(r)[k])}"></i>` : "").join("")}</em></li>`).join("")}</ul>`;
 }
 
 // ---------- Charts: inline SVG strings, number on hover via <title>, colours from --v1..--v8 ----------
@@ -2393,17 +2822,21 @@ function lineChart({ title, days, keys, fmt = String, names, w = 960, h = 200, s
 }
 
 // ---------- Stats (GET /api/stats; loads when the tab opens and on Refresh) ----------
-let stats = null, statsBusy = false, statsReq = 0, statsMore = false, statsTile = "images";
+let spent = null, stats = null, statsBusy = false, statsReq = 0, statsMore = false;
 const statsQ = { co: "all", range: "30" };
 const localDay = (ms) => new Date(ms).toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
-const statsFrom = () => statsQ.range === "all" ? "" : localDay(Date.now() - (statsQ.range - 1) * 864e5);
-const SMAX = 90; // the slider's far end = All time
-const rangeLabel = (d) => d >= SMAX ? "All time" : d === 1 ? "Today" : `Last ${d} days`;
+const statsFrom = () => statsQ.range === "all" ? "" : localDay(statsSince() || Date.now() - (statsQ.range - 1) * 864e5);
+// The range slider stops: [days ("all" = no limit), name, tick]. 24 and 48 hours are rolling; the rest are calendar days.
+const STOPS = [["1", "24 hours", "24h"], ["2", "48 hours", "48h"], ["7", "7 days", "7d"], ["14", "14 days", "14d"], ["30", "30 days", "1m"], ["90", "3 months", "3m"], ["180", "6 months", "6m"], ["365", "1 year", "1y"], ["1095", "3 years", "3y"], ["all", "All time", "All"]];
+const statsAt = () => Math.max(0, STOPS.findIndex((x) => x[0] === statsQ.range));
+const statsSince = () => statsQ.range === "1" || statsQ.range === "2" ? new Date(Date.now() - statsQ.range * 864e5).toISOString() : "";
 async function loadStats() {
   const me = ++statsReq; // fast filter clicks: only the latest answer counts
   statsBusy = true; render(); // only fades the old numbers; the redraw comes with the answer
-  try { const r = await fetch(`/api/stats?company=${encodeURIComponent(statsQ.co)}${statsFrom() ? "&from=" + statsFrom() : ""}`); const got = r.ok ? await r.json() : { error: "Stats are not available." }; if (me !== statsReq) return; stats = got; }
+  try { const r = await fetch(`/api/stats?company=${encodeURIComponent(statsQ.co)}${statsFrom() ? "&from=" + statsFrom() : ""}${statsSince() ? "&since=" + statsSince() : ""}`); const got = r.ok ? await r.json() : { error: "Stats are not available." }; if (me !== statsReq) return; stats = got; }
   catch { if (me !== statsReq) return; stats = { error: "Stats are not available." }; }
+  try { const r = await fetch("/api/money?company=" + encodeURIComponent(statsQ.co) + (statsSince() ? "&since=" + statsSince() : "")); const got = r.ok ? await r.json() : null; if (me !== statsReq) return; spent = got; }
+  catch { if (me !== statsReq) return; spent = null; }
   statsBusy = false; lastSig = ""; if (active === "stats") render();
 }
 const num = (v, d = 0) => v == null ? "-" : (+v).toLocaleString([], { maximumFractionDigits: d });
@@ -2417,13 +2850,47 @@ function fillDays(daily, from, pick) {
   const out = []; for (let t = Date.parse(start + "T00:00Z"); t <= Date.parse(end + "T00:00Z"); t += 864e5) { const date = new Date(t).toISOString().slice(0, 10); out.push({ date, ...pick(by[date] || { date }) }); }
   return out;
 }
-// The head (title, company, slider) is drawn once; render() redraws only #stbody, so a drag is never cut off.
+// The head (title, company, range) is drawn once; render() redraws only #stbody.
 function statsHead() {
-  const days = statsQ.range === "all" ? SMAX : +statsQ.range;
-  return `<div class="jhead"><div><p class="eyebrow">Stats</p><h1 class="display">Your Studio in numbers</h1></div></div>
-    <div class="stools"><select id="stco" aria-label="Company"><option value="all">All companies</option>${brands.map((b) => `<option value="${b.slug}" ${statsQ.co === b.slug ? "selected" : ""}>${esc(b.company)}</option>`).join("")}</select>
-      <label class="sslide"><output id="stdays">${rangeLabel(days)}</output><input type="range" id="strange" min="1" max="${SMAX}" step="any" value="${days}" style="--p:${slidePct(days)}" aria-label="Time range: drag to show more or fewer days"></label>
-      <button type="button" class="btn sm" data-stref>${ICON.again}Refresh</button></div>`;
+  const i = statsAt();
+  return `<div class="jhead"><div><p class="eyebrow">Stats</p><h1 class="display">Your Studio in numbers</h1></div>$1
+    <div class="stools">      <select id="stco" aria-label="Company"><option value="all">All companies</option>${brands.map((b) => `<option value="${b.slug}" ${statsQ.co === b.slug ? "selected" : ""}>${esc(b.company)}</option>`).join("")}</select>
+      <button type="button" class="btn sm" data-stref>${ICON.again}Refresh</button></div>
+    <div class="srange"><output id="stdays">${STOPS[i][1]}</output>
+      <input type="range" id="strange" min="0" max="${STOPS.length - 1}" step="1" value="${i}" style="--p:${i / (STOPS.length - 1) * 100}%" aria-label="Time range" aria-valuetext="${STOPS[i][1]}">
+      <div class="sticks">${STOPS.map((x, n) => `<button type="button" data-stop="${n}" tabindex="-1">${x[2]}</button>`).join("")}</div></div>`;
+}
+const signed = (v) => (v > 0 ? "+" : "") + num(v);
+// Net change in lesson lines: a day goes below zero when the learner merged or removed more lines than it added.
+function lessonsCard(t, daily, names) {
+  const byHour = statsSince() && stats.hourly, rows = (byHour ? Object.entries(stats.hourly).sort().map(([date, lessons]) => ({ date, lessons })) : daily).map((d) => ({ date: d.date, cos: Object.entries(d.lessons || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1]) })).filter((r) => r.cos.length).reverse();
+  const day = (r) => `<details data-k="${r.date}"><summary><span>${new Date(r.date.length > 10 ? r.date.replace(" ", "T") + ":00" : r.date + "T12:00").toLocaleString([], r.date.length > 10 ? { day: "numeric", month: "short", hour: "numeric" } : { day: "numeric", month: "short", year: "numeric" })}</span><b>${signed(r.cos.reduce((a, [, v]) => a + v, 0))}</b></summary><ul>${r.cos.map(([k, v]) => `<li><span>${esc(names[k] || k)}</span><b>${signed(v)}</b></li>`).join("")}</ul></details>`;
+  return `<section class="sxcard sxwide sxless"><h2>Lessons learned</h2><strong>${signed(t.lessonsAdded)}</strong>
+    <p>Lines added to the companies' lessons. A number can be negative: lines that were merged or removed are taken off. Older days, before the learner log, count added lines only. ${byHour ? "By hour, from the learner log times. Open an hour" : "By day. Hours show at 24 and 48 hours. Open a day"} to see each company.</p>
+    ${rows.slice(0, 7).map(day).join("") || "<p>None in this time.</p>"}${rows.length > 7 ? `<details class="sxmore" data-k="more"><summary>${rows.length - 7} more</summary>${rows.slice(7).map(day).join("")}</details>` : ""}</section>`;
+}
+// The first view: pictures, posts finished, Claude limit, where the pictures came from. The rest is folded.
+function statsTop(t, daily, names) {
+  const days = spent ? spent.days.filter((d) => !statsFrom() || d.date >= statsFrom()) : null;
+  const sum = (k) => days.reduce((a, d) => a + d[k], 0), from = {};
+  for (const d of days || []) for (const [k, v] of Object.entries(d.from || {})) from[k] = (from[k] || 0) + v;
+  const total = days ? sum("images") + sum("chatImages") : t.images;
+  const split = !days ? "Studio only" : spent.chats ? `${num(sum("images"))} from Studio · ${num(sum("chatImages"))} from chats` : "Studio only. Chats belong to no company.";
+  const src = Object.entries(from).sort((a, b) => b[1] - a[1]), li = ([k, v]) => `<li><span>${esc(k)}</span><b>${num(v)}</b></li>`;
+  const when = (x) => new Date(x).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+  const lim = (name, x) => !x ? "" : `<div class="sxlim"><p><span>${name}</span><b>${Math.max(0, 100 - x.pct)}% left</b></p>
+    <div class="sxbar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.max(0, 100 - x.pct)}" aria-label="${name}, left"><i class="${x.pct >= 90 ? "low" : x.pct >= 70 ? "mid" : ""}" style="width:${Math.max(0, 100 - x.pct)}%"></i></div>
+    <small>${x.resets ? "Resets " + esc(when(x.resets)) : ""}</small></div>`;
+  const u = usage;
+  return `<div class="sx">
+    <section class="sxcard sxhero"><h2>Pictures made</h2><strong>${num(total)}</strong><p>${split}</p></section>
+    <section class="sxcard sxhero"><h2>Posts finished</h2><strong>${num(t.finalized)}</strong><p>Posts you marked as final.</p></section>
+    <section class="sxcard sxhero"><h2>Estimated cost</h2><strong>${days ? "$" + num(sum("studio") + sum("chat")) : "-"}</strong><p>${!days ? "Not available." : spent.chats ? `${usd(sum("studio"))} Studio · ${usd(sum("chat"))} chats` : "Studio only. Chats belong to no company."}</p><small>${days && days.every((d) => d.tokens != null) ? `Claude use: ${num(sum("tokens") / 1e6, 1)} million tokens. ` : ""}API pay-per-use prices. Not money paid.</small></section>
+    <section class="sxcard"><h2>Claude limit</h2>${u && !u.error ? lim("5 hours", u.session) + lim("This week", u.week) : `<p>${u?.error ? esc(u.error) : "Checking..."}</p>`}</section>
+    ${lessonsCard(t, daily, names)}
+    <div class="sxmini sxwide">${[[num(t.disliked), "posts you didn't like"], [num(t.mistakes), "times you asked for a change"], [t.avgMinutes == null ? "-" : num(t.avgMinutes), "minutes to make one post"], [num(t.failed), "jobs that broke"]].map(([v, l]) => `<section class="sxcard"><b>${v}</b><p>${l}</p></section>`).join("")}</div>
+    <section class="sxcard sxwide stable"><h2>By company (Studio only, tap a name to see one)</h2><table><thead><tr><th>Company</th><th>Pictures</th><th>Finished</th><th>Lessons</th><th>Est. cost</th></tr></thead><tbody>${(stats.companies || []).map((c) => `<tr><td><button type="button" class="sxco" data-stco="${esc(c.slug)}">${esc(c.company)}</button></td><td>${num(c.images)}</td><td>${num(c.finalized)}</td><td>${signed(c.lessonsAdded)}</td><td>${usd(c.costUSD)}</td></tr>`).join("")}</tbody></table></section>
+    <section class="sxcard sxwide"><h2>Where the pictures came from</h2>${src.length ? `<ul>${src.slice(0, 6).map(li).join("")}</ul>${src.length > 6 ? `<details><summary>${src.length - 6} more</summary><ul>${src.slice(6).map(li).join("")}</ul></details>` : ""}` : `<p>${days ? "None in this time." : "Not available."}</p>`}</section></div>`;
 }
 function statsBody() {
   const s = stats;
@@ -2434,20 +2901,16 @@ function statsBody() {
   const kpi = (v, l) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
   const mins = (v) => v == null ? "-" : num(v, 1) + " min";
   const coNames = { other: "Other", ...Object.fromEntries(cos.map((c) => [c.slug, c.company])) };
-  // Cost per day: the 7 companies that cost most get a colour each (the palette has 7 safe hues), the rest are "Other".
-  const spend = cos.filter((c) => c.costUSD > 0).sort((a, b) => b.costUSD - a.costUSD), keep = spend.slice(0, 7).map((c) => c.slug);
-  const coKeys = [...cos.map((c) => c.slug).filter((k) => keep.includes(k)), ...(spend.length > 7 ? ["other"] : [])];
-  const costDays = fillDays(daily, from, (d) => { const v = {}; for (const [k, x] of Object.entries(d.cost || {})) { const key = keep.includes(k) ? k : "other"; v[key] = (v[key] || 0) + x; } return { values: v }; });
   const lessonDays = fillDays(daily, from, (d) => ({ values: { lessons: Object.values(d.lessons || {}).reduce((a, x) => a + x, 0) }, note: d.lessonsSource === "git" ? "by git commit date" : "" }));
   const gitDays = daily.filter((d) => d.lessonsSource === "git" && Object.values(d.lessons || {}).some(Boolean));
-  const proj = Object.entries(s.byProject || {}), step = Object.entries(s.byStep || {}), open = cos.filter((c) => c.openCorrections > 0);
+  const step = Object.entries(s.byStep || {}), open = cos.filter((c) => c.openCorrections > 0);
   const pairs = s.skippedPairs || [], fnd = s.fixNotDoneList || [];
-  return scoreboard(s, coNames) + `<details class="smore" ${statsMore ? "open" : ""}><summary>Show all details</summary>
-    <p class="lede">Requests, mistakes, learning, tokens and time, per company. Cost is the list price; the account may be on a plan.</p>
+  return statsTop(t, daily, coNames) + `<details class="smore" ${statsMore ? "open" : ""}><summary>More</summary>
+    <p class="lede">Requests, mistakes, learning and time, per company.</p>
     <div class="kpis">
-      ${kpi(num(t.requests), `requests · ${num(t.images)} images`)}${kpi(num(t.finalized), "finalized")}${kpi(num(t.disliked), "disliked")}
+      ${kpi(num(t.requests), `requests · ${num(t.images)} Studio images`)}${kpi(num(t.finalized), "finalized")}${kpi(num(t.disliked), "disliked")}
       ${kpi(num(t.mistakes), "mistakes")}${kpi(num(t.caught), "caught by the check")}${kpi(num(t.fixNotDone), "fix not done")}
-      ${kpi((t.lessonsAdded > 0 ? "+" : "") + num(t.lessonsAdded), "lessons added")}${kpi(usd(t.costUSD), `cost, list price${t.notRecorded ? ` · ${t.notRecorded} runs not recorded` : ""}`)}${kpi(mins(t.avgMinutes), "average per request")}</div>
+      ${kpi((t.lessonsAdded > 0 ? "+" : "") + num(t.lessonsAdded), "lessons added")}${kpi(mins(t.avgMinutes), "average per request")}</div>
     <div class="sgrid">
       <h2>Mistakes</h2>
       ${fig(barChart({ title: "Mistakes by type", rows: rows((c) => c.mistakesByType || {}), keys: MISTAKE_TYPES, fmt: num, w: 960 }), true)}
@@ -2458,93 +2921,35 @@ function statsBody() {
       ${fig(lineChart({ title: "Lessons added per day", days: lessonDays, keys: ["lessons"], fmt: (v) => num(v, 1) }) + (gitDays.length ? `<p class="snote">Days up to ${esc(gitDays[gitDays.length - 1].date)} are counted by git commit date (before the learner log existed).</p>` : ""), true)}
       ${fig(barChart({ title: "Days until a correction is learned", rows: rows((c) => ({ days: c.learnDelayDays })), keys: ["days"], fmt: (v) => v == null ? "-" : num(v, 1) + " d" }) + `<p class="snote">Not learned yet: ${open.map((c) => `${esc(c.company)} ${num(c.openCorrections)}`).join(" · ") || "none"}</p>`)}
       ${fig(barChart({ title: "Learner runs", rows: rows((c) => ({ ok: c.learnerRuns == null ? null : c.learnerRuns - (c.learnerFailed || 0), failed: c.learnerFailed })), keys: ["ok", "failed"], names: { ok: "OK", failed: "Failed" }, fmt: num }))}
-      <h2>Tokens</h2>
-      ${fig(lineChart({ title: "Cost per day by company (list price)", days: costDays, keys: coKeys, names: coNames, fmt: usd, stack: true }), true)}
-      ${fig(barChart({ title: "Cost by project", rows: proj.map(([k, v]) => ({ label: k, extra: tok(v.tokens), parts: { cost: v.costUSD } })), keys: ["cost"], fmt: usd }))}
-      ${fig(barChart({ title: "Cost by step", rows: step.map(([k, v]) => ({ label: k, extra: tok(v.tokens), parts: { cost: v.costUSD } })), keys: ["cost"], fmt: usd }))}
       <h2>Time</h2>
       ${fig(barChart({ title: "Average minutes per request", rows: rows((c) => ({ min: c.avgMinutes })), keys: ["min"], fmt: mins }))}
       ${fig(barChart({ title: "Longest request, minutes", rows: rows((c) => ({ min: c.maxMinutes })), keys: ["min"], fmt: mins }))}
       ${fig(barChart({ title: "Average minutes per step run", rows: step.map(([k, v]) => ({ label: k, parts: { min: v.runs ? v.ms / v.runs / 60000 : null } })), keys: ["min"], fmt: mins }))}
       ${fig(barChart({ title: "Failed and cancelled requests", rows: rows((c) => ({ failed: c.failed, cancelled: c.cancelled })), keys: ["failed", "cancelled"], fmt: num }))}
       <h2>Company compare</h2>
-      <div class="panel wide stable"><table><thead><tr><th>Company</th><th>Requests</th><th>Finalized</th><th>Change rounds</th><th>Mistakes / request</th><th>$ / finalized</th><th>Avg min</th><th>Failed</th></tr></thead>
-        <tbody>${cos.map((c) => `<tr><td>${esc(c.company)}</td><td>${num(c.requests)}</td><td>${c.finalizedPct == null ? "-" : num(c.finalizedPct) + "%"}</td><td>${num(c.changeRounds, 2)}</td><td>${num(c.mistakesPerRequest, 2)}</td><td>${usd(c.costPerFinalized)}</td><td>${num(c.avgMinutes, 1)}</td><td>${c.requests ? Math.round(c.failed / c.requests * 100) + "%" : "-"}</td></tr>`).join("")}</tbody></table></div>
+      <div class="panel wide stable"><table><thead><tr><th>Company</th><th>Requests</th><th>Finalized</th><th>Change rounds</th><th>Mistakes / request</th><th>Avg min</th><th>Failed</th></tr></thead>
+        <tbody>${cos.map((c) => `<tr><td>${esc(c.company)}</td><td>${num(c.requests)}</td><td>${c.finalizedPct == null ? "-" : num(c.finalizedPct) + "%"}</td><td>${num(c.changeRounds, 2)}</td><td>${num(c.mistakesPerRequest, 2)}</td><td>${num(c.avgMinutes, 1)}</td><td>${c.requests ? Math.round(c.failed / c.requests * 100) + "%" : "-"}</td></tr>`).join("")}</tbody></table></div>
     </div></details>`;
-}
-// The first view (2026-12-07, "so simple a 5 year old understands"): 8 tiles, one number each in plain words.
-// Click a tile: it opens below with what it means and that number per company (one colour, click a bar = that company).
-const TILES = [
-  { k: "images", label: "pictures made", what: "Pictures ChatGPT made for your posts and thumbnails." },
-  { k: "finalized", label: "posts you kept", what: "Posts you marked as final." },
-  { k: "disliked", label: "posts you didn't like", what: "Posts you marked with a thumbs down. Claude never makes that kind again." },
-  { k: "lessonsAdded", label: "new things Claude learned", what: "Lines Claude added to each company's lessons from your changes and finished posts." },
-  { k: "mistakes", label: "times you asked for a change", what: "Every change or fix you asked for on a post Claude made." },
-  { k: "avgMinutes", label: "minutes to make one post", what: "How long one request takes from start to finished post, on average.", fmt: (v) => num(v, 0) },
-  { k: "costUSD", label: "money spent", what: "What the Claude work would cost at list price. Your plan may cost less.", fmt: (v) => v == null ? "-" : "$" + num(v, 0) },
-  { k: "failed", label: "jobs that broke", what: "Jobs that stopped with an error before a post was made." },
-];
-function scoreboard(s, coNames) {
-  const t = s.totals || {}, f = (x) => x.fmt || num;
-  const tile = TILES.find((x) => x.k === statsTile) || TILES[0], fmt = f(tile);
-  const tiles = TILES.map((x) => `<button type="button" class="stile" data-stile="${x.k}" aria-pressed="${x === tile}"><b data-num="${x.k}" data-v="${t[x.k] ?? ""}">${f(x)(t[x.k])}</b><span>${x.label}</span></button>`).join("");
-  const cos = (s.companies || []).filter((c) => c[tile.k] > 0).sort((a, b) => b[tile.k] - a[tile.k]), max = cos[0]?.[tile.k] || 1;
-  const top = statsQ.co === "all" && cos.length > 1 ? ` Most: <b>${esc(cos[0].company)}</b> (${fmt(cos[0][tile.k])}).` : "";
-  const extra = tile.k === "costUSD" && t.tokens ? ` That is ${num(t.tokens / 1e6, 0)} million tokens.`
-    : tile.k === "mistakes" && t.fixNotDone ? ` ${num(t.fixNotDone)} of them you had to ask twice.` : "";
-  const bars = statsQ.co !== "all" ? "" : cos.length ? `<div class="sbars">${cos.map((c) => `<button type="button" data-stco="${esc(c.slug)}" title="${esc(c.company)}: ${esc(fmt(c[tile.k]))}. Click to show only this company."><span>${esc(c.company)}</span><em><i style="width:${(c[tile.k] / max * 100).toFixed(1)}%"></i></em><b data-num="${esc(c.slug)}:${tile.k}" data-v="${c[tile.k]}">${fmt(c[tile.k])}</b></button>`).join("")}</div>` : `<p class="snote">None in this time.</p>`;
-  const twice = tile.k === "mistakes" && (s.fixNotDoneList || []).length ? `<h3 class="stwice">Asked twice</h3><ul class="slist">${s.fixNotDoneList.map((x) => `<li><small>${esc(x.date)} · ${esc(coNames[x.slug] || x.slug)}</small><br>${esc(x.text)}</li>`).join("")}</ul>` : "";
-  return `<div class="simple"><div class="bigs">${tiles}</div>
-    <section class="spanel"><h2><span data-num="h:${tile.k}" data-v="${t[tile.k] ?? ""}">${fmt(t[tile.k])}</span> ${tile.label}</h2><p class="swhat">${tile.what}${extra}${top}</p>${bars}${twice}</section></div>`;
-}
-// New numbers glide in (Aashish, 2026-12-07: "soft smoothness"): note the old numbers and bars, redraw, then
-// count each number from its old value and move each bar from its old length and place.
-function statsSnap(b) {
-  const nums = {}, bars = {};
-  b.querySelectorAll("[data-num]").forEach((e) => (nums[e.dataset.num] = e.dataset.v));
-  b.querySelectorAll(".sbars [data-stco]").forEach((r) => (bars[r.dataset.stco] = { y: r.getBoundingClientRect().top, w: r.querySelector("i").getBoundingClientRect().width }));
-  return { nums, bars };
-}
-function statsGlide(b, old) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const T = 450, ease = "cubic-bezier(.2,.8,.2,1)", out = (p) => 1 - Math.pow(1 - p, 3);
-  const nums = [...b.querySelectorAll("[data-num]")].map((e) => {
-    const from = old.nums[e.dataset.num], to = e.dataset.v, k = e.dataset.num.split(":").pop();
-    return from && to && +from !== +to ? { e, a: +from, z: +to, fmt: TILES.find((x) => x.k === k)?.fmt || num, whole: Number.isInteger(+to) } : null;
-  }).filter(Boolean);
-  if (nums.length) { const t0 = performance.now(); requestAnimationFrame(function tick(now) {
-    const p = Math.min(1, (now - t0) / T);
-    for (const n of nums) { if (!n.e.isConnected) continue; const v = n.a + (n.z - n.a) * out(p); n.e.textContent = n.fmt(n.whole ? Math.round(v) : v); }
-    if (p < 1) requestAnimationFrame(tick);
-  }); }
-  b.querySelectorAll(".sbars [data-stco]").forEach((r) => {
-    const o = old.bars[r.dataset.stco], i = r.querySelector("i");
-    if (!o) return r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T, easing: ease });
-    const dy = o.y - r.getBoundingClientRect().top;
-    if (dy) r.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: T, easing: ease });
-    i.animate([{ width: o.w + "px" }, { width: i.getBoundingClientRect().width + "px" }], { duration: T, easing: ease });
-  });
 }
 document.addEventListener("toggle", (e) => { if (e.target.classList?.contains("smore")) statsMore = e.target.open; }, true); // keeps "Show all details" open across reloads
 document.addEventListener("change", (e) => {
   if (e.target.id === "stco") { statsQ.co = e.target.value; loadStats(); }
-  if (e.target.id === "strange") setRange(e.target.value, 0); // let go: load now
+  if (e.target.id === "strange") setRange(+e.target.value, 0); // let go: load now
 });
 // The knob glides (step "any"); days are rounded. While dragging, the numbers follow after a short pause.
 let rangeTimer = 0;
-const slidePct = (v) => ((v - 1) / (SMAX - 1) * 100).toFixed(2) + "%"; // the filled part of the track
-function setRange(raw, wait) {
-  const d = Math.min(SMAX, Math.max(1, Math.round(+raw))), r = d >= SMAX ? "all" : String(d);
-  $("#strange").style.setProperty("--p", slidePct(+raw));
-  $("#stdays").textContent = rangeLabel(d);
+
+function setRange(i, wait) { // the name and fill follow the thumb at once; the numbers load after a short pause
+  const [v, name] = STOPS[i], el = $("#strange");
+  el.value = i; el.style.setProperty("--p", i / (STOPS.length - 1) * 100 + "%"); el.setAttribute("aria-valuetext", name); $("#stdays").textContent = name;
   clearTimeout(rangeTimer);
-  if (r !== statsQ.range) rangeTimer = setTimeout(() => { statsQ.range = r; loadStats(); }, wait);
+  if (v !== statsQ.range) rangeTimer = setTimeout(() => { statsQ.range = v; loadStats(); }, wait);
 }
-document.addEventListener("input", (e) => { if (e.target.id === "strange") setRange(e.target.value, 180); });
+document.addEventListener("input", (e) => { if (e.target.id === "strange") setRange(+e.target.value, 180); });
 document.addEventListener("click", (e) => {
-  const tl = e.target.closest("[data-stile]"); if (tl) { statsTile = tl.dataset.stile; lastSig = ""; render(); }
-  if (e.target.closest("[data-stref]")) loadStats();
-  const b = e.target.closest("[data-stco]"); if (b) { statsQ.co = b.dataset.stco; loadStats(); }
+  const sp = e.target.closest("[data-stop]"); if (sp) setRange(+sp.dataset.stop, 0);
+  const co = e.target.closest("[data-stco]"); if (co) { statsQ.co = co.dataset.stco; $("#stco").value = statsQ.co; loadStats(); }
+  if (e.target.closest("[data-stref]")) { loadStats(); loadUsage(true); }
   if (e.target.closest("[data-storef]")) loadStorage(true);
   if (e.target.closest("[data-healthshow]")) { store.set("bps-health-details", store.get("bps-health-details") === "1" ? "0" : "1"); drawHealth(); } // details hidden unless asked; remembered
   if (e.target.closest("[data-healthref]")) loadHealth();
@@ -2591,7 +2996,7 @@ async function historyRetry(b) {
   b.disabled = true;
   const r = await fetch(`/api/jobs/${j.id}/${rep ? "report" : "retry"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rep ? { action: "retry" } : {}) });
   const nj = await r.json();
-  if (!r.ok) { b.disabled = false; return toast(nj.error || "Couldn't start it again."); }
+  if (!r.ok) { b.disabled = false; return toast(nj.error || "Couldn't start it again.", true); }
   if (!rep) jobs.unshift(nj);
   go(nj.id);
 }
@@ -2601,6 +3006,16 @@ document.addEventListener("click", (e) => {
   const hr = e.target.closest("[data-hretry]"); if (hr) historyRetry(hr);
   const nf = e.target.closest("[data-newfor]"); if (nf) { syncDraft(); draft.kind = "post"; draft.brand = nf.dataset.newfor; saveDraft(); go("new"); }
 });
+
+let asTok = null;
+async function asTokPost(url, body) {
+  const post = (tok) => fetch(url, { method: "POST", body: JSON.stringify(body),
+    headers: { "Content-Type": "application/json", "X-Studio-Token": tok } }).catch(() => null);
+  let r = await post(asTok ?? document.querySelector('meta[name="studio-token"]')?.content ?? "");
+  if (r?.status !== 403) return r;
+  const tok = /<meta name="studio-token" content="([^"]+)">/.exec(await fetch("/").then((x) => x.text()).catch(() => ""))?.[1];
+  return tok ? post(asTok = tok) : r;
+}
 
 function render() {
   const rj = jobs.find((x) => x.id === active && x.lib === "report"), hb = $("#hback"); // back arrow only on a report page
@@ -2624,7 +3039,7 @@ function render() {
     if (v.dataset.job !== "stats" || !$("#stbody")) { v.dataset.job = "stats"; v.innerHTML = statsHead() + `<div id="stbody"></div>`; lastSig = ""; }
     const b = $("#stbody"), sel = $("#stco"); b.classList.toggle("busy", statsBusy); // old numbers fade while new ones load
     if (sel && sel.value !== statsQ.co) sel.value = statsQ.co; // a company bar was clicked
-    const sig = JSON.stringify([stats, statsQ.co, statsTile]); if (sig !== lastSig) { lastSig = sig; const old = statsSnap(b); b.innerHTML = statsBody(); statsGlide(b, old); }
+    const sig = JSON.stringify([stats, statsQ.co, spent, usage]); if (sig !== lastSig) { lastSig = sig; const open = [...b.querySelectorAll("details[data-k][open]")].map((d) => d.dataset.k); b.innerHTML = statsBody(); open.forEach((k) => b.querySelector(`details[data-k="${k}"]`)?.setAttribute("open", "")); }
     return;
   }
   if (active === "leftovers") {
@@ -2700,7 +3115,7 @@ const vnum = (f) => (/(\d+)\.png$/.exec(f) || [, "?"])[1];
 async function del(j, f) {
   if (!confirm(`Delete Version ${vnum(f)}? It goes to the Recycle Bin, so you can restore it from there.`)) return;
   const r = await fetch(`/api/jobs/${j.id}/delete`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: f }) });
-  if (!r.ok) return toast((await r.json()).error || "Couldn't delete it.");
+  if (!r.ok) return toast((await r.json()).error || "Couldn't delete it.", true);
   if (changeTarget[j.id] === f) delete changeTarget[j.id];
   toast(`Version ${vnum(f)} moved to the Recycle Bin`); lastSig = ""; refresh();
 }
@@ -2722,21 +3137,21 @@ async function copyUrl(url) {
     });
     await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
     toast("Copied. Paste it anywhere with Ctrl + V");
-  } catch { toast("Couldn't copy it. Open it in Explorer with the folder button instead."); }
+  } catch { toast("Couldn't copy it. Open it in Explorer with the folder button instead.", true); }
 }
 async function reuse(j) {
   const images = await Promise.all(j.images.map(async (im) => {
     const blob = await (await fetch(`/files/${j.id}/${im.file}`)).blob();
     return new Promise((ok) => { const r = new FileReader(); r.onload = () => ok({ name: im.name, data: r.result, role: im.role }); r.readAsDataURL(blob); });
   }));
-  draft = { mode: j.mode, brand: j.brandPicked ? j.brand : "auto", text: j.text, changes: j.changes, images };
+  draft = { mode: j.mode, brand: j.brandPicked ? j.brand : "auto", text: j.text, changes: j.changes, images, ...keepOpts(), ...(j.output ? { output: { ...draft.output, ...j.output } } : {}), counts: { ...draft.counts, ...(j.count ? { [thumbsLib(j) ? "thumb" : "post"]: j.count } : {}) }, temp: typeof j.temp === "number" ? j.temp : draft.temp }; // Use again: same size, count, temperature
   saveDraft(); go("new"); toast("Inputs loaded. Edit, add or remove images, then make posts.");
 }
 // Finalized toggle: the company learns from a final post (unmarking makes it review those lessons).
 async function toggleFinal(j, f, own) {
   const on = own ? !(j.finalized || []).includes(f) : !f.finalized;
   const r = await fetch(own ? `/api/jobs/${j.id}/finalize` : `${libApi(j)}/finalize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: own ? f : f.file, on }) });
-  if (!r.ok) return toast((await r.json()).error || "Couldn't change it.");
+  if (!r.ok) return toast((await r.json()).error || "Couldn't change it.", true);
   toast(on ? "Marked as finalized. Learning from it." : "Unmarked. Its lessons will be reviewed.");
   await loadFolder(j.brand); lastSig = ""; refresh(); // company-page cards come from the folder list, not /api/jobs
 }
@@ -2747,10 +3162,10 @@ async function unpublish(j, f, own) {
   const x = (folder[fk(j)] || []).find((y) => y.file === file);
   if (!x?.uploaded || !confirm(`Remove this ${what} from Drive (${x.uploaded})? It goes to the Drive trash, and the ${what} goes back to "Mark final". It stays here in the Studio.`)) return;
   const r = await fetch("/api/drive/unpublish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: libOf(j), slug: j.brand, file }) });
-  if (!r.ok) return toast((await r.json().catch(() => ({}))).error || "Couldn't remove it from Drive.");
+  if (!r.ok) return toast((await r.json().catch(() => ({}))).error || "Couldn't remove it from Drive.", true);
   if (x.finalized) {
     const u = await fetch(`${libApi(j)}/finalize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file, on: false }) });
-    if (!u.ok) { toast(`Removed from Drive, but couldn't unmark it: ${(await u.json().catch(() => ({}))).error || "try Finalized again"}`); await loadFolder(j.brand); lastSig = ""; return refresh(); }
+    if (!u.ok) { toast(`Removed from Drive, but couldn't unmark it: ${(await u.json().catch(() => ({}))).error || "try Finalized again"}`, true); await loadFolder(j.brand); lastSig = ""; return refresh(); }
   }
   toast(`Removed from Drive. The ${what} is back to "Mark final".`);
   await loadFolder(j.brand); lastSig = ""; refresh();
@@ -2762,7 +3177,7 @@ async function toggleDislike(j, f, own) {
   const on = own ? !(j.disliked || []).includes(f) : !f.disliked;
   const send = async (reason) => {
     const r = await fetch(own ? `/api/jobs/${j.id}/dislike` : `${libApi(j)}/dislike`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: own ? f : f.file, on, reason }) });
-    if (!r.ok) return toast((await r.json().catch(() => ({}))).error || "Couldn't change it.");
+    if (!r.ok) return toast((await r.json().catch(() => ({}))).error || "Couldn't change it.", true);
     toast(!on ? "Dislike removed." : reason ? "Disliked. The company will learn from your reason." : "Disliked: this kind was already made, so it won't be made again for any brand.");
     await loadFolder(j.brand); lastSig = ""; refresh();
   };
@@ -2791,7 +3206,7 @@ function cardAction(j, a, f) {
   if (a === "now") { const k = nowKey(j, f); nowSel = { ...nowSel, [k]: !nowSel[k] }; if (!nowSel[k]) delete nowSel[k]; store.set("now", JSON.stringify(nowSel)); lastSig = ""; return render(); }
   if (a === "pick") return togglePick(own ? "r:" + f : "f:" + f.file, j);
   if (a === "reveal") return fetch(own ? `/api/jobs/${j.id}/reveal` : `${libApi(j)}/reveal`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: own ? f : f.file }) })
-    .then(async (r) => toast(r.ok ? "Opened in Explorer" : (await r.json()).error || "Couldn't open Explorer."));
+    .then(async (r) => toast(r.ok ? "Opened in Explorer" : (await r.json()).error || "Couldn't open Explorer.", !r.ok));
   if (a === "edit") return openComposer(j, f);
   if (a === "flag") return openFlag(j, +vnum(f));
 }
@@ -2873,7 +3288,7 @@ async function delFolder(j, x) {
   if (!confirm(`Delete ${x.file}? It goes to the Recycle Bin, so you can restore it from there.`)) return;
   card?.classList.add("leaving");
   const r = await fetch(`${libApi(j)}/delete`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ file: x.file }) });
-  toast(r.ok ? `${x.file} moved to the Recycle Bin` : (await r.json()).error);
+  toast(r.ok ? `${x.file} moved to the Recycle Bin` : (await r.json()).error, !r.ok);
   await loadFolder(slug); lastSig = ""; refresh();
 }
 function openFolderViewer(j, i) { const items = earlierOf(j); openViewer(items.map((x) => postUrl(j, x)), i, null, { slug: j.brand, items, j }); }
@@ -2902,7 +3317,7 @@ document.addEventListener("click", async (e) => {
     t.disabled = true;
     const r = await fetch("/api/leftovers/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(files ? { files } : {}) });
     const d = await r.json().catch(() => ({}));
-    toast(r.ok ? `Moved ${d.moved} preview${d.moved === 1 ? "" : "s"} to the Recycle Bin` : d.error || "Couldn't delete.");
+    toast(r.ok ? `Moved ${d.moved} preview${d.moved === 1 ? "" : "s"} to the Recycle Bin` : d.error || "Couldn't delete.", !r.ok);
     if (r.ok) { for (const f of files || all.map((k) => k.slice(2))) picked.delete("l:" + f); if (!picked.size) selecting = null; }
     await loadLeftovers(); lastSig = ""; return render();
   }
@@ -2933,11 +3348,12 @@ document.addEventListener("click", async (e) => {
     t.disabled = true;
     const tgt = changeTarget[j.id], fromFolder = isChange && tgt?.file; // a post from the company's posts folder
     const body = !isChange ? {} : fromFolder ? { changes, images: changeImgs, file: tgt.file } : { changes, images: changeImgs, files: tgt ? [tgt] : [] };
+    if (isChange && !thumbsLib(j)) { body.output = changeOutOf(j).output; body.count = changeOptOf(j).count; body.temp = changeOptOf(j).temp; }
     const url = fromFolder ? `${libApi(j)}/changes` : `/api/jobs/${j.id}/${isChange ? "changes" : "retry"}`;
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const nj = await r.json();
     if (!r.ok) { t.disabled = false; ($("#chgerr") || {}).textContent = nj.error; return; }
-    delete changeDraft[j.id]; delete changeTarget[j.id]; composerOpen[j.id] = false;
+    delete changeDraft[j.id]; delete changeTarget[j.id]; delete changeOut[j.id]; delete changeOpt[j.id]; composerOpen[j.id] = false;
     jobs.unshift(nj); go(nj.id);
   }
 });
@@ -3053,7 +3469,7 @@ const seenJobs = new Set();
 // Every text box gets a mic and a "Fix grammar" button. Speech is turned into text on this PC (Whisper), the user's
 // learned fixes are applied, then Claude tidies the grammar; the spoken text shows at once and the tidy replaces it.
 // When the user corrects a word the mic got wrong, a chip offers to remember it ("CPZ" -> "Shipez").
-const MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+const MIC = ICON.mic;
 const SPELL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 15 5-11 5 11M6 11h6M13 19l2.5 2.5L21 16"/></svg>`;
 const STOP = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>`;
 const voiceState = { rec: null, said: {} }; // said[textarea id] = text the mic last put there, to spot corrections
@@ -3082,7 +3498,7 @@ function showLinks(ta) {
   el.innerHTML = urls.map((u) => { let l = u; try { const x = new URL(u); l = x.hostname.replace(/^www\./, "") + (x.pathname.length > 1 ? x.pathname.slice(0, 18) + (x.pathname.length > 18 ? "…" : "") : ""); } catch {}
     return `<a class="tlink" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">${ICON.ext}<span>${esc(l)}</span></a>`; }).join("");
 }
-document.addEventListener("input", (e) => { if (e.target.matches?.("textarea")) { showLinks(e.target); tintLinks(e.target); } });
+document.addEventListener("input", (e) => { if (e.target.matches?.("textarea")) { showLinks(e.target); tintLinks(e.target); if (!vbarOf(e.target)?.querySelector(".vwork")) vmsg(e.target, ""); } }); // the last message was about the old text
 // A text box can't colour part of its text: when it has a link, a copy of the text sits behind it with the links
 // coloured, and the box's own text turns transparent (the cursor stays visible).
 const URL_RE = /(https?:\/\/[^\s)<>"']+)/;
@@ -3141,7 +3557,7 @@ async function quickFix(ta) {
     const { text: fixed } = await post("/api/voice/clean", { text });
     const box = document.getElementById(ta.id) || ta;
     if (fixed !== text && box.value === text) { box.value = fixed; box.dispatchEvent(new Event("input", { bubbles: true })); }
-    vmsg(box, `${fixed === text ? "Looks fine" : `Fixed <button type="button" class="vlink" data-undo>Undo</button>`} <button type="button" class="vlink" data-polish>Polish more with Claude</button>`);
+    vmsg(box, `${fixed === text ? "No quick fix found" : `Fixed <button type="button" class="vlink" data-undo>Undo</button>`} <button type="button" class="vlink" data-polish>Polish more with Claude</button>`);
     const u = vbarOf(box).querySelector("[data-undo]");
     if (u) u.onclick = () => { const b = document.getElementById(box.id); if (b.value === fixed) { b.value = text; b.dispatchEvent(new Event("input", { bubbles: true })); } vmsg(b, ""); };
   } catch (e) { vmsg(ta, esc(e.message)); }
@@ -3151,6 +3567,9 @@ document.addEventListener("click", (e) => { // Claude polish: slower, only when 
   const ta = p.closest(".vbar").previousElementSibling; if (ta.value.trim()) tidyInto(ta, ta.value, true);
 });
 
+// A recording -> its words (POST /api/voice). Also used by the assistant's mic.
+const hear = (chunks, type) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(new Blob(chunks, { type })); })
+  .then((audio) => post("/api/voice", { audio })).then((r) => r.text);
 async function startRec(ta) {
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
@@ -3164,8 +3583,7 @@ async function startRec(ta) {
     vbarOf(box())?.querySelector(".vmic").classList.remove("on");
     vmsg(box(), `<span class="vwork">Writing what you said…</span>`);
     try {
-      const b64 = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(new Blob(chunks, { type: mr.mimeType })); });
-      const { text } = await post("/api/voice", { audio: b64 });
+      const text = await hear(chunks, mr.mimeType);
       if (!text) return vmsg(box(), "I didn't catch anything. Try again a bit closer to the mic.");
       insertAt(box(), text); voiceState.said[ta.id] = text; // already cleaned on this PC; Claude only on request
       vmsg(box(), `Done <button type="button" class="vlink" data-polish>Polish more with Claude</button>`);
@@ -3250,28 +3668,29 @@ document.addEventListener("focusout", async (e) => {
 });
 document.addEventListener("click", async (e) => {
   const f = e.target.closest("[data-forget]"); if (!f) return;
-  try { await post("/api/voice/forget", { heard: f.dataset.forget }); toast("Unlearned"); f.closest(".vmsg").textContent = ""; } catch (err) { toast(err.message); }
+  try { await post("/api/voice/forget", { heard: f.dataset.forget }); toast("Unlearned"); f.closest(".vmsg").textContent = ""; } catch (err) { toast(err.message, true); }
 });
 document.addEventListener("click", async (e) => {
   const chip = e.target.closest(".vchip"); if (!chip) return;
   try { await post("/api/voice/learn", { heard: chip.dataset.h, correct: chip.dataset.c }); toast(`Learned: “${chip.dataset.h}” is “${chip.dataset.c}”`); chip.remove(); }
-  catch (err) { toast(err.message); }
+  catch (err) { toast(err.message, true); }
 });
 // Weekly clean-up: the first time Studio opens on or after a Monday, it lists what would be removed; Clean now removes it.
-// "1 day later" hides it for 24 hours, then it asks again until this week's clean-up is done.
+// "Tomorrow" hides it for 24 hours, then it asks again until this week's clean-up is done.
 (async () => {
   const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const week = d.toDateString(); // this week's Monday
   if (store.get("bps-clean-week") === week || Date.now() < Number(store.get("bps-clean-snooze") || 0)) return;
   const box = $("#cleanup"), done = () => { store.set("bps-clean-week", week); box.hidden = true; };
   let r; try { r = await (await fetch("/api/cleanup")).json(); } catch { return; }
   if (!r.items?.length) return; // nothing to clean
-  $("#cleanup-list").textContent = (r.items?.length ? "These will be deleted for good (posts and images are never touched):\n" + r.text : "Nothing to delete this week.");
+  $("#cleanup-sum").textContent = r.items?.length ? `${bytes(r.bytes)} of old work files can go. Your posts stay.` : "Nothing to delete this week. It only tidies the CLAUDE.md files.";
+  $("#cleanup-list").innerHTML = (r.items || []).map((i) => `<li><span>${esc(i.what)}<br><small>${esc(i.root)}</small></span><b>${bytes(i.bytes)}</b></li>`).join("");
   box.hidden = false;
   $("#cleanup-later").onclick = () => { store.set("bps-clean-snooze", String(Date.now() + 864e5)); box.hidden = true; };
   $("#cleanup-go").onclick = async (e) => {
     e.target.disabled = true; e.target.textContent = "Cleaning…";
     try { const c = await (await fetch("/api/cleanup", { method: "POST" })).json(); toast(c.text.split("\n").pop() + (c.tidy ? " · CLAUDE.md tidy running in the background" : "")); done(); }
-    catch { toast("Clean-up failed. Try Clean up.cmd."); e.target.disabled = false; e.target.textContent = "Clean now"; }
+    catch { toast("Clean-up failed. Try Clean up.cmd.", true); e.target.disabled = false; e.target.textContent = "Clean now"; }
   };
 })();
 </script>

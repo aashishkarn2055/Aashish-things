@@ -23,7 +23,8 @@ const CONCURRENCY = Number(process.env.CONCURRENCY || 4); // user asked for at l
 const MODEL = { plan: process.env.BPS_MODEL_PLAN || "opus", run: process.env.BPS_MODEL_RUN || "sonnet", check: process.env.BPS_MODEL_CHECK || "opus" };
 const MAX_BODY = 80 * 1024 * 1024;
 const ROLES = { post: "OUR POST", reference: "REFERENCE", photo: "PHOTO", part: "PART TO CHANGE" };
-const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8" };
+const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8",
+  ".wav": "audio/wav", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg" };
 fs.mkdirSync(JOBS, { recursive: true });
 
 // The desktop app keeps Claude Code in versioned folders; use the newest one (or CLAUDE_BIN).
@@ -52,6 +53,7 @@ for (const c of fs.readdirSync(JOBS, { withFileTypes: true }).filter((d) => d.is
 // (Aashish: mandatory): <dir>\assets\studio\<id>. A test studio (BPS_HOME) gets its own folders (reports.js).
 const { REPORTS, report: reportOf, editions } = require("./reports");
 let inFlight = 0; const done1 = () => { inFlight--; }; // Drive calls and weekly emails in progress (auto-reload waits for them)
+const { parseOutput, isDefault, nearestShape, postName, readOutputText, COUNT_DEFAULT, parseCount, parseTemp } = require("./output-size");
 const drive = require("./drive-upload"); let driveQueue = Promise.resolve(); // Drive calls never overlap (one posts folder per week)
 const weekly = null, weeklyCache = new Map(); // week -> { at, value }; Drive is read again after 2 min or on Refresh
 // The Studio page's own origin: this PC, or a phone address (STUDIO_PHONE_ORIGIN in <project>\.env,
@@ -132,6 +134,15 @@ function reveal(p) {
 const copyFile = (p) => new Promise((ok) => process.env.BPS_OPEN_DRY ? ok(true) : spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
   "$ErrorActionPreference = 'Stop'; Set-Clipboard -LiteralPath $env:BPS_COPY"], { env: { ...process.env, BPS_COPY: p }, windowsHide: true, stdio: "ignore" })
   .on("error", () => ok(false)).on("close", (c) => ok(c === 0)));
+// First page of a PDF as a PNG, for its card in the assistant (app/pdf-page.ps1, about 2 s). The last 20 stay in memory.
+const pdfPages = new Map(); // path + mtime -> Promise of a PNG Buffer, or null
+function pdfPage(p) {
+  const key = p + fs.statSync(p).mtimeMs; if (pdfPages.has(key)) return pdfPages.get(key);
+  const r = new Promise((ok) => execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(__dirname, "pdf-page.ps1")],
+    { env: { ...process.env, BPS_PDF: p }, windowsHide: true, timeout: 20e3, maxBuffer: 40e6 }, (err, out) => { if (err || !out) { pdfPages.delete(key); return ok(null); } ok(Buffer.from(out, "base64")); }));
+  pdfPages.set(key, r); if (pdfPages.size > 20) pdfPages.delete(pdfPages.keys().next().value);
+  return r;
+}
 // Everything in a company's posts folder, newest first, linked to its job when the studio made it.
 // owners=false skips reading job.json files (the slow part) when only the file names/times are needed.
 // The page asks every 3 s; with thousands of posts the listing costs ~0.5 s of blocked server, so it is kept until
@@ -194,7 +205,7 @@ const blogSlug = (job) => String(job.blogSlug || "").replace(/[^A-Za-z0-9_-]+/g,
 // JPG through ffmpeg (already used for previews); if it can't convert, the PNG is kept as is.
 const MAX_THUMB = 350 * 1000; // blog images: 350 KB at most, ~300 KB is fine (Aashish, 2026-11-30)
 function copyAs(from, to) {
-  if (to.endsWith(".png")) return fs.copyFileSync(from, to), to;
+  if (to.endsWith(".png") || path.extname(from).toLowerCase() === path.extname(to).toLowerCase()) return fs.copyFileSync(from, to), to; // same type: a plain copy (a post's export too)
   // Best JPEG quality that fits MAX_THUMB, by binary search over ffmpeg's -q:v 2 (best) .. 31: at most 5 encodes.
   const enc = (q) => spawnSync(process.env.FFMPEG || "ffmpeg", ["-v", "error", "-y", "-i", from, "-q:v", String(q), to], { windowsHide: true }).status === 0 && fs.existsSync(to) ? fs.statSync(to).size : -1;
   let lo = 2, hi = 31, fit = 0, last = 0, ok = true;
@@ -216,13 +227,17 @@ function publishPosts(job) {
   job.posts = {};
   job.results.forEach((f, i) => {
     const thumbs = job.lib === "thumbnails", changed = job.kind === "change" ? "-changed" : "";
-    const stem = `${job.brand}-${job.id.slice(0, 8)}-${job.id.slice(8, 14)}`, end = `${changed}-v${i + 1}.png`;
-    let name = thumbs ? prev[f] || `${blogSlug(job)}${changed}-v${i + 1}.jpg`
-      : prev[f] || (fs.existsSync(path.join(postsDir(job), stem + end)) ? `${stem}-${job.id.slice(-4)}${end}` : stem + end); // taken: another job started in the same second
+    // A post made as JPG/WebP (Output chip) is published as that file; the PNG master stays in the job and is tidied away.
+    const fmt = !thumbs && job.output && job.output.format !== "png" ? job.output.format : null, exp = fmt && path.join(jobDir(job.id), f.replace(/^result-/, "export-").replace(/\.png$/, "." + fmt));
+    // an export older than its result is stale (the version was redone and not exported again): publish the PNG
+    const useExp = !!exp && fs.existsSync(exp) && (!fs.existsSync(path.join(jobDir(job.id), f)) || fs.statSync(exp).mtimeMs >= fs.statSync(path.join(jobDir(job.id), f)).mtimeMs);
+    const stem = `${job.brand}-${job.id.slice(0, 8)}-${job.id.slice(8, 14)}`, end = `${changed}-v${i + 1}.${useExp ? fmt : "png"}`;
+    const fresh = fs.existsSync(path.join(postsDir(job), stem + end)) ? `${stem}-${job.id.slice(-4)}${end}` : stem + end; // taken: another job started in the same second
+    let name = thumbs ? prev[f] || `${blogSlug(job)}${changed}-v${i + 1}.jpg` : postName(prev[f], fresh, useExp ? fmt : "png");
     const to = path.join(postsDir(job), name);
-    const from = path.join(jobDir(job.id), f);
+    const from = useExp ? exp : path.join(jobDir(job.id), f);
     // A result redone after a flag (session still open) replaces its copy; a copy the user deleted stays deleted.
-    if (fs.existsSync(to) ? fs.statSync(from).mtimeMs > fs.statSync(to).mtimeMs : !prev[f]) name = path.basename(copyAs(from, to));
+    if (fs.existsSync(to) ? fs.statSync(from).mtimeMs > fs.statSync(to).mtimeMs : !prev[f] || name !== prev[f]) name = path.basename(copyAs(from, to));
     job.posts[f] = name;
   });
 }
@@ -376,6 +391,15 @@ function createReportJob(body) {
 
 // The blog's own image file named in the text (".../xyz.jpg") names the thumbnail "xyz" (Aashish, 2026-11-30).
 const imageName = (text) => /([A-Za-z0-9][\w-]*)\.(?:jpe?g|png|webp)\b/i.exec(String(text || ""))?.[1] || null;
+// A change may set its own output; the first value wins: the change's, else the original's, else the default. A changed size is a recompose.
+// Size, format or limit typed in the text boxes (readOutputText) fills a field only when the sheet left it as it was.
+function outputOf(body, parent, found = {}) {
+  const ref = parseOutput(parent?.output), ui = parseOutput(parent ? body.output ?? parent.output : body.output), output = { ...ui };
+  if (found.w && ui.w === ref.w && ui.h === ref.h) (output.w = found.w, output.h = found.h);
+  if (found.format && ui.format === ref.format) output.format = found.format;
+  if (found.maxKB && ui.maxKB === ref.maxKB) output.maxKB = found.maxKB;
+  return parent && (output.w !== ref.w || output.h !== ref.h) ? { output, outputResize: true } : { output };
+}
 function createJob(body, parent) {
   if (!parent && body.lib === "report") return createReportJob(body);
   const id = newId();
@@ -389,6 +413,10 @@ function createJob(body, parent) {
   });
   const hasPost = decoded.some((i) => i.role === "post");
   const lib = parent ? parent.lib || "posts" : body.lib === "thumbnails" ? "thumbnails" : "posts";
+  const typed = readOutputText(body, { countOnly: lib !== "posts" }); // lines in the text box that only say size/format/limit or how many
+  body = { ...body, text: typed.text };
+  const kind = parent ? "change" : lib === "thumbnails" ? "thumb" : "post", asked = parseCount(body.count ?? body.counts?.[kind], COUNT_DEFAULT[kind]);
+  const count = !parent && typed.count && asked === COUNT_DEFAULT[kind] ? typed.count : asked; // a number picked in the sheet wins over the text
   if (!parent && lib === "thumbnails" && !String(body.text || "").trim()) throw Object.assign(new Error("Paste the blog link or the blog content."), { status: 400 });
   if (!parent && !String(body.text || "").trim() && !hasPost) throw Object.assign(new Error("Add the idea or post text (with the company website)."), { status: 400 });
   if (parent && !String(body.changes || "").trim()) throw Object.assign(new Error("Describe the changes you want."), { status: 400 });
@@ -406,6 +434,8 @@ function createJob(body, parent) {
     id, created: new Date().toISOString(), status: "queued",
     kind: parent ? "change" : "new", parentId: parent ? parent.id : null,
     mode: body.mode === "idea" ? "idea" : "content",
+    count, temp: parseTemp(body.temp), // how many versions, and the temperature 0..1 (how different they are)
+    ...(lib === "posts" ? outputOf(body, parent, typed.found) : {}), // size, format, max file size; a change keeps the original's unless the box sets another
     text: String(body.text || "").trim(),
     changes: String(body.changes || "").trim(), images,
     // A change request works on the post the user clicked Change on, else the chosen ones, else all of them.
@@ -430,10 +460,36 @@ function companyFilesLine(job) {
   return `COMPANY FILES: once you know the company, read ${path.join(JOBS, "<Company>", "CLAUDE.md")} and lessons\\lessons.md there (skip if missing). ${rules}`;
 }
 
-// One Claude account can have the extension connected on several PCs, so only a browser on this PC may be used:
-// only that one reaches this server on localhost and reads this id (GET /api/pc).
+// One Claude account can have the extension connected on several PCs, so "any Brave" may be a teammate's screen. Only a
+// browser on this PC reaches this server on localhost and reads this id (GET /api/pc).
 const PC_ID = require("crypto").randomUUID();
-const browserLine = (chrome) => `BROWSER: ChatGPT must run in ${chrome ? "Google Chrome (wherever the instructions say Brave, use Chrome)" : "the BRAVE browser, never Google Chrome,"} on THIS PC. Never use a browser on another PC, even if it is the only one connected. Before any other browser step: call list_connected_browsers, then for each browser call select_browser with its deviceId, open a new tab, navigate to http://localhost:${PORT}/api/pc and run the javascript \`document.body.innerText.trim() === '${PC_ID}' && typeof navigator.brave ${chrome ? "===" : "!=="} 'undefined'\`; close that tab, and keep the browser where it is true. If it is true in none, do not touch ChatGPT: write the error "${chrome ? "Chrome" : "Brave"} on this PC is not connected to the Claude extension. Open it here and connect it." and stop.`;
+const BROWSER_LINE = require("./updates").read().browser === "chrome" ? `BROWSER: use only the Google Chrome browser (wherever the instructions say Brave, use Chrome) on THIS PC. Never Brave, and never a browser on another PC, even if it is the only one connected (the same Claude account can be connected on a teammate's PC). Before any other browser step: call list_connected_browsers, then for each browser call select_browser with its deviceId, open a new tab, navigate to http://localhost:${PORT}/api/pc and run the javascript \`document.body.innerText.trim() === '${PC_ID}'\`; close that tab, and keep the browser where it is true. If it is true in none, do not touch ChatGPT: report the error "Chrome on this PC is not connected to the Claude extension. Open Chrome here and connect it." and stop.` : `BROWSER: use only the BRAVE browser on THIS PC. Never Google Chrome, and never a browser on another PC, even if it is the only one connected (the same Claude account can be connected on a teammate's PC). Before any other browser step: call list_connected_browsers, then for each browser call select_browser with its deviceId, open a new tab, navigate to http://localhost:${PORT}/api/pc and run the javascript \`document.body.innerText.trim() === '${PC_ID}' && typeof navigator.brave !== 'undefined'\`; close that tab, and keep the browser where it is true. If it is true in none, do not touch ChatGPT: report the error "Brave on this PC is not connected to the Claude extension. Open Brave here and connect it." and stop.`;
+// Non-default size, format or max file size for a post job. Nothing is added for the default, so the prompt stays as it was.
+function outputLines(job, plan, thumbs) {
+  if (thumbs || job.lib === "report" || !job.output || (isDefault(job.output) && !job.outputResize)) return [];
+  const { w, h, format, maxKB } = job.output, shape = nearestShape(w, h), tall = w / h > 2 || w / h < 0.5;
+  const lines = ["", `OUTPUT SIZE: ${w} x ${h} px. Ignore every "1080 x 1350" and "4:5" in the skill and the brief; use this size.`,
+    `- Ask ChatGPT for a ${shape} image (its nearest native shape), and plan the layout for the final ${w}:${h} ratio. Put all text, the logo and the subject inside a centred safe zone with a ${tall ? 12 : 6}% margin from every edge, so the fit to ${w} x ${h} cuts only empty background.`];
+  if (job.outputResize) lines.push("- This change also changes the size. Recompose the same design (same text, logo, photo, colours and style) for the new shape in ChatGPT. Never stretch the old image and never crop it to fit.");
+  if (!plan) lines.push(
+    `- Run fit-post.js with --size ${w}x${h} added (the logo box px are in the ${w} x ${h} frame). If it exits with 3 (more than 15% cut off), ask ChatGPT again for a closer shape with more empty margin, then fit again.`,
+    `- The result stays result-N.png at ${w} x ${h}. Then for each result run: node workflow/export-post.js "${path.join(jobDir(job.id), "result-N.png")}" ${format} ${maxKB || 0}  (writes export-N.${format}${maxKB ? `, under ${maxKB} KB` : ""}). If it says ok:false, put the reason in result.json's summary. After ANY redo of a version, run export-post.js for it again.`);
+  return lines;
+}
+// How many versions (not the usual 3 / 2 / 1) and how different they are. Nothing is added for the defaults, so the prompt stays as it was.
+function variationLines(job, thumbs) {
+  if (job.lib === "report") return [];
+  const change = job.kind === "change", def = change ? COUNT_DEFAULT.change : thumbs ? COUNT_DEFAULT.thumb : COUNT_DEFAULT.post;
+  const n = job.count || def, ourPost = !change && !thumbs && (job.images || []).some((i) => i.role === "post"), lines = [];
+  if (ourPost) lines.push("", `VERSIONS: make ${n} variation${n > 1 ? "s" : ""} of EACH "OUR POST" image (same design, a small difference each). Each variation in its own ChatGPT chat; list every file in result.json, grouped by post image.`);
+  else if (n !== def) lines.push("", change
+    ? `VERSIONS: make ${n} different versions of this change for each post. Save each as its own result, in order (result-1 ... result-N); a change is normally one output.`
+    : `VERSIONS: ${n} variations, not ${def}. Ignore every "${def} variations" and "${def} versions" in the skill, the brief and the lines below; make ${n} (Variation 1 to ${n}), each in its own ChatGPT chat, and list all ${n} files in result.json.`);
+  const t = job.temp ?? 0.5, many = n > 1;
+  if (many && t >= 0.7) lines.push(`DIFFERENCE: HIGH (temperature ${t} on a scale from 0 to 1). Make every ${change ? "version" : "variation"} a completely different design: another design principle, layout, photo idea, colour emphasis and type treatment. Anyone must see at a glance that they are not the same post.`);
+  if (many && t <= 0.3) lines.push(`DIFFERENCE: LOW (temperature ${t} on a scale from 0 to 1). Keep one design family: the same photo idea, layout and style. Change only a few things between ${change ? "versions" : "variations"} (for example the crop or camera angle, the headline position, a colour accent, the icon set or one background detail), so the differences are minor but clearly visible. Never make two identical.`);
+  return lines;
+}
 function prompt(job, stage = "run") {
   const dir = jobDir(job.id), plan = stage === "plan", thumbs = job.lib === "thumbnails"; // thumbnails never get a plan run
   const lines = [
@@ -447,7 +503,7 @@ function prompt(job, stage = "run") {
       : "Write nothing in the company's lessons\\ folder: the studio records changes there itself.",
   ];
   if (!plan) lines.push(
-    browserLine(require("./updates").read().browser === "chrome"));
+    BROWSER_LINE);
   lines.push("",
     `Job folder (inputs are here, write every output here): ${dir}`);
   if (!thumbs) lines.push(`When you run make-brief.js, add --out "${dir}" so the brief is saved in this job folder too.`);
@@ -481,7 +537,7 @@ function prompt(job, stage = "run") {
     lines.push("", "IMAGES:");
     for (const img of job.images) {
       const p = path.join(dir, img.file);
-      if (img.role === "post") lines.push(`- ${p}: OUR POST with dummy content. Keep its design exactly (photo, layout, icons, colors, type style) and only replace the dummy text with the real copy in the same style. Not a reference. One output per post image, not 3 variations.`);
+      if (img.role === "post") lines.push(`- ${p}: OUR POST with dummy content. Keep its design exactly (photo, layout, icons, colors, type style) and only replace the dummy text with the real copy in the same style. Not a reference. Make the number of variations given in the VERSIONS line for each post image.`);
       if (img.role === "reference") lines.push(`- ${p}: REFERENCE. Analyse it and borrow its design strategy only, in our brand. Never decides the company.`);
       if (img.role === "part") lines.push(`- ${p}: PART TO CHANGE. A screenshot showing which part of the finished ${thumbs ? "thumbnail" : "post"} the change is about (any circle, arrow or note on it only points at the spot). Find that part, describe it to ChatGPT in words, change only it and keep everything else. Never upload this screenshot to ChatGPT or use it as a photo or reference.`);
       if (img.role === "photo") lines.push(`- ${p}: PHOTO. Use it as the main visual of the post.`);
@@ -496,6 +552,7 @@ function prompt(job, stage = "run") {
     "hierarchy, headline where the eye lands first, text only on calm areas with strong contrast, nothing over faces",
     "or the subject, logo and website where the brand's layout puts them, all inside the 6% safe margin. Tell",
     "ChatGPT the exact placement you chose.");
+  lines.push(...outputLines(job, plan, thumbs), ...variationLines(job, thumbs));
   if (plan) return lines.concat("",
     "YOUR PART: only the thinking. Do the skill's steps 1-3 (company, brief, reference analysis) and write the copy.",
     "Never open a browser or ChatGPT: a second session does that from your plan, on a smaller model, so be complete.",
@@ -670,6 +727,7 @@ function reportPrompt(job) {
       lines.push("Use the ausis-session-handoff skill, mode 2 (resume), with this handoff from the earlier conversation on this job. Skip its verification commands and its lessons step.", "HANDOFF:", text);
     }
   }
+  if (t.kind !== "handoff") lines.push(BROWSER_LINE);
   if (t.kind === "handoff") {
     lines.push("Write a handoff for this report job using the ausis-session-handoff skill, mode 1, as your reply text only. Skip its step 4 (its lessons file is outside this run's folders). Write no files, not even result.json.");
     return lines.join("\n");
@@ -705,10 +763,13 @@ function reportTurn(job) {
 }
 // What a report turn's stream says: the session id (init), the context used (last assistant usage), the reply and
 // the window (result). The same reader rebuilds it from the turn's log when the studio restarted mid-turn.
+// The tokens a conversation holds, from one assistant message's usage.
+const usedOf = (u) => (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
 function readTurnEvent(st, ev) {
   if (ev.type === "system" && ev.subtype === "init" && ev.session_id) st.session = ev.session_id;
-  if (ev.type === "assistant" && ev.message?.usage) st.usage = ev.message.usage;
-  if (ev.type === "result") { st.done = true; st.isError = !!ev.is_error; st.reply = typeof ev.result === "string" ? ev.result.trim() : ""; st.window = Object.values(ev.modelUsage || {}).map((m) => m.contextWindow).find(Boolean); }
+  // The main conversation only: a subagent has its own context, and an API error's message carries zeros.
+  if (ev.type === "assistant" && ev.message?.usage && !ev.parent_tool_use_id && (usedOf(ev.message.usage) || !st.usage)) { st.usage = ev.message.usage; st.model = ev.message.model; }
+  if (ev.type === "result") { st.done = true; st.isError = !!ev.is_error; st.reply = typeof ev.result === "string" ? ev.result.trim() : ""; const mu = Object.entries(ev.modelUsage || {}).filter(([, m]) => m.contextWindow); st.window = (mu.find(([k]) => st.model && k.startsWith(st.model)) || mu[0])?.[1].contextWindow; } // the main model's: subagents are listed too
 }
 const readText = (f) => { try { return fs.readFileSync(f, "utf8"); } catch { return ""; } };
 function turnFromLog(job) {
@@ -773,7 +834,7 @@ function collectReport(job, err, st) {
   if (st.session && st.usage) { job.session = st.session; job.handoff = null; }
   if (/No conversation found/i.test(turnErr || "") && job.session) { job.sessions = [...(job.sessions || []), job.session]; job.session = null; } // gone from disk: the next message starts fresh
   const u = st.usage; // no window reported: no meter and no handoff (a guessed window could hand over on every message)
-  if (u) job.context = st.window ? { used: (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0), window: st.window } : null;
+  if (u) job.context = st.window ? { used: usedOf(u), window: st.window } : null;
   let res = {}; try { res = JSON.parse(fs.readFileSync(path.join(jobDir(job.id), "result.json"), "utf8")); } catch {}
   const ed = job.edition || {}, pick = (k) => (res[k] !== undefined && res[k] !== null ? res[k] : ed[k] ?? null), ok = !res.error && !!(res.month || ed.month);
   if (ok) job.edition = { month: pick("month"), year: pick("year"), pdf: pick("pdf"), indd: pick("indd"), finals: [].concat(res.finals || ed.finals || []), final: kind === "final" || !!ed.final };
@@ -808,12 +869,14 @@ const LEAN_ARGS = ["--strict-mcp-config", "--settings", JSON.stringify({ enabled
 const working = new Map(); // job id -> Set of steps whose Claude is running now
 const stepOf = (log) => ({ "log-plan.jsonl": "plan", "log.jsonl": "run", "log-check.jsonl": "check" })[log] || "report";
 const readModels = (dir) => { try { return JSON.parse(fs.readFileSync(path.join(dir, "models.json"), "utf8")); } catch { return undefined; } };
-function claude(id, args, logName, done, cwd = BPG, onEvent) {
-  const dir = jobDir(id), step = stepOf(logName);
+// lean:false (assistant turns) keeps Aashish's full setup (connectors, plugins); dir: where the log and models.json go.
+function claude(id, args, logName, done, cwd = BPG, onEvent, { lean = true, dir: logDir, stdin = false } = {}) {
+  const dir = logDir || jobDir(id), step = stepOf(logName);
   let child;
   const bin = claudeBin(); // a .js CLAUDE_BIN is an offline stand-in (app/test)
-  args = [...LEAN_ARGS, ...args];
-  const opts = { cwd, windowsHide: true, env: { ...process.env, ENABLE_CLAUDEAI_MCP_SERVERS: "false" } };
+  if (lean) args = [...LEAN_ARGS, ...args];
+  // stdin ignored: an open stdin pipe made every claude -p wait 3 s for input (measured 2026-12-11).
+  const opts = { cwd, windowsHide: true, stdio: [stdin ? "pipe" : "ignore", "pipe", "pipe"], env: lean ? { ...process.env, ENABLE_CLAUDEAI_MCP_SERVERS: "false" } : process.env };
   try { child = bin.endsWith(".js") ? spawn(process.execPath, [bin, ...args], opts) : spawn(bin, args, opts); } catch (e) { done(e.message); return null; }
   const log = fs.createWriteStream(path.join(dir, logName));
   let buf = "", lastErr = "";
@@ -843,6 +906,7 @@ function claude(id, args, logName, done, cwd = BPG, onEvent) {
   child.on("close", (code) => end(code === 0 ? null : `Claude exited with code ${code}.` + (lastErr ? ` ${lastErr}` : "")));
   return child;
 }
+const STUDIO_TOKEN = require("crypto").randomBytes(16).toString("hex"); // per-boot secret the page sends with its own calls
 // Step 3, checker: Opus looks at the finished posts once; each clear miss becomes a fix flag the open runner makes.
 const checking = new Map(); // job id -> promise, so finish() doesn't move the folder while the checker still writes
 function check(job) {
@@ -1078,8 +1142,16 @@ function sendFile(req, res, f, headers = {}) {
   let st; try { st = fs.statSync(f); } catch { return send(res, 404, "text/plain", "not found"); }
   if (!st.isFile()) return send(res, 404, "text/plain", "not found");
   const etag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`;
-  const base = { "Content-Type": TYPES[path.extname(f).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-cache", ETag: etag, ...headers };
+  const base = { "Content-Type": TYPES[path.extname(f).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-cache", ETag: etag, "Accept-Ranges": "bytes", ...headers };
   if (req.headers["if-none-match"] === etag) { res.writeHead(304, base); return res.end(); }
+  // One part of the file: a player asks for it to skip ahead, and iPhones play no sound without it.
+  const part = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
+  if (part) {
+    const start = +part[1], end = Math.min(part[2] ? +part[2] : st.size - 1, st.size - 1);
+    if (start > end) { res.writeHead(416, { "Content-Range": `bytes */${st.size}` }); return res.end(); }
+    res.writeHead(206, { ...base, "Content-Range": `bytes ${start}-${end}/${st.size}`, "Content-Length": end - start + 1 });
+    return fs.createReadStream(f, { start, end }).pipe(res);
+  }
   res.writeHead(200, { ...base, "Content-Length": st.size });
   fs.createReadStream(f).pipe(res);
 }
@@ -1101,6 +1173,21 @@ const jobStamp = (id) => {
   let posts = 0; for (const l of LIBS) try { posts += fs.statSync(path.join(jobDir(id), "..", "..", l)).mtimeMs; } catch {}
   try { return fs.statSync(path.join(jobDir(id), "job.json")).mtimeMs + ":" + posts; } catch { return 0; }
 };
+// The cancel button's work, also used by Settings > Stop all jobs.
+function stopJob(job) {
+  if (job.status !== "queued" && job.status !== "running") return;
+  job.status = "cancelled"; job.error = "Cancelled."; saveJob(job);
+  const c = running.get(job.id), browser = c && job.lib !== "report" && fs.existsSync(path.join(jobDir(job.id), "prompt.txt"));
+  if (!c) { orphans.delete(job.id); killSession(job.id); } else if (!browser) c.kill();
+  for (const fl of readFlags(jobDir(job.id)).filter((x) => !x.reply)) // nothing left "waiting" on a stopped job
+    fs.writeFileSync(path.join(jobDir(job.id), "flags", `flag-${fl.k}.done.txt`), "Stopped: you stopped the whole job.");
+  if (browser) { // the job's own session closes its tabs, then ends; stopped anyway after 2 minutes
+    const fd = path.join(jobDir(job.id), "flags"); fs.mkdirSync(fd, { recursive: true });
+    fs.writeFileSync(path.join(fd, `flag-${readFlags(jobDir(job.id)).length + 1}.json`), JSON.stringify({ version: 0, kind: "cancel", note: "Cancelled by the user.", images: [], time: new Date().toISOString() }));
+    const cf = path.join(fd, `flag-${readFlags(jobDir(job.id)).length}.done.txt`);
+    setTimeout(() => { c.kill(); if (!fs.existsSync(cf)) fs.writeFileSync(cf, "Cancelled."); }, 120e3); // never left "waiting"
+  }
+}
 const settled = (job) => job.status === "done" || job.status === "failed" || job.status === "cancelled";
 const cacheHit = (id, mtime) => {
   const hit = viewCache.get(id);
@@ -1143,9 +1230,11 @@ function buildPublicJob(job) {
   }
   // A redone post keeps its file name; its time tells the page to load the new image.
   const vers = Object.fromEntries(kept.map((f) => { try { return [f, Math.round(fs.statSync(resultFile(job, f)).mtimeMs)]; } catch { return [f, 0]; } }));
+  const exports = {}; // result-N.png -> export-N.<format>: what Download gives (only when the job chose a format)
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) { const e = /^export-(\d+)\.(png|jpg|webp)$/.exec(f); if (e && f !== "export-" + e[1] + ".png") exports[`result-${e[1]}.png`] = f; }
   const liveJob = job.status === "running" || job.status === "queued";
   const fin = job.brand ? learn.finalizedSet(companyDir(job.brand)) : new Set(), dis = job.brand ? learn.dislikedSet(companyDir(job.brand)) : new Set();
-  return { ...job, inbox: job.lib === "report" ? readInbox(dir).map((m) => ({ k: m.k, reply: m.reply })) : undefined, baseResults: undefined, baseCount: (job.baseResults || []).length, models: readModels(dir), working: [...(working.get(job.id) || [])], results: kept, vers, finalized: kept.filter((f) => fin.has(job.posts?.[f])), disliked: kept.filter((f) => dis.has(job.posts?.[f])), progress, received, flags: readFlags(dir), chats,
+  return { ...job, inbox: job.lib === "report" ? readInbox(dir).map((m) => ({ k: m.k, reply: m.reply })) : undefined, exports, baseResults: undefined, baseCount: (job.baseResults || []).length, models: readModels(dir), working: [...(working.get(job.id) || [])], results: kept, vers, finalized: kept.filter((f) => fin.has(job.posts?.[f])), disliked: kept.filter((f) => dis.has(job.posts?.[f])), progress, received, flags: readFlags(dir), chats,
     stages: liveJob ? versionStages(dir) : undefined, timing: liveJob ? timingStats() : undefined };
 }
 // When each version reached each step, from its own files: chat-N (prompt sent), raw-N (image in), result-N (done).
@@ -1224,7 +1313,7 @@ const THEMES = path.join(__dirname, "themes");
 function themedPage() {
   const list = (fs.existsSync(THEMES) ? fs.readdirSync(THEMES) : []).filter((id) => /^[\w-]+$/.test(id) && fs.existsSync(path.join(THEMES, id, "theme.css")))
     .map((id) => [id, /\/\*\s*name:\s*([^*<]+?)\s*\*\//.exec(fs.readFileSync(path.join(THEMES, id, "theme.css"), "utf8"))?.[1] || id]);
-  const add = `<script>window.THEMES = ${JSON.stringify(list)};</script>` + list.map(([id]) => `<link rel="stylesheet" href="/themes/${id}/theme.css">`).join("");
+  const add = `<meta name="studio-token" content="${STUDIO_TOKEN}"><script>window.THEMES = ${JSON.stringify(list)};</script>` + list.map(([id]) => `<link rel="stylesheet" href="/themes/${id}/theme.css">`).join("");
   return fs.readFileSync(path.join(__dirname, "index.html"), "utf8").replace("</head>", () => add + "</head>"); // after the page's own styles, so a theme wins
 }
 
@@ -1256,6 +1345,10 @@ const server = http.createServer(async (req, res) => {
     }
     let up = /^\/api\/jobs\/([\w-]+)\/upload$/.exec(p);
     if (req.method === "POST" && up) return saveUpload(req, res, up[1], url.searchParams.get("name") || "");
+    if (req.method === "GET" && p === "/sw.js") { // phone alerts; at the root so it covers the whole page
+      res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-cache" });
+      return res.end(fs.readFileSync(path.join(__dirname, "sw.js")));
+    }
     if (req.method === "GET" && p === "/inter.ttf") {
       res.writeHead(200, { "Content-Type": "font/ttf", "Cache-Control": "max-age=604800" });
       return fs.createReadStream(path.join(BPG, "fonts", "Inter", "Inter-VariableFont_opsz,wght.ttf")).pipe(res);
@@ -1376,9 +1469,9 @@ const server = http.createServer(async (req, res) => {
       return send(() => drive.upload({ weekId: body.weekId, items: renamed(e.finals.map((file) => ({ file, sub: ["carousel", companyFolder(reportOf(key).brand)] }))) }));
     }
     // Full images /posts|thumbnails/<slug>/<file>; previews /thumb (posts) and /tthumb (thumbnails).
-    const fp = /^\/(posts|thumb|thumbnails|tthumb)\/([\w-]+)\/([\w.-]+)$/.exec(p);
+    const fp = /^\/(posts|thumb|thumbnails|tthumb)\/([\w-]+)\/([^\\/:]+)$/.exec(p); // any file name Aashish gives, never a path
     // Checked by name, not by listing the whole folder (that made every image cost ~300 job.json reads).
-    if (req.method === "GET" && fp && /^[\w-][\w.-]*\.(png|jpe?g|webp)$/i.test(fp[3]) && brands().some((b) => b.slug === fp[2])) {
+    if (req.method === "GET" && fp && /^[^.].*\.(png|jpe?g|webp)$/i.test(fp[3]) && brands().some((b) => b.slug === fp[2])) {
       const lib = fp[1] === "thumbnails" || fp[1] === "tthumb" ? "thumbnails" : "posts", f = path.join(libDir(fp[2], lib), fp[3]);
       return sendFile(req, res, fp[1].endsWith("thumb") ? (await thumb(fp[2], fp[3], lib)) || f : f); // no preview -> the full image
     }
@@ -1406,6 +1499,22 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/api/notion/last") {
       try { return json(res, 200, JSON.parse(fs.readFileSync(NOTION_LAST, "utf8"))); }
       catch { return json(res, 404, { error: "Nothing fetched yet. Use the Notion button first." }); }
+    }
+    // Settings > Stop all jobs: queued first (so none starts in a freed slot), then running; interrupted ones are closed.
+    if (p === "/api/jobs/stop-all" && req.method === "POST") {
+      if (req.headers["x-studio-token"] !== STUDIO_TOKEN) return json(res, 403, { error: "Only the Studio page can do this." });
+      const all = [...dirs.keys()].map((id) => { try { return readJob(id); } catch { return null; } }).filter(Boolean)
+        .sort((a, b) => (b.status === "queued") - (a.status === "queued"));
+      let stopped = 0;
+      for (const { id } of all) {
+        const job = readJob(id);
+        if (job.status === "queued" || job.status === "running") stopJob(job);
+        else if (job.status === "failed") { job.status = "cancelled"; job.error = "Cancelled."; saveJob(job); }
+        else if (running.has(id)) running.get(id).kill(); // done, its session still open for changes
+        else continue;
+        viewCache.delete(id); stopped++;
+      }
+      return json(res, 200, { stopped });
     }
     let m = /^\/api\/jobs\/([\w-]+)\/(changes|cancel|choose|retry|delete|flag|reveal|finalize|dislike|report|open)$/.exec(p);
     if (req.method === "POST" && m) {
@@ -1481,12 +1590,12 @@ const server = http.createServer(async (req, res) => {
         if (job.kind === "change") {
           let files = job.baseResults.map((f) => path.basename(f));
           const parent = job.parentId ? readJob(job.parentId) // else it changed a file from a posts folder
-            : { id: null, brand: job.brand, results: files, dir: path.dirname(job.baseResults[0]), lib: job.lib, blogSlug: job.blogSlug };
+            : { id: null, brand: job.brand, results: files, dir: path.dirname(job.baseResults[0]), lib: job.lib, blogSlug: job.blogSlug, output: job.output };
           // a base read from posts\ (parent tidied) is named after the post: back to its result-N
           if (parent.id) files = files.map((f) => Object.keys(parent.posts || {}).find((r) => parent.posts[r] === f) || f);
           return json(res, 201, publicJob(createJob({ changes: job.changes, files, images, week: job.week }, parent)));
         }
-        return json(res, 201, publicJob(createJob({ mode: job.mode, text: job.text, changes: job.changes, brand: job.brandPicked || job.lib ? job.brand : "auto", lib: job.lib, images, week: job.week })));
+        return json(res, 201, publicJob(createJob({ mode: job.mode, text: job.text, changes: job.changes, brand: job.brandPicked || job.lib ? job.brand : "auto", lib: job.lib, images, week: job.week, output: job.output })));
       }
       if (m[2] === "changes") return json(res, 201, publicJob(createJob(await readBody(req), job)));
       if (m[2] === "choose") {
@@ -1523,19 +1632,7 @@ const server = http.createServer(async (req, res) => {
         saveJob(job);
         return json(res, 200, publicJob(job));
       }
-      if (job.status === "queued" || job.status === "running") {
-        job.status = "cancelled"; job.error = "Cancelled."; saveJob(job);
-        const c = running.get(job.id), browser = c && job.lib !== "report" && fs.existsSync(path.join(jobDir(job.id), "prompt.txt"));
-        if (!c) { orphans.delete(job.id); killSession(job.id); } else if (!browser) c.kill();
-        for (const fl of readFlags(jobDir(job.id)).filter((x) => !x.reply)) // nothing left "waiting" on a stopped job
-          fs.writeFileSync(path.join(jobDir(job.id), "flags", `flag-${fl.k}.done.txt`), "Stopped: you stopped the whole job.");
-        if (browser) { // the job's own session closes its tabs, then ends; stopped anyway after 2 minutes
-          const fd = path.join(jobDir(job.id), "flags"); fs.mkdirSync(fd, { recursive: true });
-          fs.writeFileSync(path.join(fd, `flag-${readFlags(jobDir(job.id)).length + 1}.json`), JSON.stringify({ version: 0, kind: "cancel", note: "Cancelled by the user.", images: [], time: new Date().toISOString() }));
-          const cf = path.join(fd, `flag-${readFlags(jobDir(job.id)).length}.done.txt`);
-          setTimeout(() => { c.kill(); if (!fs.existsSync(cf)) fs.writeFileSync(cf, "Cancelled."); }, 120e3); // never left "waiting"
-        }
-      }
+      stopJob(job);
       return json(res, 200, publicJob(job));
     }
     // Clean-up (Monday prompt): GET = what would be removed, POST = remove it. A test BPS_HOME cleans only its own root.
@@ -1578,6 +1675,10 @@ const server = http.createServer(async (req, res) => {
     }
     // Stats page: numbers from the company folders and job logs; Storage view: bytes per company (cached 10 min).
     if (req.method === "GET" && p === "/api/usage") return json(res, 200, await require("./usage").usage({ force: url.searchParams.has("force") }));
+    if (req.method === "GET" && p === "/api/money") {
+      const cos = brands().map((b) => ({ slug: b.slug, company: b.company, dir: companyDir(b.slug) })), slug = url.searchParams.get("company"), all = !slug || slug === "all";
+      return json(res, 200, await require("./money").money({ companies: all ? cos : cos.filter((c) => c.slug === slug), jobDirs: dirs, assistant: null, all, since: url.searchParams.get("since") || undefined }));
+    }
     if (req.method === "GET" && (p === "/api/stats" || p === "/api/storage")) {
       const cos = brands().map((b) => ({ slug: b.slug, company: b.company, dir: companyDir(b.slug) }));
       if (p === "/api/storage") return json(res, 200, await require("./stats").storage({ companies: cos, force: url.searchParams.has("force"),
@@ -1586,14 +1687,14 @@ const server = http.createServer(async (req, res) => {
       if ([url.searchParams.get("from"), url.searchParams.get("to")].some((d) => d && !/^\d{4}-\d{2}-\d{2}$/.test(d))) return json(res, 400, { error: "from and to must be YYYY-MM-DD." });
       const pick = !slug || slug === "all" ? cos : cos.filter((c) => c.slug === slug);
       if (!pick.length) return json(res, 404, { error: "Unknown company." });
-      return json(res, 200, await require("./stats").stats({ companies: pick, jobDirs: dirs, from: url.searchParams.get("from") || undefined, to: url.searchParams.get("to") || undefined, git: false }));
+      return json(res, 200, await require("./stats").stats({ companies: pick, jobDirs: dirs, from: url.searchParams.get("from") || undefined, to: url.searchParams.get("to") || undefined, since: url.searchParams.get("since") || undefined, git: false }));
     }
     // Leftovers page: previews of deleted/edited posts; Delete sends them to the Recycle Bin (all, or the files named).
     if (req.method === "GET" && p === "/api/leftovers") {
       if (Date.now() - sweptAt > 30000) { sweptAt = Date.now(); sweepThumbs(); }
       return json(res, 200, leftoverList());
     }
-    const lo = /^\/leftovers\/([\w~.-]+\.webp)$/.exec(p);
+    const lo = /^\/leftovers\/([^.\\/:][^\\/:]*\.webp)$/.exec(p);
     if (req.method === "GET" && lo) return sendFile(req, res, path.join(LEFTOVERS, lo[1]));
     if (req.method === "POST" && p === "/api/leftovers/delete") {
       const { files } = await readBody(req);
