@@ -1,7 +1,7 @@
 // Output choice for a post: size, file format and max file size (0 = no limit). Never throws; bad parts fall back to the default.
 const PRESETS = [
   { key: "post", label: "Post", w: 1080, h: 1350 }, { key: "square", label: "Square", w: 1080, h: 1080 },
-  { key: "story", label: "Story", w: 1080, h: 1920 }, { key: "banner", label: "Banner", w: 1920, h: 600 },
+  { key: "story", label: "Story", w: 1080, h: 1920 }, { key: "banner", label: "Banner", w: 750, h: 350 },
   { key: "a4", label: "A4", w: 1240, h: 1754 }, { key: "poster", label: "Poster", w: 1800, h: 2400 },
 ];
 const DEFAULT_OUTPUT = { w: 1080, h: 1350, format: "png", maxKB: 0 };
@@ -20,7 +20,7 @@ const isDefault = (o) => ["w", "h", "format", "maxKB"].every((k) => o[k] === DEF
 // Size, format and limit typed in the post text box or the change box. A line of the POST TEXT counts only when the whole
 // line is an instruction ("Size: A4", "make it a banner as webp under 300 KB"), and then it is taken out of the post copy;
 // a copy line that merely contains a word like "banner" stays copy. The change box is read as a whole sentence.
-const KEY = { a4: [1240, 1754], poster: [1800, 2400], banner: [1920, 600], story: [1080, 1920], square: [1080, 1080] };
+const KEY = { a4: [1240, 1754], poster: [1800, 2400], banner: [750, 350], story: [1080, 1920], square: [1080, 1080] };
 const DIM = /\b(\d{3,4})\s*(?:x|×|by)\s*(\d{3,4})\b(?:\s*px)?/i;
 const PRESET_LOOSE = /\b(a4|poster|banner|stor(?:y|ies)|square)\b/i;
 const PRESET_CUED = /(?:\b(?:size|format|as|into|to|for)\s+(?:an?\s+)?|\bmake (?:it|this)\s+(?:an?\s+)?)(a4|poster|banner|stor(?:y|ies)|square)\b|\b(a4|poster|banner|story|stories|square)\s+(?:size|format)\b/i;
