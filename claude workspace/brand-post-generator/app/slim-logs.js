@@ -217,7 +217,7 @@ function tidyJobs(root, dry) {
 // assets\deletable\unknown\ (kept 6 days): agent scratch in finished jobs (helper scripts, fonts, temp
 // folders) and stray files in a company folder. A new feature that saves a new kind of file MUST add it here:
 // test/clean-known-test.js fails until it does. Paths are relative, with "/".
-const JOB_KNOWN = /^(job\.json|log[^/]*\.jsonl|progress\.txt|prompt[^/]*\.txt|result\.json|chat-\d+\.txt|handoff-\d+\.txt|models\.json|[^/]+-brief\.md|blog\.md|plan\.md|check\.json|checked\.txt|flags\/flag-[^/]+|inbox\/msg-[^/]+|[^/]+\.(png|jpe?g|webp))$/i;
+const JOB_KNOWN = /^(job\.json|log[^/]*\.jsonl|progress\.txt|prompt[^/]*\.txt|result\.json|chat-\d+\.txt|handoff-\d+\.txt|models\.json|[^/]+-brief\.md|blog\.md|plan\.md|route\.txt|local-error\.json|check\.json|checked\.txt|flags\/flag-[^/]+|inbox\/msg-[^/]+|[^/]+\.(png|jpe?g|webp))$/i;
 const CO_KNOWN = /^(CLAUDE\.md|\.claude\/.+|lessons\/.+|docs\/.+|posts\/.+|thumbnails\/.+|essentials\/.+|uploaded\.json|weeks\.json)$/;
 // In-app assistant (app/assistant.js, server.js, browser-lock.js), relative to its folder. browser.lock and
 // browser-wait.txt are live while a turn runs: known, so a Clean never moves them. push.json = phone alert keys + devices.

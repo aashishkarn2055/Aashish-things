@@ -26,7 +26,7 @@ Read before every thumbnail. These come from Aashish and win over SKILL.md. Add 
   in the job prompt); they stay after the thumbnail is deleted.
 
 - 2026-12-02: Typography: "same bold looks so cheap". Headline heavy + subline REGULAR (never bold), size ratio about
-  3:1, one text colour + at most one accent phrase, left-aligned block on a third, company font only. SKILL.md 4a.
+  3:1, one text colour + at most one accent phrase, left-aligned block on a third, company font only. text.md 4a.
 - 2026-12-02: The real logo is on every thumbnail, placed for that image (text-block edge or the calm opposite corner),
   never in the centre or any odd place. With text it is the original file added after ChatGPT. SKILL.md 4b.
 

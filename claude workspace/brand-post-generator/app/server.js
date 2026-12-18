@@ -18,9 +18,9 @@ const JOBS = path.resolve(process.env.BPS_HOME || path.join(BPG, "..", "..", "Co
 const NOTION_LAST = path.join(BPG, `notion-last-${PORT}.json`); // last Fetch from Notion, reused by the clock button; kept out of temp so no clean-up deletes it (git-ignored)
 const UNSORTED = "_Company not found yet"; // a job sits here until its website is known, then moves to its company
 const CONCURRENCY = Number(process.env.CONCURRENCY || 4); // user asked for at least 4 at once // the skill also parallelises ChatGPT tabs inside a job
-// A new post runs in 3 steps (Aashish, 2026-11-27): Opus plans (copy, reference analysis, the ChatGPT prompts), Sonnet
-// drives ChatGPT in the browser (the long, costly part), Opus checks the finished posts. Change requests: runner only.
-const MODEL = { plan: process.env.BPS_MODEL_PLAN || "opus", run: process.env.BPS_MODEL_RUN || "sonnet", check: process.env.BPS_MODEL_CHECK || "opus" };
+// A new post runs in 3 steps: plan (copy, reference analysis, the ChatGPT prompts), run (drives ChatGPT), check. All on
+// Sonnet (Aashish, 2026-12-17); report turns stay on Opus. Change requests: Photoshop step, else runner.
+const MODEL = { plan: process.env.BPS_MODEL_PLAN || "sonnet", run: process.env.BPS_MODEL_RUN || "sonnet", check: process.env.BPS_MODEL_CHECK || "sonnet", report: "opus" };
 const MAX_BODY = 80 * 1024 * 1024;
 const ROLES = { post: "OUR POST", reference: "REFERENCE", photo: "PHOTO", part: "PART TO CHANGE" };
 const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8",
@@ -518,11 +518,14 @@ function prompt(job, stage = "run") {
   if (!plan && fs.existsSync(planFile)) lines.push("",
     `PLAN (written by the planning session, final): ${planFile}. The company, brief, reference analysis, copy and font`,
     "sample are done: don't redo them. Paste each variation's ChatGPT prompt exactly as written, upload the files it",
-    "lists, and use its logo placement and checks. The job details below are for reference.",
+    "lists, and use its logo placement and checks. The job details below are for reference.");
+  // Every browser run (posts, changes, thumbnails) gets the token rules, not only runs with a plan (thumbnail jobs have none).
+  if (!plan) lines.push("",
     "SAVE TOKENS: read the page with find, get_page_text or javascript; take a screenshot only to look at a received",
     "image or when a click didn't work. Start every tab first, then collect; don't poll in a loop.",
     "Every image you look at stays in this session and is paid again on every later step: Read each image file at",
-    "most once (note what you saw in words), and wait with javascript (a timed check), not the computer wait action.");
+    "most once (note what you saw in words), and wait with javascript (a timed check), not the computer wait action.",
+    "Never cat a whole long file: read only the part you need (the company's Must follow, strict rules and the lesson file for this post type).");
   if (thumbs) { /* job type and blog are above */ } else if (job.kind === "change") {
     lines.push("", "JOB TYPE: CHANGE REQUEST on these finished posts:", ...job.baseResults.map((f) => "- " + f),
       "Apply exactly the changes below to each of them and keep everything else the same (same design, photo, copy, logo).",
@@ -598,23 +601,18 @@ function prompt(job, stage = "run") {
     "   so the app can link the user to it.",
     "",
     "USER FLAGS (the user watches ChatGPT and may flag a version while you work):",
-    `- After every step (each prompt sent, each image received, each result written) list ${path.join(dir, "flags")} for`,
-    "  flag-<k>.json files that have no matching flag-<k>.done.txt. Each is {\"version\": N, \"kind\": \"fix\" or \"ask\", \"note\": \"...\"}.",
-    "- As soon as you read a new flag, before working on it, write flag-<k>.seen.txt (text: seen), so the user knows you have it.",
-    "- A flag that only says something looks bad, without saying how to change it, means: redo that part in a clearly different way.",
-    "  Never answer it with a small nudge in position or spacing.",
-    "- kind \"fix\": go to variation N's ChatGPT tab and ask for exactly that fix, keeping everything else the same;",
-    "  take the corrected image as raw-N again and redo result-N (even if it was already finished). Then write",
-    "  flag-<k>.done.txt with one plain sentence for the user saying what you changed.",
-    "- kind \"ask\": a question or suggestion from the user (version 0 = the whole job). Write flag-<k>.done.txt with a",
-    "  short, plain answer (what is happening, or what you will do). If it is a suggestion that fits the brand rules,",
-    "  apply it to the version it names (or every version for 0) and say so; if it breaks a rule, say which one.",
-    `- A flag may list "images": files the user attached, in ${dir}. Look at each (Read) and use it the way the note says:`,
-    "  as a reference for what they mean, or upload it to that version's ChatGPT chat as the photo or element to use.",
-    "  If the note doesn't say, treat it as a reference showing what they want.",
-    "- kind \"stop\": stop working on variation N right away: close its ChatGPT tab (your first tab stays open until the end, see TABS) and make no result-N for it. Write",
-    "  flag-<k>.done.txt saying \"Stopped Version N.\" and leave it out of result.json.",
-    "- Never write result.json while a flag is unhandled; check the folder one last time right before writing it.",
+    `- After every step (prompt sent, image received, result written) list ${path.join(dir, "flags")} for flag-<k>.json without a flag-<k>.done.txt:`,
+    "  {\"version\": N, \"kind\": ..., \"note\": ...}. For each new one first write flag-<k>.seen.txt (text: seen).",
+    "- A note that only says something looks bad means: redo that part in a clearly different way, never a small nudge.",
+    "- \"fix\": in variation N's tab ask for exactly that fix, keep the rest, redo raw-N and result-N (even if finished), then write",
+    "  flag-<k>.done.txt with one plain sentence saying what you changed.",
+    "- \"ask\" (version 0 = whole job): answer shortly and plainly in flag-<k>.done.txt. Apply a suggestion that fits the brand",
+    "  rules (that version, or all for 0) and say so; if it breaks a rule, say which.",
+    `- "images" in a flag are files in ${dir}: Read each and use it as the note says (reference, or upload to that chat); no note = reference.`,
+    "- \"stop\": close variation N's tab (the first tab stays until the end), make no result-N, write \"Stopped Version N.\" in",
+    "  flag-<k>.done.txt and leave it out of result.json.",
+    "- A flag of kind \"cancel\": write nothing more, close every tab you opened, write \"Cancelled.\" in flag-<k>.done.txt and end.",
+    "- Never write result.json while a flag is unhandled; check once more right before writing it.",
     "",
     "OUTPUT:",
     ...(thumbs ? [
@@ -633,14 +631,10 @@ function prompt(job, stage = "run") {
       "- New posts with no OUR POST image: 3 variations. OUR POST images or change requests: one output each.",
     ]),
     "- Open new ChatGPT tabs for this job only; never reuse tabs from other jobs.",
-    "- TABS: before you end for any reason (done, an error in result.json, every version stopped, wrong browser), close every tab you",
-    `  opened in this job, including blank, test and helper tabs. Never close a tab whose title has another job's id (this job's is · ${job.id.slice(-4)}).`,
-    "  The group's anchor tab holds the tab group: once it is closed you can't reach the others and they stay open. So close your first tab LAST.",
-    "  To close: call tabs_context_mcp first. Its list may differ from the start (a tab can die mid-job; then the first tab in the NEW list is",
-    "  the anchor). Close the listed tabs from the LAST one to the FIRST one, one tab per message: never two tabs_close_mcp calls in parallel",
-    "  and never in one browser_batch. After each close, check that the reply still lists the others. Never close the anchor earlier in the job.",
-    "- A flag of kind \"cancel\" means the user cancelled the whole job: write nothing more, close every tab you opened, write",
-    "  flag-<k>.done.txt saying \"Cancelled.\" and end at once.",
+    "- TABS: before you end for any reason (done, error, all stopped, wrong browser), close every tab you opened, blank and test tabs too.",
+    `  Never close a tab titled with another job's id (yours is · ${job.id.slice(-4)}). Your first tab anchors the group: close your first tab LAST.`,
+    "  Call tabs_context_mcp first (the first tab listed now is the anchor), then close from the last listed to the first, one",
+    "  tabs_close_mcp per message, never in parallel or in browser_batch, checking each reply still lists the others.",
     "",
     ...(thumbs || job.kind === "change" ? ["DONE: After writing result.json, close every tab you opened in this job (see TABS) and end. No change window (Aashish: tabs close right away)."] : [
     "WAIT ONLY FOR THE FINAL CHECK, then close (Aashish: tabs close right away, no change window):",
@@ -671,30 +665,119 @@ function start(job) {
   const dir = jobDir(job.id);
   job.status = "running"; job.started = new Date().toISOString(); saveJob(job);
   if (job.lib === "report") return reportTurn(job);
+  if (canLocal(job) && !fs.existsSync(path.join(dir, "route.txt"))) return local(job);
+  if (!fs.existsSync(path.join(dir, "plan.md"))) planLoad(job);
   if (job.kind === "change" || job.lib === "thumbnails" || fs.existsSync(path.join(dir, "plan.md"))) return run(job); // the thumbnail skill plans and drives in one session
   // Step 1, planner: no browser. A plan.md lets the runner skip the thinking; without one it does the whole skill.
   const tools = ["WebFetch", "ToolSearch", "Skill", "Read", "Write", "Edit", "Glob", "Grep", "Bash", "PowerShell"];
   const p = prompt(job, "plan");
   fs.writeFileSync(path.join(dir, "prompt-plan.txt"), p);
-  const child = claude(job.id, ["-p", p, "--model", MODEL.plan, "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--add-dir", dir, "--allowedTools", ...tools], "log-plan.jsonl", (err) => {
+  const child = claude(job.id, ["-p", p, "--model", MODEL.plan, ...JOB_ARGS(), "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--add-dir", dir, "--allowedTools", ...tools], "log-plan.jsonl", (err) => {
     const j = readJob(job.id);
     if (j.status === "cancelled") { running.delete(job.id); return pump(); }
     let res = {}; try { res = JSON.parse(fs.readFileSync(path.join(jobDir(job.id), "result.json"), "utf8")); } catch {}
     if (res.error || (err && !fs.existsSync(path.join(jobDir(job.id), "plan.md")))) return finish(job.id, err); // blocked, or Claude didn't start
     run(j);
-  });
+  }, BPG, undefined, { skill: "brand-post" });
   if (child) running.set(job.id, child);
+}
+// Small changes without ChatGPT. A change that only moves, crops, resizes, recolours or re-types what is already in the image is
+// done on the finished post (Photoshop, fit-post.js); the session says "chatgpt" in route.txt for anything that needs new picture
+// content, and then run() does what it always did. Skipped for a new size, several versions, or the user's own images.
+// Only Photoshop edits images here (Aashish, 2026-12-17).
+// shortcut: Photoshop is driven by a script the session writes (workflow/ps-run.js); if it fails twice the job goes to ChatGPT.
+function canLocal(job) {
+  return job.kind === "change" && !process.env.BPS_NO_LOCAL && !job.outputResize && (job.count || 1) <= 1 && (job.baseResults || []).length > 0
+    && !(job.images || []).some((i) => ["post", "photo", "reference"].includes(i.role));
+}
+function localPrompt(job) {
+  const dir = jobDir(job.id), thumbs = job.lib === "thumbnails";
+  return [
+    "LOCAL RUN (step 1 of 2) for a Brand Post Studio change request. No browser and no ChatGPT in this step.",
+    "AUTOMATED JOB from the Brand Post Studio app. The user is not watching this chat: never ask questions and never wait for a reply.",
+    "Never change the brand rules (strategies, brand kits, logos, fonts, workflow code, the skill). Write nothing in the company's lessons\\ folder.",
+    `Job folder (inputs are here, write every output here): ${dir}`,
+    "", `FINISHED ${thumbs ? "THUMBNAILS" : "POSTS"} TO CHANGE:`, ...job.baseResults.map((f) => "- " + f),
+    "", "CHANGES TO MAKE:", job.changes || "(none written)",
+    "", "STEP 1, DECIDE FROM THE TEXT ALONE. Do not open any image yet.",
+    "PHOTOSHOP (this step) = every small change to the finished image: crop, zoom, move, resize, colour, light, edit or re-type text, remove an object, swap or move the logo.",
+    "CHATGPT = only what Photoshop cannot make: new picture content (add a ship, truck, person or object, replace the sky or scene, new style or design). If unsure whether it needs new content, choose CHATGPT.",
+    "If CHATGPT: write route.txt in the job folder with one line \"chatgpt: <reason>\" and end at once.",
+    "", "STEP 2, ONLY IF LOCAL.",
+    companyFilesLine(job),
+    "Use ONLY Photoshop to edit: write a .jsx (ExtendScript) in the job folder and run node workflow/ps-run.js <script.jsx>. No ffmpeg, no other image tool. If it fails twice, write route.txt.",
+    "Aashish may have his own documents open: open a copy of the image, save only with saveAs(file, options, true) into the job folder, close only your document (SaveOptions.DONOTSAVECHANGES) in a finally block. Never save, change or close any other document.",
+    "Remove things with a Content-Aware Fill. Logo: place the original file from logos\\<slug>\\, never draw it. Text: cover the old text, type the new with the brand kit's font (find it in app.fonts by name); if that font is not in Photoshop, write route.txt. Never substitute a font.",
+    "Work on the finished image; keep size, design, photo, copy and logo as they are unless the change says otherwise. The company logo stays on the post.",
+    "Save one result per image as result-1.png, result-2.png ... in the order listed above, at the same pixel size as the original. Read each image file at most once (note what you saw in words), then read each result once and check it against the change and the company's rules.",
+    "After two failed tries write route.txt (\"chatgpt: <reason>\") instead of a result.",
+    `When every result is final write ${path.join(dir, "result.json")} as {"brand": "<slug>", "files": ["result-1.png"], "summary": "<one plain sentence: what you changed, done in Photoshop>"}.`,
+  ].join("\n");
+}
+function local(job) {
+  const dir = jobDir(job.id), p = localPrompt(job);
+  fs.writeFileSync(path.join(dir, "prompt-local.txt"), p);
+  const child = claude(job.id, ["-p", p, "--model", MODEL.run, ...JOB_ARGS([], "low"), "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits",
+    "--add-dir", dir, "--allowedTools", "Read", "Write", "Edit", "Glob", "Grep", "Bash", "PowerShell"], "log-local.jsonl", (err) => {
+    const j = readJob(job.id);
+    if (j.status === "cancelled") { running.delete(job.id); return pump(); }
+    let res = {}; try { res = JSON.parse(fs.readFileSync(path.join(dir, "result.json"), "utf8")); } catch {}
+    if (!err && !res.error && (res.files || []).length && res.files.every((f) => fs.existsSync(path.join(dir, f)))) return finish(job.id, err);
+    // Not a local job (or it failed): keep the note, set a stray result aside, and do the change in ChatGPT as before.
+    if (fs.existsSync(path.join(dir, "result.json"))) fs.renameSync(path.join(dir, "result.json"), path.join(dir, "local-error.json"));
+    if (!fs.existsSync(path.join(dir, "route.txt"))) fs.writeFileSync(path.join(dir, "route.txt"), "chatgpt: the local step made no result" + (err ? " (" + err + ")" : "") + "\n");
+    run(j);
+  }, BPG, undefined, { skill: "none" });
+  if (child) running.set(job.id, child);
+}
+// Plan cache: a new post with the same text, images, settings, brand kit and strategies as a finished one reuses its plan.md
+// (the thinking step), font sample and brief. Entries older than 3 days are ignored; the newest 20 are kept.
+// shortcut: company lessons are not in the key (the 3-day limit covers them); add them if a stale plan shows up.
+const PLAN_CACHE = process.env.BPS_PLAN_CACHE || path.join(BPG, "plan-cache"), PLAN_DAYS = 3, PLAN_KEEP = Number(process.env.BPS_PLAN_KEEP || 20);
+function planKey(job) {
+  if (job.kind === "change" || job.lib === "thumbnails" || job.lib === "report" || !job.brand) return null;
+  const h = require("crypto").createHash("sha1"), dir = jobDir(job.id);
+  try {
+    for (const f of [path.join(BPG, "brand-kits", job.brand + ".json"), path.join(BPG, "strategies", job.brand + ".md"), path.join(BPG, "strategies", "_global.md")]) h.update(fs.readFileSync(f));
+    for (const i of job.images || []) h.update(i.role + fs.readFileSync(path.join(dir, i.file)).toString("base64"));
+  } catch { return null; }
+  h.update(JSON.stringify([job.brand, job.mode, job.text, job.changes, job.output, job.count, job.temp]));
+  return h.digest("hex").slice(0, 16);
+}
+function planLoad(job) {
+  const key = planKey(job), src = key && path.join(PLAN_CACHE, key), dir = jobDir(job.id);
+  try {
+    if (!src || !fs.existsSync(path.join(src, "plan.md")) || Date.now() - fs.statSync(path.join(src, "plan.md")).mtimeMs > PLAN_DAYS * 864e5) return false;
+    const old = JSON.parse(fs.readFileSync(path.join(src, "meta.json"), "utf8")).dir;
+    for (const f of fs.readdirSync(src).filter((x) => x !== "meta.json")) {
+      const body = fs.readFileSync(path.join(src, f));
+      fs.writeFileSync(path.join(dir, f), f === "plan.md" ? body.toString("utf8").split(old).join(dir) : body);
+    }
+    fs.appendFileSync(path.join(dir, "progress.txt"), "The plan of an identical earlier post is reused.\n");
+    return true;
+  } catch { return false; }
+}
+function planSave(job) {
+  const key = planKey(job), dir = jobDir(job.id);
+  if (!key || !fs.existsSync(path.join(dir, "plan.md"))) return;
+  const dest = path.join(PLAN_CACHE, key);
+  if (fs.existsSync(dest)) return;
+  fs.mkdirSync(dest, { recursive: true });
+  for (const f of fs.readdirSync(dir).filter((x) => x === "plan.md" || x === "font-sample.png" || /-brief\.md$/.test(x))) fs.copyFileSync(path.join(dir, f), path.join(dest, f));
+  fs.writeFileSync(path.join(dest, "meta.json"), JSON.stringify({ dir }));
+  const all = fs.readdirSync(PLAN_CACHE).map((n) => [n, fs.statSync(path.join(PLAN_CACHE, n)).mtimeMs]).sort((a, b) => b[1] - a[1]);
+  for (const [n] of all.slice(PLAN_KEEP)) fs.rmSync(path.join(PLAN_CACHE, n), { recursive: true, force: true }); // cache copies only, never a job or a post
 }
 // Step 2, runner: drives ChatGPT in Brave and stays open 5 min for changes.
 function run(job) {
   const dir = jobDir(job.id);
   const tools = ["ToolSearch", "Skill", "Read", "Write", "Edit", "Glob", "Grep", "Bash", "PowerShell", "mcp__claude-in-chrome__*", ...(job.lib === "thumbnails" ? ["WebFetch"] : [])]; // a blog link is read when Tavily can't
   // (The Downloads mover below stays only as a harmless fallback; jobs are told never to download.)
-  const args = ["-p", prompt(job), "--model", MODEL.run, "--chrome", "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--add-dir", dir, "--allowedTools", ...tools];
+  const args = ["-p", prompt(job), "--model", MODEL.run, ...JOB_ARGS(job.lib === "thumbnails" ? ["WebFetch"] : [], "low"), "--chrome", "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--add-dir", dir, "--allowedTools", ...tools];
   fs.writeFileSync(path.join(dir, "prompt.txt"), args[1]);
   const watch = setInterval(() => early(job.id), 3000); // posts count as done once result.json lands; the session stays open
   // finish() may move the folder, so it runs once the log file is closed (Windows can't move open files).
-  const child = claude(job.id, args, "log.jsonl", (err) => { clearInterval(watch); finish(job.id, err); });
+  const child = claude(job.id, args, "log.jsonl", (err) => { clearInterval(watch); finish(job.id, err); }, BPG, undefined, { skill: job.lib === "thumbnails" ? "blog-thumbnail" : "brand-post" });
   if (child) running.set(job.id, child);
 }
 // Monthly reports (app/reports.js): each chat message is one claude -p run inside the report's project, so its
@@ -756,8 +839,8 @@ function reportTurn(job) {
   if (job.turn.kind !== "handoff") try { fs.renameSync(path.join(dir, "result.json"), path.join(dir, `result-run-${job.turns - 1}.json`)); } catch {}
   const p = reportPrompt(job), st = {};
   fs.writeFileSync(path.join(dir, `prompt-${job.turns}.txt`), p);
-  const args = ["-p", p, ...(job.session ? ["--resume", job.session] : []), "--model", MODEL.plan, "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits",
-    "--add-dir", dir, ...r.addDirs.flatMap((d) => ["--add-dir", d]), "--allowedTools", ...REPORT_TOOLS];
+  const args = ["-p", p, ...(job.session ? ["--resume", job.session] : []), "--model", MODEL.report, "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits",
+    "--add-dir", dir, ...r.addDirs.flatMap((d) => ["--add-dir", d]), "--tools", REPORT_TOOLS.join(","), "--allowedTools", ...REPORT_TOOLS];
   const child = claude(job.id, args, `log-${job.turns}.jsonl`, (err) => finish(job.id, err, st), r.dir, (ev) => readTurnEvent(st, ev));
   if (child) running.set(job.id, child);
 }
@@ -864,19 +947,36 @@ function collectReport(job, err, st) {
 // shortcut: plugin ids are listed by hand, add a new one here when Aashish installs it.
 const LEAN_PLUGINS_OFF = ["nateherk-design@nateherk", "ponytail@ponytail", "superpowers@claude-plugins-official", "pdf-viewer@synced",
   "vpai@synced", "searchfit-seo@synced", "cloudinary@synced", "brand-voice@synced", "design@synced", "marketing@synced"];
-const LEAN_ARGS = ["--strict-mcp-config", "--settings", JSON.stringify({ enabledPlugins: Object.fromEntries(LEAN_PLUGINS_OFF.map((p) => [p, false])) })];
+// A job step gets only the skill it uses: skill "brand-post" turns every other skill off ("none" turns all off). Measured 2026-12-17:
+// first step 44.7k -> 21k tokens with the tools below. The built-in names are listed by hand; the project's own skills are read from its folder.
+// shortcut: a new built-in skill shows up again (about 100 tokens) until its name is added here.
+const BUILTIN_SKILLS = ["verify", "debug", "code-review", "simplify", "batch", "fewer-permission-prompts", "doctor", "claude-approvals", "loop", "schedule",
+  "eval-builder", "claude-api", "workflow-authoring", "run", "run-skill-generator", "plugin-authoring", "update-config", "dataviz", "design-sync", "deep-research"];
+const SKILLS_ALL = (() => { const n = new Set(BUILTIN_SKILLS); try { fs.readdirSync(path.join(BPG, "..", "..", ".claude", "skills")).forEach((d) => n.add(d)); } catch {} return [...n]; })();
+const leanArgs = (skill) => ["--strict-mcp-config", "--settings", JSON.stringify({ enabledPlugins: Object.fromEntries(LEAN_PLUGINS_OFF.map((p) => [p, false])),
+  ...(skill ? { skillOverrides: Object.fromEntries(SKILLS_ALL.filter((x) => x !== skill).map((x) => [x, "off"])) } : {}) })];
+const LEAN_ARGS = leanArgs();
+// Job steps skip the user-level skills and drop built-in tools they never use; no Task tool also hides the 28 agents from the prompt.
+// Browser tools come from --chrome, not from --tools.
+// shortcut: the tool list is by hand; add a tool here when a job prompt needs a new one.
+// A short system prompt replaces the default one (-4.6k), and claude() turns CLAUDE.md files and auto-memory off for job steps (-8.2k):
+// the job prompt names the company files to read. Measured 2026-12-17: first step 60k -> 14k tokens, browser tools included.
+// effort "low" = little thinking (the plan step keeps its default).
+const JOB_SYSTEM = "Automated Brand Post Studio job. Never ask questions. Follow the prompt and the skill exactly. Use the tools. Keep notes short.";
+const JOB_ARGS = (extra = [], effort) => ["--setting-sources", "project,local", "--system-prompt", JOB_SYSTEM, ...(effort ? ["--effort", effort] : []),
+  "--tools", ["Read", "Write", "Edit", "Glob", "Grep", "Bash", "Skill", "ToolSearch", ...extra].join(",")];
 // Which Claude model does each step of a job: the CLI names it in its first line; kept in <job>\models.json.
 const working = new Map(); // job id -> Set of steps whose Claude is running now
-const stepOf = (log) => ({ "log-plan.jsonl": "plan", "log.jsonl": "run", "log-check.jsonl": "check" })[log] || "report";
+const stepOf = (log) => ({ "log-plan.jsonl": "plan", "log.jsonl": "run", "log-check.jsonl": "check", "log-local.jsonl": "local" })[log] || "report";
 const readModels = (dir) => { try { return JSON.parse(fs.readFileSync(path.join(dir, "models.json"), "utf8")); } catch { return undefined; } };
 // lean:false (assistant turns) keeps Aashish's full setup (connectors, plugins); dir: where the log and models.json go.
-function claude(id, args, logName, done, cwd = BPG, onEvent, { lean = true, dir: logDir, stdin = false } = {}) {
+function claude(id, args, logName, done, cwd = BPG, onEvent, { lean = true, dir: logDir, stdin = false, skill, env } = {}) {
   const dir = logDir || jobDir(id), step = stepOf(logName);
   let child;
   const bin = claudeBin(); // a .js CLAUDE_BIN is an offline stand-in (app/test)
-  if (lean) args = [...LEAN_ARGS, ...args];
+  if (lean) args = [...(skill ? leanArgs(skill) : LEAN_ARGS), ...args];
   // stdin ignored: an open stdin pipe made every claude -p wait 3 s for input (measured 2026-12-11).
-  const opts = { cwd, windowsHide: true, stdio: [stdin ? "pipe" : "ignore", "pipe", "pipe"], env: lean ? { ...process.env, ENABLE_CLAUDEAI_MCP_SERVERS: "false" } : process.env };
+  const opts = { cwd, windowsHide: true, stdio: [stdin ? "pipe" : "ignore", "pipe", "pipe"], env: lean ? { ...process.env, ENABLE_CLAUDEAI_MCP_SERVERS: "false", ...(skill ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" } : {}) } : { ...process.env, ...env } };
   try { child = bin.endsWith(".js") ? spawn(process.execPath, [bin, ...args], opts) : spawn(bin, args, opts); } catch (e) { done(e.message); return null; }
   const log = fs.createWriteStream(path.join(dir, logName));
   let buf = "", lastErr = "";
@@ -907,7 +1007,7 @@ function claude(id, args, logName, done, cwd = BPG, onEvent, { lean = true, dir:
   return child;
 }
 const STUDIO_TOKEN = require("crypto").randomBytes(16).toString("hex"); // per-boot secret the page sends with its own calls
-// Step 3, checker: Opus looks at the finished posts once; each clear miss becomes a fix flag the open runner makes.
+// Step 3, checker: Sonnet looks at the finished posts once; each clear miss becomes a fix flag the open runner makes.
 const checking = new Map(); // job id -> promise, so finish() doesn't move the folder while the checker still writes
 function check(job) {
   const dir = jobDir(job.id);
@@ -947,6 +1047,7 @@ async function finish(id, err, stream = {}) {
   await checking.get(id); // its fix flags must land (and its log close) before the folder moves
   if (job.lib === "report") { collectReport(job, err, stream); saveJob(job); viewCache.delete(id); return pump(); } // nothing to publish or learn
   collect(job, err);
+  if (job.status === "done") try { planSave(job); } catch {}
   // A dropped API connection (flaky network, many jobs at once) gets one automatic retry before the job fails.
   if (job.status === "failed" && !job.netRetried && NET_DROP.test(String(err || ""))) {
     job.netRetried = true; job.status = "queued"; job.error = null; delete job.finished;

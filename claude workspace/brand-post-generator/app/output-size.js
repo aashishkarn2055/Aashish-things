@@ -1,7 +1,7 @@
 // Output choice for a post: size, file format and max file size (0 = no limit). Never throws; bad parts fall back to the default.
 const PRESETS = [
   { key: "post", label: "Post", w: 1080, h: 1350 }, { key: "square", label: "Square", w: 1080, h: 1080 },
-  { key: "story", label: "Story", w: 1080, h: 1920 }, { key: "banner", label: "Banner", w: 750, h: 350 },
+  { key: "story", label: "Story", w: 1080, h: 1920 }, { key: "banner", label: "Banner", w: 750, h: 350, format: "jpg", maxKB: 400 },
   { key: "a4", label: "A4", w: 1240, h: 1754 }, { key: "poster", label: "Poster", w: 1800, h: 2400 },
 ];
 const DEFAULT_OUTPUT = { w: 1080, h: 1350, format: "png", maxKB: 0 };
@@ -68,6 +68,8 @@ function readOutputText({ text, changes }, { countOnly = false } = {}) {
     found = { ...found, ...parseOutputText(String(changes || ""), false) };
     for (const line of String(changes || "").split(/\r?\n/)) found = { ...found, ...(instructionLine(line) || {}) };
   }
+  const pk = found.w && PRESETS.find((p) => p.w === found.w && p.h === found.h); // a preset with its own type and limit (Banner: JPG, 400 KB) unless the text says otherwise
+  if (pk?.format) found = { format: pk.format, maxKB: pk.maxKB, ...found };
   return { text: kept.join("\n"), found, count };
 }
 // Published name: a redone version keeps its name but takes the type of the file now published (PNG first, JPG export later).

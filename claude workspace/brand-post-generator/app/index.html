@@ -1458,8 +1458,8 @@ async function go(tab) {
 // Output: size, file type and max file size of a post (the options bar under the typing box and in the change box). Same presets as
 // app/output-size.js (output-size test checks they match).
 const OUTPUT_PRESETS = [{ key: "post", label: "Post", w: 1080, h: 1350 }, { key: "square", label: "Square", w: 1080, h: 1080 }, { key: "story", label: "Story", w: 1080, h: 1920 },
-  { key: "banner", label: "Banner", w: 750, h: 350 }, { key: "a4", label: "A4", w: 1240, h: 1754 }, { key: "poster", label: "Poster", w: 1800, h: 2400 }];
-const OUT_KB = [0, 100, 300, 500, 1024, 2048];
+  { key: "banner", label: "Banner", w: 750, h: 350, format: "jpg", maxKB: 400 }, { key: "a4", label: "A4", w: 1240, h: 1754 }, { key: "poster", label: "Poster", w: 1800, h: 2400 }];
+const OUT_KB = [0, 100, 300, 400, 500, 1024, 2048];
 const outPreset = (o) => OUTPUT_PRESETS.find((p) => p.w === o.w && p.h === o.h);
 const kbName = (n) => (n >= 1024 && n % 1024 === 0 ? n / 1024 + " MB" : n + " KB");
 const outName = (o) => outPreset(o)?.label || "Custom"; // always says what it is: Banner, A4, Poster... or Custom
@@ -1507,7 +1507,7 @@ const changeBar = (j) => optBar({ ctx: "ch:" + j.id, out: changeOutOf(j), opt: c
 document.addEventListener("change", (e) => {
   const s = e.target, bar = s.closest?.(".obar"), h = bar && OB[bar.dataset.ob]; if (!h || s.tagName !== "SELECT") return;
   const f = s.dataset.of, o = h.out.output;
-  if (f === "size") { if (s.value === "custom") h.cs = true; else { h.cs = false; const x = OUTPUT_PRESETS.find((q) => q.key === s.value); h.out.output = { ...o, w: x.w, h: x.h }; } }
+  if (f === "size") { if (s.value === "custom") h.cs = true; else { h.cs = false; const x = OUTPUT_PRESETS.find((q) => q.key === s.value); h.out.output = { ...o, w: x.w, h: x.h, ...(x.format ? { format: x.format, maxKB: x.maxKB } : {}) }; } }
   else if (f === "format") h.out.output = { ...o, format: s.value };
   else if (f === "kb") { if (s.value === "custom") h.ck = true; else { h.ck = false; h.out.output = { ...o, maxKB: +s.value }; } }
   else if (f === "count") h.opt.count = +s.value;
