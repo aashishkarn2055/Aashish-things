@@ -540,6 +540,11 @@ function prompt(job, stage = "run") {
     lines.push("", "IMAGES:");
     for (const img of job.images) {
       const p = path.join(dir, img.file);
+      if (thumbs && job.kind !== "change") { // a new thumbnail: every version uses the image
+        if (img.role === "reference") lines.push(`- ${p}: REFERENCE for the look. Read it once and put its style (composition, camera, light, colours, mood) in words in the ChatGPT prompt of every version; it wins over the recipe values. Never copy its text, logo or brand, and never upload it to ChatGPT.`);
+        if (img.role === "photo") lines.push(`- ${p}: PHOTO. The main picture of every version: upload it to each ChatGPT chat and keep its real subject as it is; make it wide 16:9 without cutting the subject. The versions differ in framing, light and surroundings only. The skill's rules for text, logo and clean, real photos still apply.`);
+        continue;
+      }
       if (img.role === "post") lines.push(`- ${p}: OUR POST with dummy content. Keep its design exactly (photo, layout, icons, colors, type style) and only replace the dummy text with the real copy in the same style. Not a reference. Make the number of variations given in the VERSIONS line for each post image.`);
       if (img.role === "reference") lines.push(`- ${p}: REFERENCE. Analyse it and borrow its design strategy only, in our brand. Never decides the company.`);
       if (img.role === "part") lines.push(`- ${p}: PART TO CHANGE. A screenshot showing which part of the finished ${thumbs ? "thumbnail" : "post"} the change is about (any circle, arrow or note on it only points at the spot). Find that part, describe it to ChatGPT in words, change only it and keep everything else. Never upload this screenshot to ChatGPT or use it as a photo or reference.`);

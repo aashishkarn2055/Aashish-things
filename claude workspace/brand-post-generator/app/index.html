@@ -1235,6 +1235,7 @@ const ICON = {
   again: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16m0 5v-5h5"/></svg>',
 };
 const ROLES = { post: "Our post", reference: "Reference", photo: "Photo" };
+const THUMB_ROLES = { reference: "Reference", photo: "Photo" }; // a new thumbnail's images
 const CHANGE_ROLES = { part: "Changes", reference: "Reference", photo: "Use this photo" }; // a change request's images
 const ROLE_HELP = { part: "Shows the part to change; write what to change in the box above", post: "Keeps this design, replaces only the dummy text", reference: "Borrows its style for our brand", photo: "Used as the main picture" };
 const STATUS = { queued: "Waiting to start", running: "Making your posts", done: "Ready", failed: "Something went wrong", cancelled: "Cancelled" };
@@ -1254,7 +1255,7 @@ const saveDraft = () => store.set("draft", JSON.stringify(draft)); // images inc
 // What was started leaves the box; `left` (blogs not started) stays. Other open Studio tabs still show the same text
 // from their own copy, so they are told which text was started and let go of it too.
 function startedDraft(was, left = "") {
-  draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: left, changes: left ? draft.changes : "", images: [], ...keepOpts() }; saveDraft();
+  draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: left, changes: left ? draft.changes : "", images: left ? draft.images : [], ...keepOpts() }; saveDraft();
   store.set("started", JSON.stringify({ was, left, at: Date.now() }));
 }
 addEventListener("storage", (e) => { // fires only in the other tabs
@@ -1263,7 +1264,7 @@ addEventListener("storage", (e) => { // fires only in the other tabs
   if (!was.trim()) return;
   syncDraft();
   if (draft.text.trim() !== was.trim()) return; // other text there: not started, keep it
-  draft = { ...draft, brand: "auto", text: left, changes: left ? draft.changes : "", images: [] };
+  draft = { ...draft, brand: "auto", text: left, changes: left ? draft.changes : "", images: left ? draft.images : [] };
   if (active === "new") { lastSig = ""; render(); }
 });
 const notified = new Set(JSON.parse(store.get("notified") || "[]"));
@@ -1280,7 +1281,7 @@ function overBar(dlg) {
 }
 function toast(msg, bad) {
   const t = $("#toast"), dlg = document.querySelector("dialog[open]"), root = document.documentElement.style;
-  const p = overBar(dlg), pop = $("#appop"), up = dlg || pop.hidden ? 0 : pop.offsetHeight + 8; // above an open approval popup
+  const p = overBar(dlg), pop = $("#appop"), up = dlg || !pop || pop.hidden ? 0 : pop.offsetHeight + 8; // above an open approval popup (teammates have none)
   root.setProperty("--tb", p.b + up + "px"); root.setProperty("--tl", p.l + "px"); root.setProperty("--tr", p.r + "px");
   if (t.matches(":popover-open")) t.hidePopover(); // again, so it lands above a dialog opened since
   t.classList.toggle("bad", !!bad); t.showPopover(); t.innerHTML = `${bad ? ICON.alert : ICON.check}<span>${esc(msg)}</span>`;
@@ -1317,7 +1318,7 @@ function detectView() {
   const hits = detect(draft.text);
   if (hits.length === 1) return `<span class="chip ok">${esc(hits[0].company)}</span> found from its ${hits.via === "name" ? "name" : "website"}`;
   if (hits.length > 1) return `<span class="chip warn">${hits.map((h) => esc(h.company)).join(" + ")}</span> two companies. Choose one above.`;
-  if (draft.images.some((i) => i.role === "post" || i.role === "photo")) return "";
+  if (draft.kind !== "thumb" && draft.images.some((i) => i.role === "post" || i.role === "photo")) return ""; // a thumbnail always needs its company
   return draft.text.trim() ? `<span class="chip warn">No company website found</span> add it, or choose the company above` : "";
 }
 
@@ -1374,11 +1375,18 @@ window.addEventListener("drop", (e) => { e.preventDefault(); dragDepth = 0; $("#
 function pickFiles() { const i = document.createElement("input"); i.type = "file"; i.accept = reportOn() ? reportOn().accept : ".png,.jpg,.jpeg,.webp"; i.multiple = true; i.onchange = () => addImages(i.files); i.click(); }
 
 function imageList(list, key, roles = ROLES) {
-  return `<div class="imgs">${list.map((im, i) => `
+  return `<div class="imgs">${list.map((im) => ({ ...im, role: roles[im.role] ? im.role : null })).map((im, i) => `
     <div class="img"><img src="${im.data}" alt="" data-peek="${i}" data-list="${key}">
       <div><div class="seg small ${im.role ? "" : "need"}" data-img="${i}" data-list="${key}" role="radiogroup" aria-label="What is this image?">${Object.entries(roles).map(([v, l]) => `<button type="button" role="radio" aria-checked="${im.role === v}" data-v="${v}" class="${im.role === v ? "on" : ""}">${l}</button>`).join("")}</div>
         <div class="name ${im.role ? "" : "need"}">${im.role ? esc(ROLE_HELP[im.role] || "") : "What is this image? Choose one."}</div></div>
       <button class="x" type="button" data-rm="${i}" data-list="${key}" aria-label="Remove image">&times;</button></div>`).join("")}</div>`;
+}
+// Create's images, for Post and Thumbnail (pasted ones were taken but not shown or sent for a thumbnail until 2026-12-23).
+const draftRoles = () => (draft.kind === "thumb" ? THUMB_ROLES : ROLES);
+const draftImages = () => imageList(draft.images, "draft", draftRoles());
+function imagesNote() { // several blogs in the box: each one gets the images
+  const n = draft.kind === "thumb" && draft.images.length ? splitBlogs(draft.text, brands).length : 0;
+  return n > 1 ? `${draft.images.length > 1 ? "These images go" : "This image goes"} to all ${n} blogs in the box.` : "";
 }
 function dropZone() {
   return `<div class="drop" data-pick tabindex="0" role="button" aria-label="Add images"><strong>Paste an image with <kbd>Ctrl</kbd> + <kbd>V</kbd></strong>or drop it anywhere, or <b>choose files</b></div>`;
@@ -1638,8 +1646,8 @@ function newView() {
       <div class="detect" id="detect" aria-live="polite">${detectView()}</div>
       <div class="morph thumb-only"><div><p class="help">1920 × 1080, each a different look picked from the blog. Add Headline: and Subline: lines to put that text on the image.</p></div></div></div>
 
-    <div class="morph post-only"><div><div class="section"><span class="label">Images <span class="meta">optional</span></span>
-      ${dropZone()}${imageList(draft.images, "draft")}</div></div></div>
+    <div class="section"><span class="label">Images <span class="meta">optional</span></span>
+      ${dropZone()}<div id="dimgs">${draftImages()}</div><div class="help" id="imgnote" aria-live="polite">${imagesNote()}</div></div>
 
     <details class="section brief2 extras"${draft.changes.trim() ? " open" : ""}><summary>Anything else?</summary>
       <textarea id="changes" aria-label="Anything else?" style="min-height:84px" placeholder="${KIND[k].more}">${esc(draft.changes)}</textarea></details>
@@ -1714,7 +1722,7 @@ document.addEventListener("submit", (e) => {
 });
 function bindNew() {
   if (draft.kind === "pulse") { draft.kind = "post"; saveDraft(); } // an old saved draft from when Create had Ocean Pulse
-  const update = () => { syncDraft(); saveDraft(); $("#detect").innerHTML = detectView(); $("#err").textContent = ""; };
+  const update = () => { syncDraft(); saveDraft(); $("#detect").innerHTML = detectView(); $("#imgnote").textContent = imagesNote(); $("#err").textContent = ""; };
   ["#text", "#changes", "#brand"].forEach((s) => $(s).addEventListener("input", update));
   const setKind = (k) => {
     if (k === "pulse") { syncDraft(); draft.kind = k; saveDraft(); render(); return $(`[data-k=pulse]`)?.focus(); }
@@ -1725,7 +1733,7 @@ function bindNew() {
     c.querySelectorAll(".thumb-only").forEach((el) => (el.inert = k !== "thumb"));
     $("label[for=text]").textContent = k === "thumb" ? KIND.thumb.label : draft.mode === "idea" ? "The idea" : "Post text";
     $("#text").placeholder = unent(k === "thumb" ? KIND.thumb.ph : draft.mode === "idea" ? "Monsoon season delays, and how we keep cargo moving" : KIND.post.ph);
-    $("#changes").placeholder = KIND[k].more; $("#go").textContent = KIND[k].go; $("#err").textContent = ""; $("#detect").innerHTML = detectView(); paintOpts();
+    $("#changes").placeholder = KIND[k].more; $("#go").textContent = KIND[k].go; $("#err").textContent = ""; $("#detect").innerHTML = detectView(); $("#dimgs").innerHTML = draftImages(); $("#imgnote").textContent = imagesNote(); paintOpts();
   };
   setKind(draft.kind === "thumb" ? "thumb" : "post");
   bindKindSwitch(setKind);
@@ -1734,8 +1742,11 @@ function bindNew() {
   $("#form").onsubmit = async (e) => {
     e.preventDefault(); syncDraft();
     const fail = (msg, el) => { $("#err").textContent = msg; el?.focus(); el?.scrollIntoView({ block: "center", behavior: "smooth" }); };
+    const unset = draft.images.findIndex((i) => !draftRoles()[i.role]);
+    const unsetFail = () => fail(`Choose what each image is: ${draft.kind === "thumb" ? "" : "Our post, "}Reference or Photo.`, document.querySelector(`[data-img="${unset}"] button`));
     if (draft.kind === "thumb") {
       if (!draft.text.trim()) return fail("Paste the blog link or its content.", $("#text"));
+      if (unset >= 0) return unsetFail();
       const bl = splitBlogs(draft.text, brands);
       if (bl.length > 1) { // one thumbnail job per blog; blogs whose company isn't found stay in the box
         $("#go").disabled = true; $("#go").textContent = "Starting…";
@@ -1744,7 +1755,7 @@ function bindNew() {
           const brand = draft.brand !== "auto" ? draft.brand : b.slug;
           if (!brand) { left.push((b.label ? b.label + ":\n" : "") + b.text); continue; }
           let r, j;
-          try { r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: b.text, changes: draft.changes, count: draft.counts.thumb, temp: draft.temp }) }); j = await r.json(); }
+          try { r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: b.text, changes: draft.changes, images: draft.images, count: draft.counts.thumb, temp: draft.temp }) }); j = await r.json(); }
           catch { r = { ok: false }; j = { error: "The Studio did not answer." }; } // the blogs already started must still leave the box
           if (!r.ok) { failed++; left.push((b.label ? b.label + ":\n" : "") + b.text); toast(`${brandName(brand)}: ${j.error}`, true); continue; }
           jobs.unshift(j); made.push(j.id);
@@ -1760,15 +1771,14 @@ function bindNew() {
       const hits = detect(draft.text), brand = draft.brand !== "auto" ? draft.brand : hits.length === 1 ? hits[0].slug : null;
       if (!brand) return fail(hits.length > 1 ? "The blog names two companies' websites. Choose the company." : "Choose the company, or paste a link on its website.", $("#brand"));
       $("#go").disabled = true; $("#go").textContent = "Starting…";
-      const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: draft.text, changes: draft.changes, count: draft.counts.thumb, temp: draft.temp }) });
+      const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: draft.text, changes: draft.changes, images: draft.images, count: draft.counts.thumb, temp: draft.temp }) });
       const j = await r.json();
       if (!r.ok) { $("#go").disabled = false; $("#go").textContent = KIND.thumb.go; return fail(j.error); }
       startedDraft(draft.text);
       jobs.unshift(j); return go(j.id);
     }
     if (!draft.text.trim() && !draft.images.some((i) => i.role === "post")) return fail("Add the post text or idea, or an \"Our post\" image.", $("#text"));
-    const unset = draft.images.findIndex((i) => !i.role);
-    if (unset >= 0) return fail("Choose what each image is: Our post, Reference or Photo.", document.querySelector(`[data-img="${unset}"] button`));
+    if (unset >= 0) return unsetFail();
     const many = multiIdea();
     if (many.length > 1) {
       $("#go").disabled = true; $("#go").textContent = "Starting…";
@@ -3160,8 +3170,8 @@ async function reuse(j) {
     const blob = await (await fetch(`/files/${j.id}/${im.file}`)).blob();
     return new Promise((ok) => { const r = new FileReader(); r.onload = () => ok({ name: im.name, data: r.result, role: im.role }); r.readAsDataURL(blob); });
   }));
-  draft = { mode: j.mode, brand: j.brandPicked ? j.brand : "auto", text: j.text, changes: j.changes, images, ...keepOpts(), ...(j.output ? { output: { ...draft.output, ...j.output } } : {}), counts: { ...draft.counts, ...(j.count ? { [thumbsLib(j) ? "thumb" : "post"]: j.count } : {}) }, temp: typeof j.temp === "number" ? j.temp : draft.temp }; // Use again: same size, count, temperature
-  saveDraft(); go("new"); toast("Inputs loaded. Edit, add or remove images, then make posts.");
+  draft = { kind: thumbsLib(j) ? "thumb" : "post", mode: j.mode, brand: j.brandPicked ? j.brand : "auto", text: j.text, changes: j.changes, images, ...keepOpts(), ...(j.output ? { output: { ...draft.output, ...j.output } } : {}), counts: { ...draft.counts, ...(j.count ? { [thumbsLib(j) ? "thumb" : "post"]: j.count } : {}) }, temp: typeof j.temp === "number" ? j.temp : draft.temp }; // Use again: same size, count, temperature
+  saveDraft(); go("new"); toast(`Inputs loaded. Edit, add or remove images, then make ${thumbsLib(j) ? "thumbnails" : "posts"}.`);
 }
 // Finalized toggle: the company learns from a final post (unmarking makes it review those lessons).
 async function toggleFinal(j, f, own) {
