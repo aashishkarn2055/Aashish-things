@@ -31,9 +31,9 @@ fs.mkdirSync(JOBS, { recursive: true });
 function claudeBin() {
   if (process.env.CLAUDE_BIN) return process.env.CLAUDE_BIN;
   const base = path.join(os.homedir(), "AppData", "Roaming", "Claude", "claude-code");
-  const found = [];
-  for (const v of fs.existsSync(base) ? fs.readdirSync(base) : [])
-    for (const h of fs.readdirSync(path.join(base, v))) {
+  const found = [], folders = (d) => { try { return fs.readdirSync(d, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name); } catch { return []; } };
+  for (const v of folders(base)) // folders only: the app also keeps files here (predownload-version, 2026-12-23)
+    for (const h of folders(path.join(base, v))) {
       const exe = path.join(base, v, h, "claude.exe");
       if (fs.existsSync(exe)) found.push({ exe, t: fs.statSync(exe).mtimeMs });
     }
@@ -972,8 +972,8 @@ const readModels = (dir) => { try { return JSON.parse(fs.readFileSync(path.join(
 // lean:false (assistant turns) keeps Aashish's full setup (connectors, plugins); dir: where the log and models.json go.
 function claude(id, args, logName, done, cwd = BPG, onEvent, { lean = true, dir: logDir, stdin = false, skill, env } = {}) {
   const dir = logDir || jobDir(id), step = stepOf(logName);
-  let child;
-  const bin = claudeBin(); // a .js CLAUDE_BIN is an offline stand-in (app/test)
+  let child, bin; // a .js CLAUDE_BIN is an offline stand-in (app/test)
+  try { bin = claudeBin(); } catch (e) { done("Could not start Claude: " + e.message); return null; } // the job fails with the reason; it never stays "running"
   if (lean) args = [...(skill ? leanArgs(skill) : LEAN_ARGS), ...args];
   // stdin ignored: an open stdin pipe made every claude -p wait 3 s for input (measured 2026-12-11).
   const opts = { cwd, windowsHide: true, stdio: [stdin ? "pipe" : "ignore", "pipe", "pipe"], env: lean ? { ...process.env, ENABLE_CLAUDEAI_MCP_SERVERS: "false", ...(skill ? { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1", CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1" } : {}) } : { ...process.env, ...env } };
