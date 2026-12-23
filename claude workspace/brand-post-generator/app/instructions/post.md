@@ -41,7 +41,7 @@ prompt says.
    - Exit code 2 / `NO_COMPANY`: the website is not in the text. If the user gave a post image, read the
      website from that image yourself and rerun with `--brand <slug>`. Otherwise ask the user for it.
    - A website printed on the **reference** never decides the company.
-   - Slugs: apl, byc, cargorate, eol, fr8, idealx, igl, infox, ls, usgs, wcm.
+   - Slugs: apl, byc, cargorate, eol, fr8, idealx, ift, igl, infox, ls, usgs, wcm.
 2. **Read the brief** it printed (`...-brief.md`), plus `strategies/_global.md` and `strategies/<slug>.md`.
 3. **Reference analysis** (only if a reference was given): look at it and write what makes it work
    (layout, hierarchy, crop, light, color logic, type treatment, negative space, focal point, the main trick)
@@ -84,7 +84,7 @@ prompt says.
      into posts\ itself, and saving here too makes duplicate posts.
    - Working files (brief, raw images, anything else): `D:\Aashish-things\Companies\<Company>\essentials\<slug>-<stamp>\`.
    E.g. `D:\Aashish-things\Companies\INFO-X\posts\infox-202610231430-v1.png`. The prefix starts with the
-   brand shortcut, e.g. `byc-202610231430-v1.png` (apl, byc, cargorate, eol, fr8, idealx, igl, infox, ls,
+   brand shortcut, e.g. `byc-202610231430-v1.png` (apl, byc, cargorate, eol, fr8, idealx, ift, igl, infox, ls,
    usgs, wcm). If `croppedPercent` > 10,
    check that no text or logo was cut; if it was, ask ChatGPT for a 4:5 version instead.
 6. **Show the user** the 3 posts (Read the PNGs) and say where they are. Close the tabs you opened.

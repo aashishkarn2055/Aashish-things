@@ -1,0 +1,85 @@
+{
+  "slug": "ift",
+  "company": "IFT",
+  "website": "www.ift.com",
+  "identify": {
+    "domains": ["ift.com", "www.ift.com"],
+    "name_aliases": ["IFT", "International Freight Transport", "International Freight Transport, Inc."],
+    "social_handles": ["linkedin.com/company/international-freight-transport-ift-"]
+  },
+  "font": {
+    "family": "Poppins",
+    "files_dir": "fonts/Poppins",
+    "headline": { "file": "Poppins-Bold.ttf", "weight": 700 },
+    "subhead":  { "file": "Poppins-SemiBold.ttf", "weight": 600 },
+    "body":     { "file": "Poppins-Regular.ttf", "weight": 400 },
+    "notes": "User-assigned font (Poppins). Matches the brand kit headline font; the kit's body font Inter is replaced by Poppins Regular."
+  },
+  "logos": {
+    "on_light": "logos/ift/ift-on-light.png",
+    "on_dark": "logos/ift/ift-on-dark.png",
+    "icon": "logos/ift/ift-icon.png",
+    "min_width_px": 180,
+    "clearspace": "half the globe height on every side; globe-only minimum 32px"
+  },
+  "colors": {
+    "primary":   { "hex": "#001441", "name": "IFT Navy", "use": "main dark color, dark backgrounds, headlines on light, text on orange buttons" },
+    "secondary": { "hex": "#0099E6", "name": "Sky Blue", "use": "icons, highlighted headline words, second buttons; large text only" },
+    "accent": [
+      { "hex": "#FF9800", "name": "Signal Orange", "use": "the one lead action (CTA) and small highlights; never text on white" },
+      { "hex": "#007EBD", "name": "Ocean Blue", "use": "photo overlays, gradients, small labels" }
+    ],
+    "neutrals": [
+      { "hex": "#FFFFFF", "name": "White", "use": "text on navy, page surface" },
+      { "hex": "#EBF8FF", "name": "Ice Blue", "use": "tinted surface" },
+      { "hex": "#65758B", "name": "Slate", "use": "supporting text on white" },
+      { "hex": "#212121", "name": "Ink", "use": "main text on white or Ice Blue" }
+    ],
+    "text_on_dark": "#FFFFFF",
+    "text_on_light": "#212121"
+  },
+  "gradients": [
+    { "name": "Blue headline", "css": "linear-gradient(90deg, #007EBD 0%, #0099E6 50%, #007EBD 100%)", "use": "one key phrase in a headline", "essential": true },
+    { "name": "Ocean photo overlay", "css": "linear-gradient(90deg, rgba(0,126,189,0.85) 0%, rgba(0,126,189,0.5) 50%, rgba(0,126,189,0) 100%)", "use": "left side of a hero photo on the site, so white text reads", "essential": false },
+    { "name": "Dark photo veil", "css": "linear-gradient(90deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.2) 100%)", "use": "soft veil over a full photo", "essential": false },
+    { "name": "Contact panel", "css": "linear-gradient(135deg, #007EBD 0%, #007EBD 50%, rgba(0,153,230,0.2) 100%)", "use": "contact panel on the site", "essential": false }
+  ],
+  "voice": {
+    "tone": "experienced, plain and dependable; short clipped statements; calls to action are often a direct question",
+    "audience": ["exporters and manufacturers of heavy equipment and industrial machinery", "airport ground equipment, mining, road construction and food processing companies", "exporters of lactose, whey, food and animal feed", "government projects"],
+    "services": ["ocean freight: FCL, LCL, flat racks (OOG), breakbulk and Ro/Ro", "project cargo and heavy lift", "air freight and charter aircraft", "multimodal and domestic transport (truck, rail, barge)", "transloading and warehousing", "export crating and packaging", "letter of credit services", "vessel, barge and aircraft charters", "customer portal: shipment tracking, EDI, documents, alerts"],
+    "key_messages": [
+      "Moving complex cargo since 1986",
+      "FMC licensed NVOCC and international freight forwarder, Fanwood, New Jersey",
+      "C-TPAT certified; Hazmat certified; member of NCBFAA, NAAAI and XL Projects",
+      "One point of contact from pickup to delivery, no voicemail, always a live person",
+      "24-hour quote response and weekly status updates",
+      "150+ Global Partners; 5 Industry Certifications"
+    ],
+    "taglines": ["Delivering Complex Cargo. Seamlessly. Since 1986.", "Around the World. On Time. On Budget.", "Moving Something Complex?", "Ocean Shipping You Can Depend On"]
+  },
+  "visual_style": {
+    "imagery": "real cargo shown big: heavy, oversized or unusual machinery on trailers, flat racks, docks and ships; ports, aircraft and warehouses; daylight and open sky",
+    "motifs": ["globe with grid lines", "simple outline icons (Lucide style, 2 px line)", "oversized cargo as the hero"],
+    "do": ["make the cargo the hero", "Poppins Bold headlines in Title Case, short and plain", "orange only for the lead action", "outline icons in one color", "8 px corners on buttons"],
+    "dont": ["office or handshake stock photos", "filled, emoji or multi-color icons", "orange text on white, white text on orange", "white lockup on white, Ice Blue or a busy photo", "stretch, recolor, tilt, crop or outline the logo, or add a glow to it"]
+  },
+  "post_layout": {
+    "canvas": { "width": 1080, "height": 1350 },
+    "safe_margin_px": 72,
+    "default_theme": "dark",
+    "logo_position": "top-left on navy or a dark, calm part of the photo",
+    "headline": { "size_px": 80, "case": "title", "max_lines": 3, "highlight": "key phrase in Sky Blue #0099E6" },
+    "body": { "size_px": 32, "max_lines": 4 },
+    "cta": "button with 8 px corners, Signal Orange #FF9800, IFT Navy text",
+    "footer": "www.ift.com, always shown",
+    "image_treatment": "full-bleed real cargo photo with a soft dark fade where the text sits"
+  },
+  "sources": [
+    "_src/guidelines/IFT Brand Kit (1).pdf",
+    "https://ift.com/ and its about, contact, technology, projects, solutions/* and industries/* pages (read 2026-12-23)",
+    "_src/logos/ift.png (same file as https://ift.com/assets/iftlogo-white-CSpdkZpF.png)",
+    "_src/logos/ift-logo-large.jpg (https://ift.com/assets/ift-logo-large-B6PV8S14.jpg)"
+  ],
+  "notes": "Logo: the original is 1350x215. ift-on-dark.png (5400x860) and ift-icon.png were rebuilt in Adobe Illustrator on 2026-12-23, no AI image tool: grid lines and IFT letters are vectors measured on IFT's own 1200 px seal, the world map is the picture from that seal with its black lines removed, the name is Roboto Black outlines with every letter at its original position. Masters: _src/logos/ift logo HD.ai and .svg. IFT has no official dark lockup. ift-on-light.png is our version for light backgrounds: the same file with the company name in IFT Navy #001441, made in Illustrator on 2026-12-23 because Aashish asked for it (masters: _src/logos/ift logo HD navy.ai and .svg). The brand kit is documented from the live site, it is not an official IFT manual. Kit vs site: the kit advises navy text on orange buttons (the site uses white, 2.16:1); the kit is followed. The footer navy #040652 is left out because the kit says to use one navy. Years: the site says 39 or 39+ years; founded 1986, so write 'Since 1986' and do not state a number of years. '150+ Global Partners' and '5 Industry Certifications' (home page counters) are approved for posts by Aashish, 2026-12-23."
+}

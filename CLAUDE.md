@@ -1,4 +1,4 @@
-# Brand Post Studio: social posts and blog thumbnails for 11 logistics companies
+# Brand Post Studio: social posts and blog thumbnails for 12 logistics companies
 
 Open it with the Brand Post Studio icon on the Desktop. Aashish sends updates (Settings shows "Update available"; click Install update).
 

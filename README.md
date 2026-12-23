@@ -1,6 +1,6 @@
 # Brand Post Studio
 
-Makes social posts (1080 x 1350) and blog thumbnails (1920 x 1080) for 11 logistics companies, each in its own colors,
+Makes social posts (1080 x 1350) and blog thumbnails (1920 x 1080) for 12 logistics companies, each in its own colors,
 font and logo. You type the text; Claude plans the design and ChatGPT makes the images.
 
 > **Keep this repository private.** It holds client brand files and a paid font. Don't share it or make it public.

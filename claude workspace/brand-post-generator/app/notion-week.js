@@ -9,7 +9,7 @@ const BOARD = "3f15d725-ac75-803e-94a1-000b849f51cd"; // data source "Social Med
 
 // Card name -> brand slug (Aashish, 2026-11-30). Unknown -> null: he picks the company in the confirm list.
 const BRANDS = [[/^info-?x$/, "infox"], [/^ideal-?x$/, "idealx"], [/^(byc|bookyourcargo)$/, "byc"], [/^cargorates?(\.ai)?$/, "cargorate"],
-  [/^fr8/, "fr8"], [/^(eol|expressocean(logistics)?)$/, "eol"], [/^(igl|integratedgloballogistics)$/, "igl"], [/^wcm/, "wcm"],
+  [/^fr8/, "fr8"], [/^(eol|expressocean(logistics)?)$/, "eol"], [/^(igl|integratedgloballogistics)$/, "igl"], [/^wcm/, "wcm"], [/^(ift|internationalfreighttransport)$/, "ift"],
   [/^(ls|linearship+ing)$/, "ls"], [/^(apl|atlanticpacificlines?)$/, "apl"], [/^(ugs|usgs|usglobalshipping)$/, "usgs"]];
 const brandOf = (name) => { const k = String(name || "").toLowerCase().replace(/[\s_]+/g, ""); return BRANDS.find(([re]) => re.test(k))?.[1] || null; };
 

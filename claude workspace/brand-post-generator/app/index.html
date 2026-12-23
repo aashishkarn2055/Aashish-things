@@ -1251,6 +1251,21 @@ draft.counts = { post: 3, thumb: 2, ...draft.counts }; // how many images per ki
 draft.temp = typeof draft.temp === "number" && draft.temp >= 0 && draft.temp <= 1 ? draft.temp : 0.5; // 0 subtle .. 1 bold; 0.5 = as before
 const keepOpts = () => ({ output: draft.output, counts: draft.counts, temp: draft.temp }); // a new draft after a submit keeps size, count and temperature
 const saveDraft = () => store.set("draft", JSON.stringify(draft)); // images included; skipped if too big for storage
+// What was started leaves the box; `left` (blogs not started) stays. Other open Studio tabs still show the same text
+// from their own copy, so they are told which text was started and let go of it too.
+function startedDraft(was, left = "") {
+  draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: left, changes: left ? draft.changes : "", images: [], ...keepOpts() }; saveDraft();
+  store.set("started", JSON.stringify({ was, left, at: Date.now() }));
+}
+addEventListener("storage", (e) => { // fires only in the other tabs
+  if (e.key !== "started" || !e.newValue) return;
+  const { was, left } = JSON.parse(e.newValue);
+  if (!was.trim()) return;
+  syncDraft();
+  if (draft.text.trim() !== was.trim()) return; // other text there: not started, keep it
+  draft = { ...draft, brand: "auto", text: left, changes: left ? draft.changes : "", images: [] };
+  if (active === "new") { lastSig = ""; render(); }
+});
 const notified = new Set(JSON.parse(store.get("notified") || "[]"));
 const brandName = (s) => (brands.find((b) => b.slug === s) || {}).company || (s ? s.toUpperCase() : "");
 const when = (iso) => new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -1724,20 +1739,21 @@ function bindNew() {
       const bl = splitBlogs(draft.text, brands);
       if (bl.length > 1) { // one thumbnail job per blog; blogs whose company isn't found stay in the box
         $("#go").disabled = true; $("#go").textContent = "Starting…";
-        const made = [], left = [];
+        const made = [], left = [], was = draft.text; let failed = 0;
         for (const b of bl) {
           const brand = draft.brand !== "auto" ? draft.brand : b.slug;
           if (!brand) { left.push((b.label ? b.label + ":\n" : "") + b.text); continue; }
-          const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: b.text, changes: draft.changes, count: draft.counts.thumb, temp: draft.temp }) });
-          const j = await r.json();
-          if (!r.ok) { left.push(b.text); toast(`${brandName(brand)}: ${j.error}`, true); continue; }
+          let r, j;
+          try { r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: b.text, changes: draft.changes, count: draft.counts.thumb, temp: draft.temp }) }); j = await r.json(); }
+          catch { r = { ok: false }; j = { error: "The Studio did not answer." }; } // the blogs already started must still leave the box
+          if (!r.ok) { failed++; left.push((b.label ? b.label + ":\n" : "") + b.text); toast(`${brandName(brand)}: ${j.error}`, true); continue; }
           jobs.unshift(j); made.push(j.id);
           if (!openTabs.includes(j.id)) openTabs.push(j.id);
         }
         saveTabs();
-        draft = { ...draft, brand: "auto", text: left.join("\n\n"), images: [] }; saveDraft(); // (keeps size, count, temperature)
+        startedDraft(was, left.join("\n\n")); // (keeps size, count, temperature)
         $("#go").disabled = false; $("#go").textContent = KIND.thumb.go;
-        if (left.length) { lastSig = ""; render(); if (made.length) toast(`${made.length} thumbnail jobs started`); return fail(`${made.length} started. Not started (company not found): what's left in the box. Choose the company above, or add it.`, $("#brand")); }
+        if (left.length) { lastSig = ""; render(); if (made.length) toast(`${made.length} thumbnail jobs started`); return fail(`${made.length} started. Not started${failed ? "" : " (company not found)"}: what's left in the box. ${failed ? "Try again." : "Choose the company above, or add it."}`, $("#brand")); }
         toast(`${made.length} thumbnail jobs started, one per blog`);
         return go(made[made.length - 1]);
       }
@@ -1747,7 +1763,7 @@ function bindNew() {
       const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lib: "thumbnails", brand, text: draft.text, changes: draft.changes, count: draft.counts.thumb, temp: draft.temp }) });
       const j = await r.json();
       if (!r.ok) { $("#go").disabled = false; $("#go").textContent = KIND.thumb.go; return fail(j.error); }
-      draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: "", changes: "", images: [], ...keepOpts() }; saveDraft();
+      startedDraft(draft.text);
       jobs.unshift(j); return go(j.id);
     }
     if (!draft.text.trim() && !draft.images.some((i) => i.role === "post")) return fail("Add the post text or idea, or an \"Our post\" image.", $("#text"));
@@ -1767,7 +1783,7 @@ function bindNew() {
       }
       saveTabs();
       if (!made.length) { $("#go").disabled = false; $("#go").textContent = "Make posts"; return fail("Couldn't start the posts."); }
-      draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: "", changes: "", images: [], ...keepOpts() }; saveDraft();
+      startedDraft(draft.text);
       toast(`${made.length} posts started, one per company`);
       return go(made[made.length - 1]);
     }
@@ -1779,7 +1795,7 @@ function bindNew() {
     const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
     const j = await r.json();
     if (!r.ok) { $("#go").disabled = false; $("#go").textContent = "Make posts"; return fail(j.error); }
-    draft = { kind: draft.kind, mode: draft.mode, brand: "auto", text: "", changes: "", images: [], ...keepOpts() }; saveDraft();
+    startedDraft(draft.text);
     jobs.unshift(j); go(j.id);
   };
 }

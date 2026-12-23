@@ -89,6 +89,7 @@ Double-click **`Brand Post Studio.cmd`** (or `node app/server.js`), it opens htt
 | Express Ocean Logistics (`eol`) | expressocean.us | Inter |
 | FR8 Logistik (`fr8`) | fr8-logistik.de | Work Sans |
 | Ideal-X (`idealx`) | idealx.us | Outfit |
+| IFT (`ift`) | ift.com | Poppins |
 | INFO-X (`infox`) | infox.com | Outfit |
 | Integrated Global Logistics (`igl`) | integratedgl.com | Gotham |
 | Linear Shipping (`ls`) | linearshipping.com | Oswald |
