@@ -689,7 +689,7 @@ function start(job) {
 // Small changes without ChatGPT. A change that only moves, crops, resizes, recolours or re-types what is already in the image is
 // done on the finished post (Photoshop, fit-post.js); the session says "chatgpt" in route.txt for anything that needs new picture
 // content, and then run() does what it always did. Skipped for a new size, several versions, or the user's own images.
-// Only Photoshop edits images here (Aashish, 2026-12-17).
+// Only Adobe apps edit images here (Aashish, 2026-12-17): Photoshop first, Illustrator for vector work (2026-12-23).
 // shortcut: Photoshop is driven by a script the session writes (workflow/ps-run.js); if it fails twice the job goes to ChatGPT.
 function canLocal(job) {
   return job.kind === "change" && !process.env.BPS_NO_LOCAL && !job.outputResize && (job.count || 1) <= 1 && (job.baseResults || []).length > 0
@@ -705,18 +705,19 @@ function localPrompt(job) {
     "", `FINISHED ${thumbs ? "THUMBNAILS" : "POSTS"} TO CHANGE:`, ...job.baseResults.map((f) => "- " + f),
     "", "CHANGES TO MAKE:", job.changes || "(none written)",
     "", "STEP 1, DECIDE FROM THE TEXT ALONE. Do not open any image yet.",
-    "PHOTOSHOP (this step) = every small change to the finished image: crop, zoom, move, resize, colour, light, edit or re-type text, remove an object, swap or move the logo.",
-    "CHATGPT = only what Photoshop cannot make: new picture content (add a ship, truck, person or object, replace the sky or scene, new style or design). If unsure whether it needs new content, choose CHATGPT.",
+    "PHOTOSHOP (this step) = every small change to the finished image: crop, zoom, move, resize, colour, light, edit or re-type text, remove an object, swap or move the logo, add or fix a shape, button, line or gradient, extend the background, add one small simple thing with Generative Fill.",
+    "CHATGPT = only what Photoshop cannot make: big new picture content (add a ship, truck, person or other main subject, replace the sky or scene, new style or design). If unsure whether it needs new content, choose CHATGPT.",
     "If CHATGPT: write route.txt in the job folder with one line \"chatgpt: <reason>\" and end at once.",
     "", "STEP 2, ONLY IF LOCAL.",
     companyFilesLine(job),
-    "Use ONLY Photoshop to edit: write a .jsx (ExtendScript) in the job folder and run node workflow/ps-run.js <script.jsx>. No ffmpeg, no other image tool. If it fails twice, write route.txt.",
+    "Use ONLY Adobe apps to edit, Photoshop first: write a .jsx (ExtendScript) in the job folder and run node workflow/ps-run.js <script.jsx> with a Bash timeout of 600000 (it waits by itself while Photoshop is busy; do not start it a second time meanwhile). For vector work (redraw an icon, curved or outlined shapes, an .ai/.svg/.eps file) run an Illustrator script with node workflow/ps-run.js <script.jsx> illustrator, export a transparent PNG into the job folder and place it in Photoshop. No ffmpeg, no other image tool. If it fails twice, write route.txt.",
     "Aashish may have his own documents open: open a copy of the image, save only with saveAs(file, options, true) into the job folder, close only your document (SaveOptions.DONOTSAVECHANGES) in a finally block. Never save, change or close any other document.",
-    "Remove things with a Content-Aware Fill. Logo: place the original file from logos\\<slug>\\, never draw it. Text: cover the old text, type the new with the brand kit's font (find it in app.fonts by name); if that font is not in Photoshop, write route.txt. Never substitute a font.",
+    "Use the real tool for each part, never a painted or flat patch. Remove or fill: select the area with a small margin, then genFill(\"\") (Generative Fill, ready in every Photoshop script; genFill(\"words\") adds a thing); Content-Aware Fill only if it fails. Buttons, boxes and lines: shape layers. Colour fades: gradient fill layers in the brand colours. Words: live text layers. Never use Generative Fill for text or a logo.",
+    "Logo: place the original file from logos\\<slug>\\, never draw it. Text: remove the old text, type the new with the brand kit's font (find it in app.fonts by name); if that font is not in Photoshop, write route.txt. Never substitute a font.",
     "Work on the finished image; keep size, design, photo, copy and logo as they are unless the change says otherwise. The company logo stays on the post.",
     "Save one result per image as result-1.png, result-2.png ... in the order listed above, at the same pixel size as the original. Read each image file at most once (note what you saw in words), then read each result once and check it against the change and the company's rules.",
     "After two failed tries write route.txt (\"chatgpt: <reason>\") instead of a result.",
-    `When every result is final write ${path.join(dir, "result.json")} as {"brand": "<slug>", "files": ["result-1.png"], "summary": "<one plain sentence: what you changed, done in Photoshop>"}.`,
+    `When every result is final write ${path.join(dir, "result.json")} as {"brand": "<slug>", "files": ["result-1.png"], "summary": "<one plain sentence: what you changed and the Adobe app you used>"}.`,
   ].join("\n");
 }
 function local(job) {

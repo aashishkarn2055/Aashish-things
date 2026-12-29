@@ -38,7 +38,7 @@ Double-click **`Brand Post Studio.cmd`** (or `node app/server.js`), it opens htt
   deletes a post in Explorer or with the Delete button on the image (Recycle Bin), and it disappears from the
   app. Don't restart the server while a job runs (it ends that job's Claude session). Other location: `BPS_HOME`.
   Test: `node app/test/storage-test.js` (offline, uses `app/test/fake-claude.js`).
-- **3 steps per new post** (all Sonnet since 2026-12-17; small changes are made in Photoshop): Sonnet plans with no browser (company, brief, copy,
+- **3 steps per new post** (all Sonnet since 2026-12-17; small changes are made in Photoshop, vector work in Illustrator, through `workflow/ps-run.js`): Sonnet plans with no browser (company, brief, copy,
   reference analysis, the 3 ChatGPT prompts and font sample, in `plan.md`; `log-plan.jsonl`); Sonnet drives ChatGPT
   from that plan (`log.jsonl`); once the posts are in, Sonnet checks them once (`check.json`, `log-check.jsonl`) and
   each clear miss becomes a "Final check:" fix flag the open session makes (not logged as your correction).
